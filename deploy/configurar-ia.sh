@@ -24,12 +24,13 @@ motivo(){ # motivo do Google, sem a chave
     *SERVICE_DISABLED*|*has\ not\ been\ used*|*is\ disabled*) echo "      → Ative a \"Generative Language API\" no projeto desta chave (console.cloud.google.com > APIs e serviços) ou crie a chave pelo aistudio.google.com/apikey";;
     *API_KEY_SERVICE_BLOCKED*|*blocked*) echo "      → A chave tem restrição de API: em Credenciais, libere \"Generative Language API\" para ela";;
     *IP_ADDRESS_BLOCKED*|*REFERRER*|*referer*|*IP\ address*) echo "      → A chave tem restrição de IP/site: libere o IP da VPS ($(curl -fsS4 --max-time 5 https://api.ipify.org 2>/dev/null || echo 159.223.22.82)) ou remova a restrição";;
+    *ACCESS_TOKEN_TYPE_UNSUPPORTED*) echo "      → Chave AQ. recusada para o modelo $(lerenv GEMINI_MODEL): projetos novos podem não ter acesso a ele. Teste outro modelo em GEMINI_MODEL/GEMINI_FALLBACK_MODELS ou crie uma chave AIza no console.cloud.google.com (Credenciais)";;
     *API_KEY_INVALID*|*not\ valid*) echo "      → Chave inválida ou apagada: copie de novo em aistudio.google.com/apikey";;
     *location*|*region*|*FAILED_PRECONDITION*) echo "      → O plano gratuito não atende a região do servidor: ative o faturamento no projeto da chave";;
   esac
 }
 limpar(){ # tira marcadores de colagem do terminal, espaços, aspas e um eventual "NOME=" na frente
-  printf '%s' "$1" | sed -e 's/\x1b\[20[01]~//g' -e 's/^.*=//' | tr -d '\r\n\t "'"'"'' | tr -cd '[:alnum:]_-'
+  printf '%s' "$1" | sed -e 's/\x1b\[20[01]~//g' -e 's/^.*=//' | tr -d '\r\n\t "'"'"'' | tr -cd '[:alnum:]._-'
 }
 
 ATUAIS="$(lerenv SHARK_GEMINI_API_KEYS)"
@@ -41,7 +42,7 @@ if [ "$n" -gt 0 ]; then
   read -r -p "   Apagar as reservas atuais antes de adicionar? [s/N] " r < /dev/tty
   [[ "$r" =~ ^[sS] ]] && ATUAIS=""
 fi
-echo "   Crie chaves em https://aistudio.google.com/apikey — de preferência em outro projeto do Google Cloud,"
+echo "   Aceita chaves AIza… e as novas AQ.… do AI Studio. Crie em https://aistudio.google.com/apikey — de preferência em outro projeto do Google Cloud,"
 echo "   para que a cota de uma não seja a mesma da outra."
 printf '\033[?2004l'   # desliga a "colagem com marcadores" do terminal enquanto lê as chaves
 while true; do
@@ -50,12 +51,9 @@ while true; do
   [ -z "$bruto" ] && break
   [ -z "$k" ] && { echo "    ⚠️  nada aproveitável no que foi colado"; continue; }
   echo "    recebido: ${k:0:4}…${k: -4} (${#k} caracteres)"
-  if [[ "$k" != AIza* ]]; then
-    echo "    ⚠️  chaves do Gemini começam com AIza e têm 39 caracteres — esta não. Ignorada."
-    [[ "$k" == sk-* ]] && echo "      (parece uma chave da OpenAI/Claude, não do Google)"
-    continue
-  fi
-  [ "${#k}" -ne 39 ] && echo "    ⚠️  tamanho incomum (o normal é 39); testando assim mesmo"
+  # formatos do Google: AIza… (chave antiga, 39 caracteres) e AQ.… (chave de autenticação nova do AI Studio)
+  if [[ "$k" == sk-* ]]; then echo "    ⚠️  parece uma chave da OpenAI/Claude, não do Google. Ignorada."; continue; fi
+  [[ "$k" == AIza* || "$k" == AQ.* ]] || echo "    · formato não reconhecido (esperado AIza… ou AQ.…); testando assim mesmo"
   c="$(testar "$k")"
   case "$c" in
     200) echo "    ✓ chave válida e respondendo";;
