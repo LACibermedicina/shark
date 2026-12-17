@@ -42,7 +42,7 @@ jobs:
         working-directory: server
         run: |
           node --check server.js
-          PORT=3999 SHARK_PASSWORD=teste ANTHROPIC_API_KEY=x node server.js & sleep 2
+          HOST=127.0.0.1 PORT=3999 SHARK_PASSWORD=teste ANTHROPIC_API_KEY=x node server.js & sleep 2
           curl -fsS http://127.0.0.1:3999/api/health
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3999/)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' -u shark:teste http://127.0.0.1:3999/)" = 200
