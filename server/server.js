@@ -34,6 +34,7 @@ const num = (v, d) => (v === undefined || v === '' || isNaN(Number(v)) ? d : Num
 //   na ordem; se um falhar antes de começar a responder, tenta o próximo.
 // Modo 2: AI_PROVIDER=anthropic|openai|google|ollama|openai-compatible + AI_API_KEY + AI_MODEL (um só provedor).
 const ALIAS = { anthropic: 'claude', google: 'gemini' };
+const POLL_URL = 'https://text.pollinations.ai/openai';
 function providerList() {
   const L = [];
   if (E.AI_PROVIDER) {
@@ -44,10 +45,13 @@ function providerList() {
     L.push({ name: p, kind, base, key: E.AI_API_KEY || '', needKey: !['ollama', 'openai-compatible'].includes(p), model: E.AI_MODEL || dm, fast: E.AI_MODEL_FAST || E.AI_MODEL || (p === 'anthropic' ? 'claude-haiku-5-5' : '') });
     return L;
   }
-  const order = [...new Set((E.AI_ORDER || 'claude,gemini,openai').split(',').map(s => ALIAS[s.trim()] || s.trim()).filter(Boolean))];
+  // SHARK_AI_ORDER tem prioridade sobre o AI_ORDER copiado do APPET
+  const order = [...new Set((E.SHARK_AI_ORDER || E.AI_ORDER || 'gemini,pollinations,claude,openai,pollinations_free').split(',').map(s => ALIAS[s.trim()] || s.trim()).filter(Boolean))];
   for (const n of order) {
     if (n === 'claude' && E.ANTHROPIC_API_KEY) L.push({ name: 'claude', kind: 'anthropic', base: 'https://api.anthropic.com', key: E.ANTHROPIC_API_KEY, needKey: true, model: E.CLAUDE_MODEL_MAIN || 'claude-sonnet-5-5', fast: E.CLAUDE_MODEL || 'claude-haiku-5-5' });
-    if (n === 'gemini' && E.GEMINI_API_KEY) L.push({ name: 'gemini', kind: 'google', base: 'https://generativelanguage.googleapis.com/v1beta', key: E.GEMINI_API_KEY, needKey: true, model: E.GEMINI_MODEL_MAIN || E.GEMINI_MODEL || 'gemini-flash-latest', fast: E.GEMINI_MODEL || 'gemini-flash-latest' });
+    if (n === 'gemini' && E.GEMINI_API_KEY) L.push({ name: 'gemini', kind: 'google', base: E.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta', key: E.GEMINI_API_KEY, needKey: true, model: E.GEMINI_MODEL_MAIN || E.GEMINI_MODEL || 'gemini-flash-latest', fast: E.GEMINI_MODEL || 'gemini-flash-latest', alt: String(E.GEMINI_FALLBACK_MODELS || '').split(',').map(x => x.trim()).filter(Boolean) });
+    if (n === 'pollinations' && (E.POLLINATIONS_API_KEY || E.POLLINATIONS_BASE_URL)) L.push({ name: 'pollinations', kind: 'openai', full: true, base: E.POLLINATIONS_BASE_URL || POLL_URL, key: E.POLLINATIONS_API_KEY || '', needKey: false, model: E.POLLINATIONS_MODEL || 'openai', fast: E.POLLINATIONS_MODEL || 'openai' });
+    if (n === 'pollinations_free' && E.AI_POLLINATIONS_ANON !== 'false') L.push({ name: 'pollinations_free', kind: 'openai', full: true, base: E.POLLINATIONS_BASE_URL || POLL_URL, key: '', needKey: false, model: E.POLLINATIONS_MODEL || 'openai', fast: E.POLLINATIONS_MODEL || 'openai' });
     if (n === 'openai' && E.OPENAI_API_KEY) L.push({ name: 'openai', kind: 'openai', base: E.OPENAI_BASE_URL || 'https://api.openai.com/v1', key: E.OPENAI_API_KEY, needKey: true, model: E.OPENAI_MODEL_MAIN || E.OPENAI_MODEL || 'gpt-4o-mini', fast: E.OPENAI_MODEL || 'gpt-4o-mini' });
     if (n === 'openai_alt' && E.OPENAI_ALT_API_KEY && E.OPENAI_ALT_BASE_URL) L.push({ name: 'openai_alt', kind: 'openai', base: E.OPENAI_ALT_BASE_URL, key: E.OPENAI_ALT_API_KEY, needKey: true, model: E.OPENAI_ALT_MODEL_MAIN || E.OPENAI_ALT_MODEL || 'gpt-4o-mini', fast: E.OPENAI_ALT_MODEL || 'gpt-4o-mini' });
   }
@@ -109,8 +113,19 @@ async function* streamFrom(p, { system, messages, tier }, signal) {
     const body = { contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })), generationConfig: { maxOutputTokens: max } };
     if (system) body.systemInstruction = { parts: [{ text: system }] };
     if (CFG.temperature !== undefined) body.generationConfig.temperature = CFG.temperature;
-    res = await fetch(`${p.base}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': p.key }, body: JSON.stringify(body) });
-    if (!res.ok) throw new Error(await upstreamError(res));
+    // tenta o modelo escolhido e depois os de GEMINI_FALLBACK_MODELS; em 503/429 espera e tenta de novo uma vez
+    const models = [...new Set([model, ...(p.alt || [])])]; const errs = [];
+    for (const md of models) {
+      for (let tentativa = 0; tentativa < 2 && !res; tentativa++) {
+        const r = await fetch(`${p.base}/models/${encodeURIComponent(md)}:streamGenerateContent?alt=sse`, { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': p.key }, body: JSON.stringify(body) });
+        if (r.ok) { res = r; break; }
+        const msg = await upstreamError(r); errs.push(`${md}: ${msg}`);
+        if (![429, 500, 503].includes(r.status)) break;
+        if (tentativa === 0) await new Promise(ok => setTimeout(ok, 2500));
+      }
+      if (res) break;
+    }
+    if (!res) throw new Error(errs.join(' ; '));
     for await (const d of sseLines(res)) {
       let j; try { j = JSON.parse(d); } catch { continue; }
       for (const part of j.candidates?.[0]?.content?.parts || []) if (part.text) yield part.text;
@@ -121,8 +136,16 @@ async function* streamFrom(p, { system, messages, tier }, signal) {
     if (CFG.temperature !== undefined) body.temperature = CFG.temperature;
     const headers = { 'content-type': 'application/json' };
     if (p.key) headers.authorization = `Bearer ${p.key}`;
-    res = await fetch(`${p.base}/chat/completions`, { method: 'POST', signal, headers, body: JSON.stringify(body) });
+    const url = p.full && !p.base.endsWith('/chat/completions') ? p.base : `${p.base}/chat/completions`;
+    res = await fetch(url, { method: 'POST', signal, headers, body: JSON.stringify(body) });
     if (!res.ok) throw new Error(await upstreamError(res));
+    if (!(res.headers.get('content-type') || '').includes('event-stream')) {
+      // provedor que ignora stream:true (ex.: alguns endpoints do Pollinations): entrega a resposta inteira
+      const raw = await res.text(); let t = raw;
+      try { const j = JSON.parse(raw); t = j.choices?.[0]?.message?.content ?? j.choices?.[0]?.text ?? ''; } catch {}
+      if (t) yield t;
+      return;
+    }
     for await (const d of sseLines(res)) {
       if (!d || d === '[DONE]') continue; let j; try { j = JSON.parse(d); } catch { continue; }
       const t = j.choices?.[0]?.delta?.content; if (t) yield t;

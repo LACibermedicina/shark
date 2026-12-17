@@ -87,13 +87,15 @@ if [ -n "$ENV_NOVO" ] && [ -f "$ENV_NOVO" ]; then
 fi
 
 # credenciais de IA do APPET (mesma VPS): copiadas a cada execução para acompanhar trocas de chave
-CHAVES_IA="AI_ORDER ANTHROPIC_API_KEY CLAUDE_MODEL GEMINI_API_KEY GEMINI_MODEL OPENAI_API_KEY OPENAI_BASE_URL OPENAI_MODEL OPENAI_ALT_API_KEY OPENAI_ALT_BASE_URL OPENAI_ALT_MODEL"
+CHAVES_IA="AI_ORDER ANTHROPIC_API_KEY CLAUDE_MODEL GEMINI_API_KEY GEMINI_MODEL GEMINI_FALLBACK_MODELS POLLINATIONS_API_KEY POLLINATIONS_BASE_URL POLLINATIONS_MODEL AI_POLLINATIONS_ANON OPENAI_API_KEY OPENAI_BASE_URL OPENAI_MODEL OPENAI_ALT_API_KEY OPENAI_ALT_BASE_URL OPENAI_ALT_MODEL"
 if [ "$USAR_APPET" -eq 1 ] && [ -r "$APPET_ENV" ]; then
   n=0
   for k in $CHAVES_IA; do v="$(lerenv "$k" "$APPET_ENV" | tr -d '\r')"; if [ -n "$v" ]; then gravar "$k" "$v"; n=$((n+1)); fi; done
   ok "Credenciais de IA copiadas do APPET ($APPET_ENV): $n variáveis"
 elif [ "$USAR_APPET" -eq 1 ]; then av "Não achei $APPET_ENV: usando só as chaves que já estão em server/.env"; fi
-tem_ia=0; for k in ANTHROPIC_API_KEY GEMINI_API_KEY OPENAI_API_KEY AI_API_KEY AI_PROVIDER; do [ -n "$(lerenv $k "$ENVC")" ] && tem_ia=1; done
+[ -n "$(lerenv SHARK_AI_ORDER "$ENVC")" ] || gravar SHARK_AI_ORDER "gemini,pollinations,claude,openai,pollinations_free"
+ok "Ordem da IA no SHARK: $(lerenv SHARK_AI_ORDER "$ENVC") (mude SHARK_AI_ORDER em $ENVC)"
+tem_ia=0; for k in ANTHROPIC_API_KEY GEMINI_API_KEY OPENAI_API_KEY POLLINATIONS_API_KEY AI_API_KEY AI_PROVIDER; do [ -n "$(lerenv $k "$ENVC")" ] && tem_ia=1; done
 [ "$tem_ia" -eq 1 ] && ok "IA configurada" || av "Nenhuma chave de IA: edite $ENVC (ANTHROPIC_API_KEY, GEMINI_API_KEY ou OPENAI_API_KEY) e rode de novo"
 
 if [ -z "$(lerenv PORT "$ENVC")" ]; then

@@ -32,7 +32,7 @@ O deploy segue o mesmo modelo do APPET:
 
 - **Porta:** escolhida sozinha na primeira instalação: a primeira livre a partir de 3200. Fica gravada em `/opt/shark/server/.env`, e o app escuta só em `127.0.0.1`.
 - **Proxy reverso:** nginx (ou Caddy, se for o que já roda na VPS) leva `shark.m3d.pro` para essa porta, com HTTPS do Let's Encrypt e streaming liberado.
-- **IA:** as credenciais são copiadas de `/opt/appet/server/.env` a cada deploy: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `AI_ORDER` e os modelos. Ao trocar uma chave no APPET, o próximo deploy do SHARK já usa a nova.
+- **IA:** as credenciais são copiadas de `/opt/appet/server/.env` a cada deploy: `GEMINI_API_KEY`, `GEMINI_FALLBACK_MODELS`, `POLLINATIONS_*`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` e os modelos. A ordem do SHARK fica em `SHARK_AI_ORDER` (padrão: Gemini → Pollinations → Claude → OpenAI → Pollinations sem chave). Ao trocar uma chave no APPET, o próximo deploy do SHARK já usa a nova.
 - **Acesso:** protegido por usuário e senha (`SHARK_USER`/`SHARK_PASSWORD`). A senha é gerada na primeira instalação.
 - **Backup:** diário dos projetos, às 03:45, em `/opt/shark/backups` (14 cópias).
 
@@ -79,7 +79,8 @@ node server.js          # http://localhost:3000
 
 | Modo | Variáveis |
 |---|---|
-| Failsafe (padrão, igual ao APPET) | `AI_ORDER=claude,gemini,openai` + `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY` |
+| Failsafe (padrão) | `SHARK_AI_ORDER=gemini,pollinations,claude,openai,pollinations_free`, com as chaves copiadas do APPET: `GEMINI_API_KEY`, `POLLINATIONS_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` |
+| Gemini sobrecarregado | nova tentativa após 2,5 s e depois os modelos de `GEMINI_FALLBACK_MODELS` |
 | Modelos do Claude | `CLAUDE_MODEL` (rápido) e `CLAUDE_MODEL_MAIN` (principal; padrão `claude-sonnet-5-5`) |
 | Modelos do Gemini e da OpenAI | `GEMINI_MODEL` / `GEMINI_MODEL_MAIN` e `OPENAI_MODEL` / `OPENAI_MODEL_MAIN` |
 | Um só provedor | `AI_PROVIDER` (`anthropic`, `openai`, `google`, `ollama`, `openai-compatible`), `AI_API_KEY`, `AI_MODEL`, `AI_MODEL_FAST`, `AI_BASE_URL` |
