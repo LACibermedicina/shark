@@ -49,7 +49,8 @@ function providerList() {
   const order = [...new Set((E.SHARK_AI_ORDER || E.AI_ORDER || 'gemini,pollinations,claude,openai,pollinations_free').split(',').map(s => ALIAS[s.trim()] || s.trim()).filter(Boolean))];
   for (const n of order) {
     if (n === 'claude' && E.ANTHROPIC_API_KEY) L.push({ name: 'claude', kind: 'anthropic', base: 'https://api.anthropic.com', key: E.ANTHROPIC_API_KEY, needKey: true, model: E.CLAUDE_MODEL_MAIN || 'claude-sonnet-5-5', fast: E.CLAUDE_MODEL || 'claude-haiku-5-5' });
-    if (n === 'gemini' && E.GEMINI_API_KEY) L.push({ name: 'gemini', kind: 'google', base: E.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta', key: E.GEMINI_API_KEY, needKey: true, model: E.GEMINI_MODEL_MAIN || E.GEMINI_MODEL || 'gemini-flash-latest', fast: E.GEMINI_MODEL || 'gemini-flash-latest', alt: String(E.GEMINI_FALLBACK_MODELS || '').split(',').map(x => x.trim()).filter(Boolean) });
+    const gkeys = [...new Set([E.GEMINI_API_KEY, ...Object.keys(E).filter(k => /^GEMINI_API_KEY_\d+$/.test(k)).sort((a, b) => +a.split('_').pop() - +b.split('_').pop()).map(k => E[k]), ...String(E.GEMINI_FALLBACK_API_KEYS || '').split(','), ...String(E.SHARK_GEMINI_API_KEYS || '').split(',')].map(x => (x || '').trim()).filter(Boolean))];
+    if (n === 'gemini' && gkeys.length) L.push({ name: 'gemini', keys: gkeys, kind: 'google', base: E.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta', key: gkeys[0], needKey: true, model: E.GEMINI_MODEL_MAIN || E.GEMINI_MODEL || 'gemini-flash-latest', fast: E.GEMINI_MODEL || 'gemini-flash-latest', alt: String(E.GEMINI_FALLBACK_MODELS || '').split(',').map(x => x.trim()).filter(Boolean) });
     if (n === 'pollinations' && (E.POLLINATIONS_API_KEY || E.POLLINATIONS_BASE_URL)) L.push({ name: 'pollinations', kind: 'openai', full: true, base: E.POLLINATIONS_BASE_URL || POLL_URL, key: E.POLLINATIONS_API_KEY || '', needKey: false, model: E.POLLINATIONS_MODEL || 'openai', fast: E.POLLINATIONS_MODEL || 'openai' });
     if (n === 'pollinations_free' && E.AI_POLLINATIONS_ANON !== 'false') L.push({ name: 'pollinations_free', kind: 'openai', full: true, base: E.POLLINATIONS_BASE_URL || POLL_URL, key: '', needKey: false, model: E.POLLINATIONS_MODEL || 'openai', fast: E.POLLINATIONS_MODEL || 'openai' });
     if (n === 'openai' && E.OPENAI_API_KEY) L.push({ name: 'openai', kind: 'openai', base: E.OPENAI_BASE_URL || 'https://api.openai.com/v1', key: E.OPENAI_API_KEY, needKey: true, model: E.OPENAI_MODEL_MAIN || E.OPENAI_MODEL || 'gpt-4o-mini', fast: E.OPENAI_MODEL || 'gpt-4o-mini' });
@@ -113,18 +114,23 @@ async function* streamFrom(p, { system, messages, tier }, signal) {
     const body = { contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })), generationConfig: { maxOutputTokens: max } };
     if (system) body.systemInstruction = { parts: [{ text: system }] };
     if (CFG.temperature !== undefined) body.generationConfig.temperature = CFG.temperature;
-    // tenta o modelo escolhido e depois os de GEMINI_FALLBACK_MODELS; em 503/429 espera e tenta de novo uma vez
-    const models = [...new Set([model, ...(p.alt || [])])]; const errs = [];
-    for (const md of models) {
-      for (let tentativa = 0; tentativa < 2 && !res; tentativa++) {
-        const r = await fetch(`${p.base}/models/${encodeURIComponent(md)}:streamGenerateContent?alt=sse`, { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': p.key }, body: JSON.stringify(body) });
-        if (r.ok) { res = r; break; }
-        const msg = await upstreamError(r); errs.push(`${md}: ${msg}`);
-        if (![429, 500, 503].includes(r.status)) break;
-        if (tentativa === 0) await new Promise(ok => setTimeout(ok, 2500));
+    // failsafe do Gemini: para cada modelo (principal + GEMINI_FALLBACK_MODELS) tenta cada chave
+    // (GEMINI_API_KEY, GEMINI_API_KEY_2, GEMINI_API_KEY_3…, GEMINI_FALLBACK_API_KEYS). Cota esgotada,
+    // chave recusada ou sobrecarga passam para a próxima chave; modelo inexistente passa para o próximo modelo.
+    const models = [...new Set([model, ...(p.alt || [])])]; const keys = p.keys?.length ? p.keys : [p.key]; const errs = [];
+    const tentar = async () => {
+      for (const md of models) {
+        for (const [ki, key] of keys.entries()) {
+          const r = await fetch(`${p.base}/models/${encodeURIComponent(md)}:streamGenerateContent?alt=sse`, { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
+          if (r.ok) { if (ki || md !== model) console.log(`[ia] gemini respondeu com ${md} / chave ${ki + 1}`); return r; }
+          errs.push(`${md}/chave ${ki + 1}: ${await upstreamError(r)}`);
+          if (r.status === 404) break;
+        }
       }
-      if (res) break;
-    }
+      return null;
+    };
+    res = await tentar();
+    if (!res && errs.some(e => /: (429|500|503) /.test(e))) { await new Promise(ok => setTimeout(ok, 2500)); res = await tentar(); }
     if (!res) throw new Error(errs.join(' ; '));
     for await (const d of sseLines(res)) {
       let j; try { j = JSON.parse(d); } catch { continue; }
@@ -195,12 +201,12 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('x-content-type-options', 'nosniff');
   res.setHeader('referrer-policy', 'same-origin');
   try {
-    if (p === '/api/health') return json(res, 200, { ok: true, app: 'shark', ia: PROVS.map(x => x.name), pronto: !problem(), protegido: !!CFG.pass });
+    if (p === '/api/health') return json(res, 200, { ok: true, app: 'shark', ia: PROVS.map(x => x.keys?.length > 1 ? `${x.name}×${x.keys.length}` : x.name), pronto: !problem(), protegido: !!CFG.pass });
     if (!authorized(req)) { res.writeHead(401, { 'www-authenticate': 'Basic realm="Estudio de mercado", charset="UTF-8"', 'content-type': 'text/plain; charset=utf-8' }); return res.end('Acesso restrito.'); }
 
     if (p === '/api/config') {
       const pr = problem(), f = PROVS[0] || {};
-      return json(res, 200, { provider: PROVS.map(x => x.name).join(' → ') || 'nenhum', model: f.model || '(não definido)', modelFast: f.fast || '(não definido)', base: f.base || '', hasKey: !!f.key, ready: !pr, problem: pr, dataDir: path.relative(ROOT, CFG.dataDir) || '.' });
+      return json(res, 200, { provider: PROVS.map(x => x.keys?.length > 1 ? `${x.name} (${x.keys.length} chaves)` : x.name).join(' → ') || 'nenhum', model: f.model || '(não definido)', modelFast: f.fast || '(não definido)', base: f.base || '', hasKey: !!f.key, ready: !pr, problem: pr, dataDir: path.relative(ROOT, CFG.dataDir) || '.' });
     }
     if (p === '/api/ai' && req.method === 'POST') {
       const pr = problem(); if (pr) return json(res, 400, { error: pr });
@@ -244,7 +250,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(CFG.port, CFG.host, () => {
   const pr = problem();
   console.log(`SHARK em http://${CFG.host}:${CFG.port}`);
-  console.log(`IA: ${PROVS.map(x => `${x.name} (${x.model} / ${x.fast})`).join(' → ') || 'nenhuma'}`);
+  console.log(`IA: ${PROVS.map(x => `${x.name} (${x.model} / ${x.fast}${x.keys?.length > 1 ? ` · ${x.keys.length} chaves` : ''})`).join(' → ') || 'nenhuma'}`);
   console.log(`Projetos em ${CFG.dataDir} · acesso ${CFG.pass ? 'protegido por senha' : 'ABERTO (defina SHARK_PASSWORD)'}`);
   if (pr) console.log(`Atenção: ${pr}`);
 });

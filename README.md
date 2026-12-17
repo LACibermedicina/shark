@@ -65,6 +65,7 @@ systemctl status shark            # estado do serviço
 journalctl -u shark -n 50         # registros (mostra qual IA está ativa e falhas)
 grep ^PORT /opt/shark/server/.env # porta interna
 shark-backup                      # backup na hora
+bash /opt/shark/deploy/configurar-ia.sh   # cadastrar chaves reserva do Gemini
 ```
 
 ## Rodar no seu computador
@@ -80,7 +81,8 @@ node server.js          # http://localhost:3000
 | Modo | Variáveis |
 |---|---|
 | Failsafe (padrão) | `SHARK_AI_ORDER=gemini,pollinations,claude,openai,pollinations_free`, com as chaves copiadas do APPET: `GEMINI_API_KEY`, `POLLINATIONS_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` |
-| Gemini sobrecarregado | nova tentativa após 2,5 s e depois os modelos de `GEMINI_FALLBACK_MODELS` |
+| Chaves reserva do Gemini | `SHARK_GEMINI_API_KEYS` (só do SHARK; cadastre com `bash /opt/shark/deploy/configurar-ia.sh`), além de `GEMINI_API_KEY_2`, `_3`… e `GEMINI_FALLBACK_API_KEYS` vindas do APPET |
+| Gemini com problema | cota esgotada, chave recusada ou sobrecarga: tenta a próxima chave, depois os modelos de `GEMINI_FALLBACK_MODELS`; se tudo der 429/503, espera 2,5 s e repete uma vez antes de ir para o Pollinations |
 | Modelos do Claude | `CLAUDE_MODEL` (rápido) e `CLAUDE_MODEL_MAIN` (principal; padrão `claude-sonnet-5-5`) |
 | Modelos do Gemini e da OpenAI | `GEMINI_MODEL` / `GEMINI_MODEL_MAIN` e `OPENAI_MODEL` / `OPENAI_MODEL_MAIN` |
 | Um só provedor | `AI_PROVIDER` (`anthropic`, `openai`, `google`, `ollama`, `openai-compatible`), `AI_API_KEY`, `AI_MODEL`, `AI_MODEL_FAST`, `AI_BASE_URL` |
