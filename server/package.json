@@ -1,0 +1,15 @@
+{
+  "name": "shark",
+  "version": "3.0.0",
+  "description": "SHARK — estudo de mercado, canais de engajamento, roadmap e preparação para investidores",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

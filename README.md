@@ -1,0 +1,91 @@
+# SHARK — Estúdio de mercado
+
+**https://shark.m3d.pro**
+
+Você descreve o projeto num único texto. O SHARK:
+
+1. **lê a descrição** e extrai o perfil (setor, estágio, público, mercado alvo, modelo, números);
+2. **mostra o que falta**, com o motivo, como conseguir e as fontes, e usa uma estimativa provisória para não travar;
+3. **gera 8 módulos** para o mercado alvo:
+   - visão geral (prontidão, critérios, próximos passos e roadmap);
+   - estudo de mercado e estratégias;
+   - canais de engajamento e plano de ação;
+   - perguntas base, preparação para o Shark Tank e pitch;
+4. **salva cada projeto** e **exporta um PDF** com as seções escolhidas.
+
+```
+shark/
+├─ server/
+│  ├─ public/index.html   ← a interface inteira
+│  ├─ server.js           ← API: IA (failsafe), projetos, senha de acesso — sem dependências npm
+│  ├─ .env.example        ← modelo de configuração
+│  └─ package.json
+├─ deploy/
+│  ├─ vps-preparar.sh     ← instala/atualiza na VPS: porta livre > 1000, proxy reverso, HTTPS, backup
+│  └─ shark.service       ← serviço systemd
+└─ .github/workflows/deploy.yml   ← publica na VPS a cada push na main
+```
+
+## Produção (VPS 159.223.22.82)
+
+O deploy segue o mesmo modelo do APPET:
+
+- **Porta:** escolhida sozinha na primeira instalação: a primeira livre a partir de 3200. Fica gravada em `/opt/shark/server/.env`, e o app escuta só em `127.0.0.1`.
+- **Proxy reverso:** nginx (ou Caddy, se for o que já roda na VPS) leva `shark.m3d.pro` para essa porta, com HTTPS do Let's Encrypt e streaming liberado.
+- **IA:** as credenciais são copiadas de `/opt/appet/server/.env` a cada deploy: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `AI_ORDER` e os modelos. Ao trocar uma chave no APPET, o próximo deploy do SHARK já usa a nova.
+- **Acesso:** protegido por usuário e senha (`SHARK_USER`/`SHARK_PASSWORD`). A senha é gerada na primeira instalação.
+- **Backup:** diário dos projetos, às 03:45, em `/opt/shark/backups` (14 cópias).
+
+### Publicar
+
+**Opção A — automático pelo GitHub:**
+
+1. Em **Settings > Secrets and variables > Actions > New repository secret**, crie `VPS_SSH_KEY` com a mesma chave SSH do APPET.
+2. Rode **Actions > Publicar na VPS > Run workflow**. Depois disso, cada push na `main` publica sozinho.
+
+**Opção B — direto na VPS, como root:**
+
+```bash
+git clone https://github.com/LACibermedicina/shark /opt/shark
+bash /opt/shark/deploy/vps-preparar.sh --dominio shark.m3d.pro
+```
+
+Atualizar depois: `cd /opt/shark && git pull && bash deploy/vps-preparar.sh`.
+
+No final, o script mostra a porta escolhida e a senha de acesso. Para rever a senha:
+
+```bash
+grep SHARK_PASSWORD /opt/shark/server/.env
+```
+
+### Comandos úteis na VPS
+
+```bash
+systemctl status shark            # estado do serviço
+journalctl -u shark -n 50         # registros (mostra qual IA está ativa e falhas)
+grep ^PORT /opt/shark/server/.env # porta interna
+shark-backup                      # backup na hora
+```
+
+## Rodar no seu computador
+
+```bash
+cd server
+cp .env.example .env    # preencha uma chave de IA e, se quiser, SHARK_PASSWORD
+node server.js          # http://localhost:3000
+```
+
+## Configuração de IA
+
+| Modo | Variáveis |
+|---|---|
+| Failsafe (padrão, igual ao APPET) | `AI_ORDER=claude,gemini,openai` + `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY` |
+| Modelos do Claude | `CLAUDE_MODEL` (rápido) e `CLAUDE_MODEL_MAIN` (principal; padrão `claude-sonnet-5-5`) |
+| Modelos do Gemini e da OpenAI | `GEMINI_MODEL` / `GEMINI_MODEL_MAIN` e `OPENAI_MODEL` / `OPENAI_MODEL_MAIN` |
+| Um só provedor | `AI_PROVIDER` (`anthropic`, `openai`, `google`, `ollama`, `openai-compatible`), `AI_API_KEY`, `AI_MODEL`, `AI_MODEL_FAST`, `AI_BASE_URL` |
+
+Se um provedor falhar antes de começar a responder (chave inválida, cota, fora do ar), o próximo da lista assume.
+
+O selo **IA**, no topo da tela, mostra a cadeia de provedores e o modelo em uso.
+
+As chaves ficam só no servidor. Nunca faça commit do `.env`.

@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estúdio de mercado</title>
+<meta name="claude:search" content="Aplicativo claro e passo a passo: você descreve o projeto num único texto, a IA extrai o perfil, avisa quais informações faltam e como consegui-las, e gera estudo de mercado para o país ou região alvo, critérios, roadmap, próximos passos, canais de engajamento, plano de ação, pitch e FAQ estilo Shark Tank. Projetos ficam salvos e viram relatório em PDF. Visual branco com blocos verde-esmeralda e rosa-claro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--em:#00a86b;--emd:#007a4e;--pk:#ffd6e0;--pkd:#c2185b;--ink:#0d0d0d;--mute:#55605a;--line:#e3e8e5;--soft:#f5f8f6;--amb:#fff4d6;--ambd:#8a5a00}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.08;margin:0 0 .5em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:#fff;padding:0 18px;font-weight:600}
+button:hover{background:var(--soft)}
+button.go{background:var(--em);border-color:var(--em);color:#fff}button.go:hover{background:var(--emd)}
+button.dark{background:var(--ink);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+input,select,textarea{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:46px}
+input:focus,textarea:focus,select:focus{border-color:var(--em);outline:none}
+textarea{resize:vertical}
+pre,.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.muted{color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1.5px solid var(--ink)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:62px;flex-wrap:wrap;padding-block:6px}
+.brand{font-weight:800;font-size:19px;border:0;padding:0;margin-inline-end:auto;background:none}
+.brand i{display:inline-block;width:14px;height:14px;background:var(--em);border-radius:3px;margin-inline-end:8px;vertical-align:-1px;box-shadow:6px 6px 0 var(--pk)}
+.badge{font-size:13px;display:flex;align-items:center;gap:6px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff;min-height:0;font-weight:400}
+.badge b{width:8px;height:8px;border-radius:50%;background:#bbb}
+.badge.ok b{background:var(--em)}.badge.busy b{background:var(--pkd)}.badge.no b{background:#e0a800}
+</style>
+<header class="top"><div class="wrap">
+ <button class="brand" id="home"><i></i>Estúdio de mercado</button>
+ <button class="badge" id="aiBadge" title="Configuração de IA"><b></b><span id="aiT">Verificando IA…</span></button>
+ <span class="badge" id="sync"><b></b><span id="syncT">Salvo neste navegador</span></span>
+ <button id="btnLib">Projetos</button>
+ <button class="go" id="btnNew">Novo projeto</button>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-bottom:1.5px solid var(--ink)}
+.hero .l{padding:clamp(34px,7vw,80px) clamp(16px,4vw,48px)}
+.hero h1{font-size:clamp(36px,6vw,58px);font-weight:800;letter-spacing:-.02em;max-width:14ch}
+.hero p{font-size:18px;color:var(--mute);max-width:50ch}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero .r{background:var(--em);color:#fff;padding:clamp(28px,5vw,56px);display:grid;gap:14px;align-content:center;border-inline-start:1.5px solid var(--ink)}
+.stp{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:16px;padding:14px;box-shadow:6px 6px 0 var(--pk)}
+.stp span{width:52px;height:52px;border-radius:12px;background:var(--pk);display:grid;place-items:center;font-weight:800;font-size:22px}
+.stp b{display:block;font-size:18px}.stp small{color:var(--mute);font-size:14px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.hero .r{border-inline-start:0;border-top:1.5px solid var(--ink)}}
+.libh{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:34px 0 14px;flex-wrap:wrap}
+.libh h2{font-size:28px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;padding-bottom:60px}
+.card{border:1.5px solid var(--ink);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.card h3{font-size:20px;margin:0}
+.card .m{font-size:14px;color:var(--mute)}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--em)}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.card .row button{min-height:40px;padding:0 14px;font-size:15px}
+.emptyLib{border:2px dashed var(--line);border-radius:16px;padding:28px;color:var(--mute);grid-column:1/-1}
+</style>
+<section id="vLib">
+ <div class="hero">
+  <div class="l">
+   <h1>Descreva o projeto. O resto a gente pergunta só se precisar.</h1>
+   <p>Um texto basta. O estúdio extrai o perfil, mostra o que falta e onde conseguir, e entrega estudo de mercado para o seu alvo, próximos passos, canais de engajamento, roadmap e preparação para investidores — tudo salvo e exportável em PDF.</p>
+   <div class="acts"><button class="go" id="heroNew">Começar agora</button><button id="heroEx">Ver com um exemplo</button></div>
+  </div>
+  <div class="r">
+   <div class="stp"><span>1</span><div><b>Descreva</b><small>Um parágrafo com suas palavras e, se quiser, o mercado alvo</small></div></div>
+   <div class="stp"><span>2</span><div><b>Confirme</b><small>Veja o que a IA entendeu e o que falta, com o caminho para descobrir</small></div></div>
+   <div class="stp"><span>3</span><div><b>Ative</b><small>Estudo, canais, próximos passos, roadmap, pitch e PDF</small></div></div>
+  </div>
+ </div>
+ <div class="wrap">
+  <div class="libh"><h2>Seus projetos</h2><span class="muted" id="libCount"></span></div>
+  <div class="grid" id="lib"></div>
+ </div>
+</section>
+
+<style>
+.steps{border-bottom:1.5px solid var(--ink);background:#fff;position:sticky;top:62px;z-index:15}
+.steps .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scroll-snap-type:x mandatory}
+.steps button{flex:none;scroll-snap-align:start;border-color:var(--line);display:flex;align-items:center;gap:8px;font-weight:600;min-height:40px;padding:0 14px}
+.steps button i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:12px}
+.steps button.ok i{background:var(--em);border-color:var(--em);color:#fff}
+.steps button.run i{border-color:var(--pkd);border-top-color:transparent;animation:spin 1s linear infinite}
+.steps button[aria-current=true]{border-color:var(--ink);background:var(--pk)}
+.steps .sep{flex:none;width:1.5px;background:var(--line);margin:4px 4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:22px 0 10px}
+.ph input{font-size:clamp(24px,4vw,36px);font-weight:800;border:0;border-bottom:2px solid transparent;border-radius:0;padding:2px 0;flex:1 1 280px}
+.ph input:focus{border-bottom-color:var(--em)}
+.pane{display:none;padding-bottom:70px;animation:rise .3s ease}.pane.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.lead{color:var(--mute);max-width:68ch;margin:-4px 0 18px}
+.pane>h2{font-size:clamp(26px,3.6vw,36px)}
+</style>
+<section id="vProj" hidden>
+ <nav class="steps" aria-label="Etapas"><div class="wrap" id="steps"></div></nav>
+ <div class="wrap">
+  <div class="ph"><input id="pNome" aria-label="Nome do projeto" placeholder="Nome do projeto"><button class="dark" id="btnPdf">Exportar PDF</button></div>
+
+<style>
+.desc{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.desc{grid-template-columns:1fr}}
+.big{min-height:230px;font-size:17px;line-height:1.55;border:1.5px solid var(--ink);box-shadow:6px 6px 0 var(--pk)}
+.tipbox{background:var(--soft);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.tipbox h3{font-size:17px}
+.tipbox ul{margin:0;padding-inline-start:18px;color:var(--mute);font-size:15px}
+.tipbox li{margin:4px 0}
+.tipbox li.y{color:var(--emd);font-weight:600}
+.lbl{display:block;font-weight:600;margin:18px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:34px;padding:0 12px;font-size:14px;font-weight:400;border-radius:999px;border-color:var(--line)}
+.chips button[aria-pressed=true]{background:var(--em);color:#fff;border-color:var(--em)}
+.act{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.note{font-size:14px;color:var(--mute)}
+.err{color:var(--pkd);font-weight:600}
+</style>
+  <div class="pane" id="pane-p1">
+   <h2>1. Descreva seu projeto</h2>
+   <p class="lead">Escreva como explicaria a alguém em dois minutos. Não precisa preencher campos: o estúdio entende o texto e só pergunta o que for essencial.</p>
+   <div class="desc">
+    <div>
+     <textarea class="big" id="pPrompt" placeholder="Ex.: Quero lançar um app que conecta pequenos produtores de café do sul de Minas a cafeterias especiais da Europa. Já temos 12 produtores parceiros e um piloto com 3 cafeterias em Lisboa. Buscamos investimento para logística e marketing…"></textarea>
+     <label class="lbl" for="pAlvo">Mercado alvo <span class="muted" style="font-weight:400">— opcional, se não estiver no texto</span></label>
+     <input id="pAlvo" placeholder="País, região, cidade ou global">
+     <div class="chips" id="alvoChips"></div>
+     <div class="act"><button class="go" id="btnAnalisar">Analisar projeto</button><button id="btnEx">Usar exemplo</button><span class="note" id="p1Note"></span></div>
+    </div>
+    <aside class="tipbox">
+     <h3>O que ajuda a IA (se souber)</h3>
+     <ul id="tips"></ul>
+     <p class="note" style="margin-bottom:0">Os itens ficam verdes quando aparecem no seu texto. O que faltar vira um alerta com o caminho para descobrir.</p>
+    </aside>
+   </div>
+  </div>
+
+<style>
+.meterRow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.meterRow .bar{flex:1 1 220px;height:14px}
+.meterRow b{font-size:30px;font-weight:800}
+.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:28px}
+.prof label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute);background:var(--soft);border-radius:14px;padding:10px 12px;border:1.5px solid transparent}
+.prof label.empty{background:var(--amb);border-color:#f0d58a}
+.prof input,.prof textarea{border-color:transparent;background:#fff;min-height:40px;padding:8px 10px}
+.prof textarea{min-height:64px}
+.prof .full{grid-column:1/-1}
+.gaps{display:grid;gap:14px}
+.gap{border:1.5px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}
+.gap header{background:var(--pk);padding:12px 16px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border-bottom:1.5px solid var(--ink)}
+.gap header b{font-size:17px}
+.gap header span{font-size:13px;background:#fff;border-radius:999px;padding:2px 10px;border:1px solid var(--ink)}
+.gap .body{padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:700px){.gap .body{grid-template-columns:1fr}}
+.gap h4{font-size:13px;color:var(--mute);margin:0 0 4px;font-weight:600}
+.gap p{margin:0 0 8px;font-size:15px}
+.gap ul{margin:0;padding-inline-start:18px;font-size:15px}
+.gap .fill{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.gap .fill input{flex:1 1 220px;min-height:42px}
+.gap.done{border-color:var(--em)}.gap.done header{background:#dff5ea}
+.alerts{background:var(--amb);border:1.5px solid #f0d58a;border-radius:16px;padding:14px 18px;margin:0 0 22px}
+.alerts h3{font-size:16px;color:var(--ambd);margin:0 0 6px}
+.alerts ul{margin:0;padding-inline-start:18px}
+.qs{display:grid;gap:8px;margin-top:8px}
+</style>
+  <div class="pane" id="pane-p2">
+   <h2>2. Confirme o que entendemos</h2>
+   <p class="lead">Corrija o que precisar. Os alertas mostram o que falta, por que importa e como conseguir. Você pode gerar o estudo agora: onde faltar dado, usamos uma estimativa marcada como provisória.</p>
+   <div id="p2Body"></div>
+  </div>
+
+<style>
+.mods{display:grid;gap:10px;margin:6px 0 20px}
+.mod{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.mod i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.mod i.ok{background:var(--em);border-color:var(--em)}
+.mod i.run{border-color:var(--pkd);border-top-color:transparent;animation:spin 1s linear infinite}
+.mod b{display:block}.mod span{font-size:14px;color:var(--mute)}
+.mod button{min-height:38px;font-size:14px;padding:0 12px}
+.meter{height:12px;border-radius:9px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin-bottom:8px}
+.meter i{display:block;height:100%;width:0;background:var(--em);transition:width .4s}
+</style>
+  <div class="pane" id="pane-gen">
+   <h2>3. Gerar o estudo</h2>
+   <p class="lead">Oito módulos, um após o outro. Cada um é salvo ao ficar pronto e pode ser refeito depois.</p>
+   <div class="meter"><i id="meter"></i></div><p class="note" id="genInfo">Pronto para gerar.</p>
+   <div class="mods" id="mods"></div>
+   <div class="act"><button class="go" id="genAll">Gerar estudo completo</button><button id="stopAll" hidden>Parar</button><button data-go="p2">Voltar aos dados</button></div>
+  </div>
+
+<style>
+.out{max-width:880px}
+.out h2{font-size:23px;margin-top:1.6em;padding-top:.7em;border-top:1.5px solid var(--line)}
+.out h2:first-child{margin-top:0;border-top:0;padding-top:0}
+.out h3{font-size:18px;margin-top:1.3em;color:var(--emd)}
+.out li{margin:.25em 0}
+.out table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+.out th,.out td{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+.out th{background:var(--soft)}
+.out blockquote{margin:12px 0;padding:10px 16px;border-inline-start:4px solid var(--em);background:var(--soft);border-radius:0 10px 10px 0}
+.tb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tb button{min-height:40px;font-size:15px}
+.none{border:2px dashed var(--line);border-radius:16px;padding:22px;color:var(--mute)}
+.warn{font-size:13px;color:var(--mute);margin-top:20px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+.ov{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--pk);border:1.5px solid var(--ink);border-radius:18px;padding:20px;margin-bottom:28px}
+.ov p{margin:0;font-size:18px}
+.ring{width:124px;height:124px}
+.sect{margin:30px 0 12px;font-size:22px}
+.crit{display:grid;gap:12px}
+.cr{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 40px;gap:12px;align-items:center}
+.cr .bar{height:12px}.cr b{text-align:end;font-size:19px}
+.cr small{grid-column:1/-1;color:var(--mute);font-size:14px;margin-top:-6px}
+@media(max-width:600px){.cr{grid-template-columns:minmax(0,1fr) 36px}.cr .bar{grid-column:1/-1;grid-row:2}}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.nx{border:1.5px solid var(--ink);border-radius:14px;padding:14px;background:#fff}
+.nx span{display:inline-block;font-size:12px;font-weight:700;background:var(--em);color:#fff;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.nx b{display:block;margin-bottom:4px}.nx p{margin:0;font-size:14px;color:var(--mute)}
+.gantt{display:grid;gap:8px}
+.gh,.gr{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px;align-items:center}
+.gh .m{display:flex;font-size:12px;color:var(--mute)}.gh .m span{flex:1;text-align:center}
+.lane{position:relative;height:32px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/var(--n)));border-radius:8px;border:1px solid var(--line)}
+.lane i{position:absolute;top:3px;bottom:3px;border-radius:7px;display:flex;align-items:center;padding:0 8px;font-size:12px;font-style:normal;font-weight:700;white-space:nowrap;overflow:hidden;border:1.5px solid var(--ink)}
+.gr>b{font-size:14px}
+@media(max-width:600px){.gh,.gr{grid-template-columns:1fr}.gh>span{display:none}}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:16px}
+.phase{border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.phase h4{font-size:16px;margin:0 0 4px}.phase ul{margin:6px 0;padding-inline-start:18px;font-size:14px}.phase p{margin:0;font-size:13px;color:var(--mute)}
+</style>
+  <div class="pane" id="pane-crit">
+   <h2>Visão geral</h2>
+   <p class="lead">Prontidão para investidores, notas por critério, próximos passos e roadmap.</p>
+   <div class="tb"><button class="go" data-gen="crit">Gerar</button></div>
+   <div id="o-crit"></div>
+  </div>
+  <div id="secPanes"></div>
+
+<style>
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:30px}
+.box{border:1.5px solid var(--ink);border-radius:16px;padding:18px;background:#fff}
+.box h3{font-size:19px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.res div{background:var(--soft);border-radius:12px;padding:12px}
+.res b{display:block;font-size:21px;font-weight:800}.res .h b{color:var(--emd)}
+.res span{font-size:13px;color:var(--mute)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;color:var(--mute)}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:430px;overflow-y:auto;margin:12px 0}
+.msg{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--em);color:#fff}
+.msg.s{align-self:flex-start;background:var(--pk);border:1px solid var(--ink)}
+.msg.s .who{display:block;font-size:12px;font-weight:800}
+.ask{display:flex;gap:8px}
+</style>
+<template id="tTools">
+ <div class="tools">
+  <section class="box"><h3>Calculadora de valuation</h3>
+   <div class="calc">
+    <label>Investimento (R$)<input id="cInv" inputmode="decimal"></label>
+    <label>Participação (%)<input id="cEq" inputmode="decimal"></label>
+    <label>Faturamento anual (R$)<input id="cFat" inputmode="decimal"></label>
+    <label>Margem de lucro (%)<input id="cMg" inputmode="decimal" value="15"></label>
+   </div>
+   <div class="res" id="cRes"></div><p class="warn" id="cTxt"></p>
+  </section>
+  <section class="box"><h3>Pergunte ao tubarão</h3>
+   <p class="muted" style="margin:0;font-size:14px">Ele faz perguntas duras, dá nota às respostas e lembra a conversa deste projeto.</p>
+   <div class="chips" id="sChips"></div>
+   <div class="chat" id="chat" aria-live="polite"></div>
+   <form class="ask" id="askF"><input id="askI" placeholder="Ex.: Meu valuation está alto?" aria-label="Pergunta ao tubarão"><button class="go">Enviar</button></form>
+  </section>
+  <section class="box" style="grid-column:1/-1"><h3>FAQ Shark Tank — o essencial</h3><div id="faq"></div></section>
+ </div>
+</template>
+ </div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;z-index:50;background:rgba(13,13,13,.45);display:grid;place-items:center;padding:16px}
+.dlg{background:#fff;border:1.5px solid var(--ink);border-radius:20px;padding:24px;width:min(580px,100%);max-height:90vh;overflow:auto;box-shadow:8px 8px 0 var(--pk)}
+.dlg h3{font-size:23px}
+.dlg label.ck{display:flex;gap:10px;align-items:center;min-height:38px}
+.dlg input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--em)}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+.dlg iframe{width:100%;height:58vh;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+.dlg code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:14px}
+.dlg dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0}
+.dlg dt{color:var(--mute)}.dlg dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.dlg pre{background:var(--soft);border-radius:12px;padding:12px;font-size:13px}
+</style>
+<div class="modal" id="pdfDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pdfH">
+ <div class="dlg">
+  <h3 id="pdfH">Relatório em PDF</h3>
+  <p class="muted" style="margin-top:0">Escolha o que entra. Módulos ainda não gerados ficam de fora.</p>
+  <div id="pdfOpts"></div>
+  <p class="note" id="pdfInfo"></p>
+  <div id="pdfPrev"></div>
+  <div class="row"><button data-close>Fechar</button><button class="go" id="pdfGo">Gerar PDF</button></div>
+ </div>
+</div>
+<div class="modal" id="cfgDlg" hidden role="dialog" aria-modal="true" aria-labelledby="cfgH">
+ <div class="dlg">
+  <h3 id="cfgH">Configuração de IA</h3>
+  <div id="cfgBody"></div>
+  <div class="row"><button data-close>Fechar</button></div>
+ </div>
+</div>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ======== dados fixos ======== */
+const CAMPOS=[['nome','Nome'],['setor','Setor'],['estagio','Estágio'],['publico','Cliente / público'],['alvo','Mercado alvo'],['escopo','Escopo'],['diferencial','Diferencial'],['modelo','Como ganha dinheiro'],['receita','Faturamento atual'],['investimento','Investimento buscado'],['participacao','Participação oferecida (%)'],['objetivos','Objetivos']];
+const LONGOS=['diferencial','objetivos','modelo'];
+const TIPS=[['problema',/problema|dor|dificuldade|falta|precisa/i,'Problema que resolve'],['cliente',/client|público|usuári|consumidor|empresa|produtor|pacient|aluno/i,'Quem é o cliente'],['alvo',/brasil|portugal|europa|américa|latina|global|estado|cidade|região|nordeste|sul|norte|mercosul|país|internacional/i,'Onde quer atuar'],['estagio',/ideia|protótipo|mvp|piloto|clientes|vendas|faturamos|fatur/i,'Em que estágio está'],['receita',/r\$|reais|faturamento|receita|mil|milh|euro|dólar|us\$/i,'Números (vendas, preço, receita)'],['invest',/invest|captar|capta|aporte|sócio|equity|participação/i,'Quanto quer captar e para quê'],['obj',/objetivo|meta|quer|pretend|planej|chegar|expandir/i,'Objetivo principal']];
+const ALVOS=['Brasil','Nordeste do Brasil','América Latina','Mercosul','Portugal e União Europeia','Estados Unidos','Global'];
+const PERG=['Qual problema real o projeto resolve e quão urgente ele é?','Quem é o cliente pagante e quantos existem no mercado alvo?','Por que agora? Que tendência favorece o projeto?','Como o projeto ganha dinheiro e com que margem?','Quanto custa conquistar um cliente (CAC) e quanto ele vale (LTV)?','Quem são os concorrentes e qual a vantagem defensável?','Quais barreiras regulatórias existem no mercado alvo?','Como o investimento será usado e o que ele destrava?'];
+const EXEMPLO={nome:'CaféPonte',prompt:'Somos três sócios do sul de Minas Gerais. Criamos uma plataforma que conecta pequenos produtores de café especial diretamente a cafeterias na Europa, com rastreabilidade do lote, prova de origem e logística consolidada. Hoje temos 12 produtores parceiros e um piloto com 3 cafeterias em Lisboa, que já compraram 40 sacas. Ganhamos uma comissão de 12% sobre cada venda. Queremos chegar a 60 cafeterias em Portugal e Espanha em 18 meses e procuramos investimento para logística e marketing.',alvo:'Portugal e Espanha (União Europeia)'};
+
+const SECS=[
+ {id:'mercado',t:'Estudo de mercado',d:'Estado da arte, tamanho, regulação, concorrência',lead:'Estado da arte do tema no mercado alvo: tendências, tamanho, concorrência, regulação e riscos.',
+  p:`Elabore o ESTUDO DE MERCADO EM ESTADO DA ARTE. Seções (##):
+## Resumo executivo (conclusão primeiro, 5 linhas)
+## Estado da arte do tema (tendências tecnológicas, de comportamento e de negócio mais recentes; referências globais e no mercado alvo)
+## Tamanho do mercado — TAM, SAM, SOM (tabela: camada, valor estimado, premissa, onde verificar; mostre o cálculo)
+## Contexto do mercado alvo (economia, consumo, infraestrutura, incentivos e programas de fomento)
+## Regulação e conformidade (órgãos, normas, licenças, dados pessoais, tributação, exigências de importação/exportação se houver)
+## Concorrência e alternativas (tabela: nome, tipo, ponto forte, ponto fraco, como se diferenciar)
+## PESTEL (tabela)
+## SWOT (tabela)
+## Riscos e mitigação (tabela)
+## Dados que faltam e como obtê-los (tabela: dado, por que importa, onde ou como conseguir, prazo)`},
+ {id:'estrategias',t:'Estratégias',d:'Posicionamento, modelo, entrada, preço, captação',lead:'Como entrar, posicionar, precificar e crescer no mercado alvo.',
+  p:`Proponha as ESTRATÉGIAS. Seções (##):
+## Posicionamento e proposta de valor
+## Modelo de negócio (Business Model Canvas em tabela, 9 blocos)
+## Entrada no mercado por fases (adaptada ao alvo)
+## Precificação (2 ou 3 opções, prós e contras, recomendada)
+## Parcerias estratégicas
+## Estratégia de captação (investidor ideal para o estágio: anjo, aceleradora, venture capital, fomento público, crowdfunding, investidor estratégico)
+## KPIs com metas
+## Plano B`},
+ {id:'canais',t:'Canais de engajamento',d:'Onde e como engajar clientes, parceiros e investidores',lead:'Os canais possíveis para ativar cada objetivo, de acordo com o alvo do projeto.',
+  p:`Mapeie os CANAIS DE ENGAJAMENTO para ativar os objetivos do projeto no mercado alvo. Seja específico ao alvo (cite tipos de eventos, associações, programas, plataformas e mídias reais desse mercado e indique que o empreendedor confirme datas e condições). Seções (##):
+## Objetivos e públicos (tabela: objetivo do projeto, público que precisa engajar, o que você quer que ele faça)
+## Canais para clientes (tabela: canal, como usar, custo estimado, esforço, métrica, prioridade alta/média/baixa)
+## Canais para parceiros e distribuição (mesma tabela)
+## Canais para investidores e fomento (mesma tabela; inclua eventos de pitch, redes de anjos, aceleradoras, plataformas de investimento coletivo, editais e programas públicos do alvo)
+## Comunidade, imprensa e autoridade (mesma tabela)
+## Calendário de engajamento de 90 dias (tabela por semana: canal, ação, meta)
+## Mensagens prontas (3 a 5 roteiros curtos: primeiro contato com cliente, parceiro, investidor, imprensa, post)
+## Como medir e ajustar`},
+ {id:'plano',t:'Plano de ação',d:'30/60/90 dias, 12 meses, roteiro de investidores',lead:'Passo a passo didático para ativar os objetivos e os investidores.',
+  p:`Elabore um PLANO DE AÇÃO DIDÁTICO, explicando cada etapa como um mentor a um empreendedor iniciante. Seções (##):
+## Visão geral (5 marcos do agora até o objetivo)
+## Primeiros 30 dias (tabela: ação, por que importa, como fazer, entregável, indicador)
+## 31 a 60 dias (mesma tabela)
+## 61 a 90 dias (mesma tabela)
+## Meses 4 a 12 (marcos trimestrais)
+## Roteiro para ativar investidores (data room, materiais, lista, abordagem, reuniões, negociação, due diligence, fechamento)
+## Orçamento e uso do investimento (tabela: área, %, o que destrava)
+## Checklist final (itens com "- [ ]")`},
+ {id:'perguntas',t:'Perguntas base',d:'Respostas às perguntas essenciais de investidores',lead:'Respostas diretas, com como comprovar e o próximo passo.',p:null},
+ {id:'shark',t:'Shark Tank',d:'FAQ do tubarão, valuation, acordos',lead:'As perguntas duras dos tubarões, com as respostas que o projeto precisa ter prontas.',
+  p:`Prepare o empreendedor para o SHARK TANK. Seções (##):
+## Primeira impressão do tubarão
+## Avaliação da proposta (valuation implícito, se é razoável para estágio e setor, contraproposta provável; se faltar o valor pedido, sugira uma faixa e explique)
+## FAQ do tubarão — 15 perguntas duras com resposta sugerida (cada uma como "### pergunta" e depois a resposta modelo, com números quando possível)
+## Sinais de alerta que levam ao "estou fora" e como evitar
+## Tipos de acordo (participação, royalties, dívida conversível, condicionado) e qual aceitar aqui
+## Dicas de apresentação`},
+ {id:'pitch',t:'Pitch',d:'90 s, elevador, one-pager, deck, e-mail',lead:'Discurso, resumo de uma página e roteiro de deck.',
+  p:`Escreva o PITCH. Seções (##):
+## Pitch de 90 segundos (texto para falar)
+## Pitch de elevador (30 segundos)
+## One-pager para investidores
+## Estrutura de pitch deck (10 a 12 slides)
+## E-mail frio para investidor (assunto e corpo)`}
+];
+const MODS=[{id:'crit',t:'Visão geral',d:'Prontidão, critérios, próximos passos, roadmap'},...SECS];
+const FAQ=[
+ ['Como os tubarões calculam o valuation?','Dividem o investimento pela participação. Pedir R$ 500 mil por 10% avalia a empresa em R$ 5 milhões após o investimento. Depois comparam com faturamento e lucro.'],
+ ['O que é múltiplo de faturamento e qual é razoável?','É o valuation dividido pelo faturamento anual. Negócios tradicionais costumam valer poucas vezes o faturamento ou o lucro; tecnologia com receita recorrente e crescimento rápido aceita múltiplos maiores. Múltiplo alto sem tração é a objeção mais comum.'],
+ ['Quais números preciso saber de cor?','Faturamento dos últimos 12 meses e do ano anterior, margens, custo unitário, preço, CAC, LTV, ticket médio, número de clientes, crescimento mensal e caixa disponível.'],
+ ['O que é acordo de royalties?','O investidor recebe um valor ou percentual por unidade vendida até recuperar o dinheiro (às vezes para sempre), com pouca ou nenhuma participação. Aparece quando o valuation pedido é alto e reduz sua margem.'],
+ ['Aceito contraproposta com mais participação?','Pese o que o tubarão traz além do dinheiro: canais, experiência, contatos. Um sócio estratégico com mais participação pode valer mais que um valuation alto com sócio passivo. Defina antes o seu limite.'],
+ ['O que acontece depois do acordo na TV?','Due diligence: verificação de contas, contratos, impostos e propriedade intelectual. Muitos acordos mudam ou caem nessa fase, por isso nunca exagere números.'],
+ ['O que faz um tubarão dizer “estou fora”?','Valuation irreal, não saber os números, concorrência óbvia sem diferencial, negócio dependente só do fundador, falta de vendas, mercado pequeno ou resistência a conselhos.'],
+ ['Patente é obrigatória?','Não, mas a pergunta “o que impede alguém de copiar você?” é certa. Responda com patente, marca registrada, exclusividade, tecnologia, base de clientes ou velocidade de execução.'],
+ ['Como explicar o uso do dinheiro?','Em percentuais ligados a resultados: “40% em produção para baixar o custo unitário em 25%, 35% em marketing para chegar a 2 mil clientes”. Pagar dívidas ou salário do fundador é mal recebido.'],
+ ['E se não tenho faturamento?','Mostre validação: lista de espera, pré-vendas, pilotos, cartas de intenção, prêmios. Peça um valuation compatível com o risco.']
+];
+const blank=()=>({id:uid(),created:Date.now(),updated:Date.now(),nome:'',prompt:'',alvo:'',perfil:null,faltantes:[],alertas:[],completude:0,perguntas:'',out:{},struct:null,chat:[]});
+
+/* ======== motor de IA: servidor (.env) ou Claude ======== */
+const MODE={kind:'none',cfg:null,sample:null};
+const ready=(async()=>{
+ try{if(/^https?:$/.test(location.protocol)){const r=await fetch('api/config',{cache:'no-store'});if(r.ok&&(r.headers.get('content-type')||'').includes('json')){MODE.kind='server';MODE.cfg=await r.json();return}}}catch(e){}
+ try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s){MODE.kind='claude';MODE.sample=s}}}catch(e){}
+})().then(()=>{renderAiBadge();initStore()});
+function renderAiBadge(){
+ const b=$('#aiBadge');
+ if(MODE.kind=='server'){const c=MODE.cfg;b.className='badge '+(c.ready?'ok':'no');$('#aiT').textContent=c.ready?`IA: ${c.provider} · ${c.model}`:'IA: .env incompleto'}
+ else if(MODE.kind=='claude'){b.className='badge ok';$('#aiT').textContent='IA: Claude'}
+ else{b.className='badge no';$('#aiT').textContent='IA não configurada'}
+}
+$('#aiBadge').onclick=()=>{
+ let h='';
+ if(MODE.kind=='server'){const c=MODE.cfg;h=`<p>Esta instalação usa as configurações do arquivo <code>.env</code> do servidor.</p><dl><dt>Provedor</dt><dd>${esc(c.provider)}</dd><dt>Modelo principal</dt><dd>${esc(c.model)}</dd><dt>Modelo rápido</dt><dd>${esc(c.modelFast)}</dd><dt>Endpoint</dt><dd>${esc(c.base)}</dd><dt>Chave</dt><dd>${c.hasKey?'configurada':'ausente'}</dd><dt>Projetos salvos em</dt><dd>${esc(c.dataDir)}</dd></dl>${c.ready?'':`<p class="err">${esc(c.problem||'Configuração incompleta.')}</p>`}<p class="muted">Para trocar provedor ou modelo, edite o <code>.env</code> e reinicie o servidor.</p>`}
+ else if(MODE.kind=='claude')h=`<p>Aberto dentro do Claude: a IA usada é o próprio Claude, sem chave. As configurações do <code>.env</code> valem para a versão instalada no seu computador ou servidor (pasta <code>estudio-mercado</code>), onde você escolhe provedor e modelos:</p><pre>AI_PROVIDER=anthropic\nAI_API_KEY=sua-chave\nAI_MODEL=claude-sonnet-5-5\nAI_MODEL_FAST=claude-haiku-5-5</pre>`;
+ else h=`<p>Nenhuma IA disponível nesta página. Rode a versão instalável (<code>node server.js</code>) com o <code>.env</code> preenchido, ou abra o app dentro do Claude.</p><p class="muted">Biblioteca, calculadora, FAQ e PDF funcionam mesmo assim.</p>`;
+ $('#cfgBody').innerHTML=h;$('#cfgDlg').hidden=false;
+};
+async function ai({system,prompt,messages,tier='complex',onText,signal}){
+ await ready;const msgs=messages||[{role:'user',content:prompt}];
+ if(MODE.kind=='server'){
+  const r=await fetch('api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({system,messages:msgs,tier}),signal});
+  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw{code:'server',message:m||'HTTP '+r.status}}
+  const rd=r.body.getReader(),dec=new TextDecoder();let t='';
+  for(;;){const {done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});if(onText)onText(t.split('\u0000ERR:')[0])}
+  const i=t.indexOf('\u0000ERR:');if(i>=0)throw{code:'server',message:t.slice(i+5),text:t.slice(0,i)};
+  return t;
+ }
+ if(MODE.kind=='claude'){
+  const first=(system?system+'\n\n':'')+msgs[0].content;
+  const input=msgs.length==1?first:[{role:'user',content:first},...msgs.slice(1)];
+  const r=await MODE.sample(input,{signal,modelTier:tier=='fast'?'quick':'complex',cache:false,onText:onText?({text})=>onText(text):undefined});
+  return r.text;
+ }
+ throw{code:'noai'};
+}
+const errMsg=e=>e&&e.code=='noai'?'Nenhuma IA configurada. Clique no selo de IA no topo para ver como ativar.':e&&e.code=='not_granted'?'Sem autorização para usar a IA nesta página.':e&&e.code=='rate_limited'?'Limite de uso atingido. Tente de novo em alguns minutos.':e&&e.code=='parse'?'A resposta veio num formato inesperado. Tente de novo.':e&&e.message?'Erro da IA: '+e.message:'Não foi possível gerar agora. Tente de novo.';
+const isAbort=e=>e&&(e.name=='AbortError'||e.code=='aborted');
+
+/* ======== armazenamento: servidor, conta Claude ou navegador ======== */
+const LS='estudioMercado.v3';
+let P={};try{P=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){P={}}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}};
+const ST={kind:'local',db:null,col:''};
+const sync=(c,t)=>{$('#sync').className='badge '+c;$('#syncT').textContent=t};
+const idle=()=>sync(ST.kind=='local'?'':'ok',ST.kind=='server'?'Salvo no servidor':ST.kind=='db'?'Sincronizado na sua conta':'Salvo neste navegador');
+const q={},tm={};
+function push(id){
+ if(ST.kind=='local')return;
+ clearTimeout(tm[id]);
+ tm[id]=setTimeout(()=>{q[id]=(q[id]||Promise.resolve()).then(async()=>{
+  const p=P[id];sync('busy','Salvando…');
+  try{
+   if(ST.kind=='server'){const r=await fetch('api/projects/'+encodeURIComponent(id),p?{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(p)}:{method:'DELETE'});if(!r.ok)throw 0}
+   else{const d=ST.db.doc(ST.col+'/'+id);if(p)await d.set(JSON.parse(JSON.stringify(p)));else await d.delete()}
+   idle();
+  }catch(e){sync('no','Falha ao sincronizar — salvo neste navegador')}
+ })},600);
+}
+function persist(p){p.updated=Date.now();P[p.id]=p;saveLocal();push(p.id)}
+function removeP(id){delete P[id];saveLocal();push(id)}
+function merge(list,trusted){const ids=new Set();for(const r of list){if(!r||!r.id)continue;ids.add(r.id);if(!P[r.id]||(r.updated||0)>(P[r.id].updated||0))P[r.id]=JSON.parse(JSON.stringify(r))}saveLocal();if(trusted)for(const id in P)if(!ids.has(id))push(id)}
+async function initStore(){
+ try{
+  if(MODE.kind=='server'){const r=await fetch('api/projects');if(r.ok){ST.kind='server';merge(await r.json(),true)}}
+  else if(window.claude&&claude.use){
+   const [u,d]=await Promise.all([claude.use('user'),claude.use('db')]);
+   if(u&&d){const me=await u.id();if(me){ST.db=d;ST.col='data/users/'+me;const snap=await d.collection(ST.col).get();ST.kind='db';merge(snap.docs.map(s=>s.data()),!(snap.metadata&&snap.metadata.fromCache))}}
+  }
+ }catch(e){}
+ idle();if(view=='lib')renderLib();
+}
+
+/* ======== navegação ======== */
+let view='lib',cur=null,pane='p1';const state={};
+function showLib(){view='lib';cur=null;$('#vLib').hidden=false;$('#vProj').hidden=true;renderLib();scrollTo(0,0)}
+function openP(id,pn){cur=P[id];if(!cur)return showLib();view='proj';$('#vLib').hidden=true;$('#vProj').hidden=false;
+ $('#pNome').value=cur.nome||'';$('#pPrompt').value=cur.prompt||'';$('#pAlvo').value=cur.alvo||'';renderTips();renderAlvoChips();renderP2();renderAllOut();renderChat();syncCalc();
+ go(pn||(cur.struct||Object.keys(cur.out).length?'crit':cur.perfil?'p2':'p1'));scrollTo(0,0)}
+function newP(ex){const p=blank();if(ex)Object.assign(p,{nome:EXEMPLO.nome,prompt:EXEMPLO.prompt,alvo:EXEMPLO.alvo});persist(p);openP(p.id,'p1')}
+$('#home').onclick=showLib;$('#btnLib').onclick=showLib;$('#btnNew').onclick=()=>newP();$('#heroNew').onclick=()=>newP();$('#heroEx').onclick=()=>newP(true);
+const done=id=>id=='crit'?!!cur.struct:!!cur.out[id];
+function renderSteps(){
+ if(!cur)return;
+ const s=[['p1','Descrever',!!(cur.prompt||'').trim()],['p2','Confirmar',!!cur.perfil],['gen','Gerar',MODS.every(m=>done(m.id))]];
+ $('#steps').innerHTML=s.map(([id,t,ok],i)=>`<button data-go="${id}" class="${ok?'ok':''}" aria-current="${pane==id}"><i>${ok?'✓':i+1}</i>${t}</button>`).join('')+'<span class="sep"></span>'+
+  MODS.map(m=>`<button data-go="${m.id}" class="${state[m.id]=='run'?'run':done(m.id)?'ok':''}" aria-current="${pane==m.id}"><i></i>${m.t}</button>`).join('');
+ renderMods();
+}
+function go(id){pane=id;$$('.pane').forEach(p=>p.classList.toggle('on',p.id=='pane-'+id));renderSteps();const b=$(`#steps [data-go="${id}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});if(scrollY>200)scrollTo({top:0})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&cur)go(b.dataset.go);const c=e.target.closest('[data-close]');if(c)c.closest('.modal').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$$('.modal').forEach(m=>m.hidden=true)});
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target==m)m.hidden=true}));
+
+/* ======== biblioteca ======== */
+let confirmDel=null;
+function renderLib(){
+ const list=Object.values(P).sort((a,b)=>b.updated-a.updated);
+ $('#libCount').textContent=list.length?list.length+(list.length>1?' projetos':' projeto'):'';
+ $('#lib').innerHTML=list.length?list.map(p=>{const n=MODS.filter(m=>m.id=='crit'?p.struct:p.out[m.id]).length;
+  return `<article class="card"><h3>${esc(p.nome||p.perfil?.nome||'Projeto sem nome')}</h3>
+  <div class="m">${esc(p.perfil?.alvo||p.alvo||'Mercado a definir')}</div>
+  <div class="m">Atualizado em ${new Date(p.updated).toLocaleDateString('pt-BR')} · ${n} de ${MODS.length} módulos${p.struct?.prontidao!=null?` · prontidão <b>${esc(p.struct.prontidao)}</b>`:''}</div>
+  <div class="bar"><i style="width:${n/MODS.length*100}%"></i></div>
+  <div class="row"><button class="go" data-open="${esc(p.id)}">Abrir</button><button data-dup="${esc(p.id)}">Duplicar</button><button data-del="${esc(p.id)}">${confirmDel==p.id?'Confirmar exclusão':'Excluir'}</button></div></article>`}).join('')
+ :'<div class="emptyLib">Nenhum projeto ainda. Comece descrevendo sua ideia ou veja o exemplo.</div>';
+}
+$('#lib').addEventListener('click',e=>{
+ const o=e.target.closest('[data-open]'),d=e.target.closest('[data-dup]'),x=e.target.closest('[data-del]');
+ if(o)openP(o.dataset.open);
+ if(d){const c=JSON.parse(JSON.stringify(P[d.dataset.dup]));c.id=uid();c.created=Date.now();c.nome=(c.nome||'Projeto')+' (cópia)';persist(c);renderLib()}
+ if(x){const id=x.dataset.del;if(confirmDel==id){confirmDel=null;removeP(id)}else{confirmDel=id;setTimeout(()=>{if(confirmDel==id){confirmDel=null;renderLib()}},4000)}renderLib()}
+});
+
+/* ======== passo 1 ======== */
+let st;
+const save=(p=cur)=>{clearTimeout(st);st=setTimeout(()=>{persist(p);renderSteps()},500)};
+$('#pNome').addEventListener('input',e=>{cur.nome=e.target.value;if(cur.perfil)cur.perfil.nome=e.target.value;save()});
+$('#pPrompt').addEventListener('input',e=>{cur.prompt=e.target.value;renderTips();save()});
+$('#pAlvo').addEventListener('input',e=>{cur.alvo=e.target.value;renderAlvoChips();save()});
+function renderTips(){const t=(cur?.prompt||'')+' '+(cur?.alvo||'');$('#tips').innerHTML=TIPS.map(([k,re,l])=>`<li class="${re.test(t)?'y':''}">${re.test(t)?'✓ ':''}${l}</li>`).join('')}
+function renderAlvoChips(){$('#alvoChips').innerHTML=ALVOS.map(a=>`<button type="button" aria-pressed="${cur?.alvo==a}">${a}</button>`).join('')}
+$('#alvoChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur.alvo=cur.alvo==b.textContent?'':b.textContent;$('#pAlvo').value=cur.alvo;renderAlvoChips();save()});
+$('#btnEx').onclick=()=>{Object.assign(cur,{nome:cur.nome||EXEMPLO.nome,prompt:EXEMPLO.prompt,alvo:EXEMPLO.alvo});$('#pNome').value=cur.nome;$('#pPrompt').value=cur.prompt;$('#pAlvo').value=cur.alvo;renderTips();renderAlvoChips();save()};
+
+const SYS=`Você é um consultor sênior de estratégia, inteligência de mercado e venture capital, e um mentor didático. Escreva em português do Brasil, claro e prático. Adapte tudo ao mercado alvo e ao escopo: cite instituições, normas, moedas, eventos e programas reais desse contexto e recomende confirmar datas e condições. Números de mercado são estimativas: mostre a premissa e onde verificar; nunca invente estudos, citações ou dados com falsa precisão. Quando um dado do projeto estiver marcado como PROVISÓRIO, use-o mas lembre que precisa ser confirmado.`;
+const MDF=`Responda SOMENTE em Markdown simples: ## e ### para títulos, listas com "-" ou "1.", tabelas com "|", **negrito**, ">" para destaques. Sem introdução nem despedida.`;
+function parseJSON(t){const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw{code:'parse'};try{return JSON.parse(m[0])}catch(e){throw{code:'parse'}}}
+
+$('#btnAnalisar').onclick=async()=>{
+ const p=cur,txt=(p.prompt||'').trim();
+ if(txt.length<40){$('#p1Note').innerHTML='<span class="err">Escreva pelo menos duas ou três frases sobre o projeto.</span>';$('#pPrompt').focus();return}
+ const b=$('#btnAnalisar');b.disabled=true;$('#p1Note').textContent='Lendo sua descrição…';
+ try{
+  const t=await ai({tier:'fast',system:SYS,prompt:`TAREFA: leia a descrição do projeto e extraia o perfil. NÃO invente: se um dado não estiver no texto, deixe "" no perfil e coloque-o em "faltantes". Responda SOMENTE com JSON válido:
+{"perfil":{"nome":"","resumo":"1 frase","setor":"","estagio":"Ideia|Protótipo/MVP|Primeiras vendas|Tração|Escala","publico":"","alvo":"país/região/cidade ou global","escopo":"Local|Nacional|Regional|Internacional","diferencial":"","modelo":"como ganha dinheiro","receita":"","investimento":"","participacao":"apenas número","objetivos":""},
+"completude":0-100,
+"faltantes":[{"campo":"chave do perfil ou outro dado","rotulo":"pergunta curta e simples ao empreendedor","porque":"por que importa para o estudo e para investidores (1 frase)","como":"passo prático para descobrir ou estimar (1-2 frases)","fontes":["fonte ou método concreto do mercado alvo"],"estimativa":"valor provisório razoável que você usaria, ou \\"\\""}],
+"alertas":["riscos ou inconsistências percebidas no texto, no máximo 3"]}
+Regras: no máximo 6 faltantes, em ordem de importância, só o essencial para estudo de mercado e investidores. Use o mercado alvo informado para as fontes.
+
+NOME INFORMADO: ${p.nome||'-'}
+MERCADO ALVO INFORMADO: ${p.alvo||'-'}
+DESCRIÇÃO:
+${txt}`});
+  const j=parseJSON(t);
+  p.perfil=Object.assign({},...CAMPOS.map(([k])=>({[k]:''})),j.perfil||{});
+  if(p.nome&&!p.perfil.nome)p.perfil.nome=p.nome;if(!p.nome&&p.perfil.nome){p.nome=p.perfil.nome;if(cur===p)$('#pNome').value=p.nome}
+  if(!p.perfil.alvo&&p.alvo)p.perfil.alvo=p.alvo;
+  p.faltantes=(j.faltantes||[]).slice(0,6).map(f=>({...f,valor:''}));p.alertas=(j.alertas||[]).slice(0,3);p.completude=+j.completude||0;
+  persist(p);$('#p1Note').textContent='';if(cur===p){renderP2();go('p2')}
+ }catch(e){$('#p1Note').innerHTML=`<span class="err">${esc(errMsg(e))}</span>`}
+ finally{b.disabled=false}
+};
+
+/* ======== passo 2 ======== */
+function completude(p){const keys=CAMPOS.map(c=>c[0]);const f=keys.filter(k=>(p.perfil?.[k]||'').toString().trim()).length;const g=p.faltantes.filter(x=>x.valor).length;return Math.round(Math.min(100,(f+g)/(keys.length)*100))}
+function renderP2(){
+ const p=cur,b=$('#p2Body');
+ if(!p.perfil){b.innerHTML='<div class="none">Primeiro descreva o projeto e toque em <b>Analisar projeto</b>.</div>';return}
+ const c=completude(p);
+ b.innerHTML=`<div class="meterRow"><b id="compN">${c}%</b><div class="bar"><i id="compB" style="width:${c}%"></i></div><span class="note">das informações essenciais</span></div>
+ ${p.alertas.length?`<div class="alerts"><h3>Pontos de atenção</h3><ul>${p.alertas.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
+ <h3 class="sect" style="margin-top:0">O que entendemos</h3>
+ <div class="prof">${CAMPOS.filter(([k])=>k!='nome').map(([k,l])=>{const v=p.perfil[k]||'';const L=LONGOS.includes(k);return `<label class="${v?'':'empty'} ${L?'full':''}">${l}${L?`<textarea data-pf="${k}">${esc(v)}</textarea>`:`<input data-pf="${k}" value="${esc(v)}">`}</label>`}).join('')}</div>
+ <h3 class="sect">O que falta e como conseguir</h3>
+ ${p.faltantes.length?`<div class="gaps">${p.faltantes.map((f,i)=>`<article class="gap ${f.valor?'done':''}" data-gi="${i}"><header><b>${esc(f.rotulo||f.campo)}</b>${f.estimativa?`<span>usaremos: ${esc(f.estimativa)} (provisório)</span>`:''}</header>
+  <div class="body"><div><h4>Por que importa</h4><p>${esc(f.porque||'')}</p><h4>Como conseguir</h4><p>${esc(f.como||'')}</p></div>
+  <div><h4>Fontes e métodos</h4><ul>${(f.fontes||[]).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>—</li>'}</ul></div>
+  <div class="fill"><input data-gv="${i}" value="${esc(f.valor)}" placeholder="Já sei: digite aqui (opcional)" aria-label="${esc(f.rotulo||f.campo)}"></div></div></article>`).join('')}</div>`:'<div class="none">Nada essencial faltando. Pode gerar o estudo.</div>'}
+ <label class="lbl" for="pPerg">Perguntas específicas que o estudo deve responder <span class="muted" style="font-weight:400">— opcional, uma por linha</span></label>
+ <textarea id="pPerg" placeholder="Vazio = usamos as 8 perguntas padrão de investidores">${esc(p.perguntas||'')}</textarea>
+ <div class="act"><button class="go" data-go="gen">Continuar para gerar</button><button data-go="p1">Editar descrição</button><button id="reAn">Analisar de novo</button></div>`;
+}
+$('#p2Body').addEventListener('input',e=>{
+ const t=e.target;if(!cur)return;
+ if(t.dataset.pf){cur.perfil[t.dataset.pf]=t.value;t.parentElement.classList.toggle('empty',!t.value)}
+ else if(t.dataset.gv!=null){const f=cur.faltantes[+t.dataset.gv];f.valor=t.value;t.closest('.gap').classList.toggle('done',!!t.value)}
+ else if(t.id=='pPerg')cur.perguntas=t.value;
+ const c=completude(cur);$('#compN').textContent=c+'%';$('#compB').style.width=c+'%';
+ if(['receita','investimento','participacao'].includes(t.dataset.pf))syncCalc();save();
+});
+$('#p2Body').addEventListener('click',e=>{if(e.target.id=='reAn')$('#btnAnalisar').click()});
+
+/* ======== contexto e prompts ======== */
+function ctx(p){
+ const f=p.perfil||{};const v=k=>(f[k]||'').toString().trim();
+ const lines=CAMPOS.map(([k,l])=>`${l.toUpperCase()}: ${v(k)||'não informado'}`);
+ const gaps=(p.faltantes||[]).map(g=>g.valor?`${g.rotulo}: ${g.valor}`:g.estimativa?`${g.rotulo}: ${g.estimativa} (PROVISÓRIO, estimado)`:`${g.rotulo}: desconhecido`);
+ return `DESCRIÇÃO DO PROJETO (texto do empreendedor):\n${p.prompt}\n\nPERFIL EXTRAÍDO:\n${lines.join('\n')}${p.alvo?`\nMERCADO ALVO INDICADO: ${p.alvo}`:''}${gaps.length?`\n\nDADOS COMPLEMENTARES:\n${gaps.join('\n')}`:''}`;
+}
+function promptFor(id,p){
+ if(id=='crit')return `TAREFA: avalie como um comitê de investimento, defina próximos passos e desenhe o roadmap. Responda SOMENTE com JSON válido:
+{"prontidao":0-100,"veredito":"2 frases diretas","criterios":[{"nome":"","nota":0-10,"justificativa":"1 frase","melhoria":"1 ação"}],"proximos":[{"prazo":"Esta semana|Em 30 dias|Em 90 dias","acao":"verbo no infinitivo","como":"1-2 frases práticas","resultado":"o que destrava"}],"roadmap":[{"fase":"nome curto","inicio":1,"fim":3,"objetivo":"1 frase","marcos":["",""],"kpi":"indicador com meta"}]}
+Critérios, exatamente 8 nesta ordem: Dor e urgência do problema; Tamanho e crescimento do mercado; Diferenciação e defesa; Modelo de negócio e margens; Tração e validação; Equipe e execução; Regulação e riscos (nota alta = risco baixo); Atratividade para investidores.
+Próximos passos: 6 a 8, incluindo como obter as informações que faltam. Roadmap: 5 a 7 fases em 18 meses, com captação e engajamento.`;
+ if(id=='perguntas'){const qs=(p.perguntas||'').split('\n').map(x=>x.trim()).filter(Boolean);return `${MDF}\nTAREFA: responda às PERGUNTAS BASE, uma a uma. Para cada uma: "### " + pergunta; resposta direta (2 a 5 linhas, com números estimados quando couber); "**Como comprovar:**"; "**Próximo passo:**". Termine com "## Lacunas críticas".\n\n${(qs.length?qs:PERG).map((q,i)=>`${i+1}. ${q}`).join('\n')}`}
+ return `${MDF}\nTAREFA:\n${SECS.find(s=>s.id==id).p}`;
+}
+
+/* ======== markdown ======== */
+function tokens(src){
+ const L=String(src||'').replace(/\r/g,'').split('\n'),T=[];let i=0;
+ const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+ while(i<L.length){const l=L[i];let m;
+  if(/^\s*\|/.test(l)){const rows=[];while(i<L.length&&/^\s*\|/.test(L[i]))rows.push(L[i++]);const b=rows.filter(r=>!/^\s*\|?\s*:?-{2,}/.test(r)).map(cells);if(b.length)T.push({t:'table',hd:b[0],rows:b.slice(1)});continue}
+  if(m=l.match(/^(#{1,4})\s+(.*)/)){T.push({t:m[1].length<=2?'h2':'h3',x:m[2]});i++;continue}
+  if(m=l.match(/^\s*[-*]\s+(.*)/)){T.push({t:'li',x:m[1].replace(/^\[ \]\s*/,'☐ ').replace(/^\[x\]\s*/i,'☑ ')});i++;continue}
+  if(m=l.match(/^\s*(\d+)[.)]\s+(.*)/)){T.push({t:'oli',n:m[1],x:m[2]});i++;continue}
+  if(m=l.match(/^>\s?(.*)/)){T.push({t:'q',x:m[1]});i++;continue}
+  if(!l.trim()){i++;continue}
+  const p=[];while(i<L.length&&L[i].trim()&&!/^(#|\s*[-*]\s|\s*\d+[.)]\s|>|\s*\|)/.test(L[i]))p.push(L[i++]);T.push({t:'p',x:p.join(' ')});
+ }return T;
+}
+const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g,'$1<em>$2</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
+function md(src){let o='',list=null;const close=()=>{if(list){o+=`</${list}>`;list=null}};
+ for(const k of tokens(src)){
+  if(k.t=='li'||k.t=='oli'){const w=k.t=='li'?'ul':'ol';if(list!=w){close();o+=`<${w}>`;list=w}o+=`<li>${inl(k.x)}</li>`;continue}
+  close();
+  if(k.t=='h2'||k.t=='h3')o+=`<${k.t}>${inl(k.x)}</${k.t}>`;else if(k.t=='p')o+=`<p>${inl(k.x)}</p>`;else if(k.t=='q')o+=`<blockquote>${inl(k.x)}</blockquote>`;
+  else if(k.t=='table')o+=`<div class="scroll"><table class="${k.hd.length>4?'':'stack'}"><thead><tr>${k.hd.map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${k.rows.map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ }close();return o}
+
+/* ======== resultados ======== */
+$('#secPanes').innerHTML=SECS.map(s=>`<div class="pane" id="pane-${s.id}"><h2>${s.t}</h2><p class="lead">${s.lead}</p>
+ <div class="tb"><button class="go" data-gen="${s.id}">Gerar</button><button data-copy="${s.id}">Copiar texto</button><button data-stop="${s.id}" hidden>Parar</button></div>
+ <div class="out" id="o-${s.id}"></div><p class="warn">Números de mercado são estimativas com premissas explícitas: confirme nas fontes indicadas antes de apresentar.</p></div>`).join('');
+$('#pane-shark').append($('#tTools').content.cloneNode(true));
+const NONE='<div class="none">Ainda não gerado. Use o botão acima ou a etapa <b>Gerar</b>.</div>';
+function renderOut(id){if(id=='crit')return renderCrit();$('#o-'+id).innerHTML=cur.out[id]?md(cur.out[id]):NONE;$(`[data-gen="${id}"]`).textContent=cur.out[id]?'Gerar de novo':'Gerar'}
+function renderAllOut(){for(const m of MODS)renderOut(m.id)}
+const COLS=['#00a86b','#ffd6e0','#bfe9d6','#ffe8a3','#d9d4ff','#a8dcff','#ffc2cf'];
+function renderCrit(){
+ const s=cur.struct,o=$('#o-crit');$('[data-gen="crit"]').textContent=s?'Gerar de novo':'Gerar';
+ if(!s){o.innerHTML=NONE;return}
+ const pr=Math.max(0,Math.min(100,+s.prontidao||0)),C=2*Math.PI*50,rm=(s.roadmap||[]).filter(f=>f&&f.fase),N=Math.max(12,...rm.map(f=>+f.fim||0));
+ o.innerHTML=`<div class="ov"><svg class="ring" viewBox="0 0 124 124"><circle cx="62" cy="62" r="50" fill="#fff" stroke="#fff" stroke-width="14"/><circle cx="62" cy="62" r="50" fill="none" stroke="#00a86b" stroke-width="14" stroke-dasharray="${C*pr/100} ${C}" transform="rotate(-90 62 62)"/><text x="62" y="66" text-anchor="middle" font-size="32" font-weight="800" fill="#0d0d0d">${pr}</text><text x="62" y="86" text-anchor="middle" font-size="10" fill="#55605a">PRONTIDÃO</text></svg><p>${esc(s.veredito||'')}</p></div>
+ <h3 class="sect">Próximos passos sugeridos</h3>
+ <div class="next">${(s.proximos||[]).map(n=>`<div class="nx"><span>${esc(n.prazo||'')}</span><b>${esc(n.acao||'')}</b><p>${esc(n.como||'')}</p>${n.resultado?`<p><b style="display:inline;color:var(--emd)">Destrava:</b> ${esc(n.resultado)}</p>`:''}</div>`).join('')}</div>
+ ${cur.faltantes.filter(f=>!f.valor).length?`<h3 class="sect">Informações ainda pendentes</h3><div class="alerts"><ul>${cur.faltantes.filter(f=>!f.valor).map(f=>`<li><b>${esc(f.rotulo)}</b> — ${esc(f.como||'')}</li>`).join('')}</ul><p class="note" style="margin:8px 0 0">Preencha em <button data-go="p2" style="min-height:30px;padding:0 10px;font-size:14px">Confirmar</button> e gere de novo para afinar o estudo.</p></div>`:''}
+ <h3 class="sect">Critérios do investidor</h3>
+ <div class="crit">${(s.criterios||[]).map(c=>{const n=Math.max(0,Math.min(10,+c.nota||0));return `<div class="cr"><span>${esc(c.nome)}</span><div class="bar"><i style="width:${n*10}%;background:${n>=7?'#00a86b':n>=5?'#7fcfa9':'#e8799a'}"></i></div><b>${n}</b><small>${esc(c.justificativa||'')}${c.melhoria?` <b style="font-size:14px;color:var(--emd)">Melhorar:</b> ${esc(c.melhoria)}`:''}</small></div>`}).join('')}</div>
+ <h3 class="sect">Roadmap de ${N} meses</h3>
+ <div class="gantt"><div class="gh"><span></span><div class="m">${Array.from({length:N},(_,i)=>`<span>${N<=12||(i+1)%3==1?i+1:''}</span>`).join('')}</div></div>
+ ${rm.map((f,i)=>{const a=Math.max(1,+f.inicio||1),b=Math.max(a,+f.fim||a);return `<div class="gr"><b>${esc(f.fase)}</b><div class="lane" style="--n:${N}"><i style="left:${(a-1)/N*100}%;width:${(b-a+1)/N*100}%;background:${COLS[i%7]};color:${i%7==0?'#fff':'#0d0d0d'}">M${a}–${b}</i></div></div>`}).join('')}</div>
+ <div class="phases">${rm.map((f,i)=>`<div class="phase" style="border-top:5px solid ${COLS[i%7]}"><h4>${esc(f.fase)} · meses ${esc(f.inicio)}–${esc(f.fim)}</h4><p>${esc(f.objetivo||'')}</p><ul>${(f.marcos||[]).map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${f.kpi?`<p><b>KPI:</b> ${esc(f.kpi)}</p>`:''}</div>`).join('')}</div>`;
+}
+
+/* ======== geração ======== */
+const ctrls={};
+function setState(id,s){state[id]=s;if(cur)renderSteps()}
+const info=t=>{$('#genInfo').textContent=t};
+async function gen(id){
+ const p=cur;if(!p)return false;
+ if(!p.perfil){go('p1');$('#p1Note').innerHTML='<span class="err">Analise a descrição primeiro.</span>';return false}
+ ctrls[id]?.abort();const ac=new AbortController();ctrls[id]=ac;
+ setState(id,'run');const stop=$(`[data-stop="${id}"]`);if(stop)stop.hidden=false;const o=$('#o-'+id);
+ if(cur===p)o.innerHTML=`<div class="none">${id=='crit'?'Avaliando critérios, próximos passos e roadmap…':'Pesquisando e escrevendo…'}</div>`;
+ try{
+  const t=await ai({system:SYS,prompt:`${ctx(p)}\n\n${promptFor(id,p)}`,signal:ac.signal,onText:id=='crit'?null:x=>{if(cur===p)o.innerHTML=md(x)}});
+  if(id=='crit')p.struct=parseJSON(t);else p.out[id]=t;
+  persist(p);setState(id,'');if(cur===p)renderOut(id);return true;
+ }catch(e){setState(id,'');if(cur===p)renderOut(id);if(isAbort(e))return false;info(errMsg(e));if(cur===p&&pane==id)o.insertAdjacentHTML('afterbegin',`<p class="err">${esc(errMsg(e))}</p>`);return false}
+ finally{if(stop)stop.hidden=true}
+}
+function renderMods(){if(!cur)return;$('#mods').innerHTML=MODS.map(m=>`<div class="mod"><i class="${state[m.id]=='run'?'run':done(m.id)?'ok':''}"></i><div><b>${m.t}</b><span>${m.d}</span></div><button data-gen="${m.id}">${done(m.id)?'Refazer':'Gerar'}</button></div>`).join('');$('#meter').style.width=MODS.filter(m=>done(m.id)).length/MODS.length*100+'%'}
+let running=false;
+$('#genAll').onclick=async()=>{
+ if(running)return;const p=cur;if(!p.perfil){go('p1');return}
+ running=true;$('#stopAll').hidden=false;$('#genAll').disabled=true;
+ const todo=MODS.filter(m=>!done(m.id)),list=todo.length?todo:MODS;
+ for(const [i,m] of list.entries()){if(!running)break;info(`Gerando ${i+1} de ${list.length}: ${m.t}…`);if(!await gen(m.id)){running=false;break}}
+ if(running&&cur===p){info('Estudo completo e salvo. Veja a Visão geral ou exporte o PDF.');go('crit')}
+ running=false;$('#stopAll').hidden=true;$('#genAll').disabled=false;
+};
+$('#stopAll').onclick=()=>{running=false;for(const k in ctrls)ctrls[k].abort();info('Geração interrompida.')};
+document.addEventListener('click',async e=>{
+ const g=e.target.closest('[data-gen]'),c=e.target.closest('[data-copy]'),s=e.target.closest('[data-stop]');
+ if(g&&cur)gen(g.dataset.gen);
+ if(s)ctrls[s.dataset.stop]?.abort();
+ if(c&&cur){const t=cur.out[c.dataset.copy];if(!t)c.textContent='Nada a copiar';else{try{await navigator.clipboard.writeText(t);c.textContent='Copiado'}catch(err){c.textContent='Cópia bloqueada'}}setTimeout(()=>c.textContent='Copiar texto',1500)}
+});
+
+/* ======== calculadora, FAQ, tubarão ======== */
+const num=v=>{v=String(v||'').toLowerCase();const mult=/milh|\bmi\b|\bmm\b/.test(v)?1e6:/\bmil\b|\d\s*k\b/.test(v)?1e3:1;v=v.replace(/[^\d,.-]/g,'');if(/,\d{1,2}$/.test(v))v=v.replace(/\./g,'').replace(',','.');else if(/\.\d{1,2}$/.test(v)&&mult>1)v=v.replace(/,/g,'');else v=v.replace(/[.,]/g,'');return (parseFloat(v)||0)*mult};
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const valuation=(inv,eq,fat,mg)=>{if(!inv||!eq)return null;const post=inv/(eq/100),l=fat*mg/100;return{post,pre:post-inv,mf:fat?post/fat:0,ml:l?post/l:0}};
+const vText=(v,fat)=>!fat?'Sem faturamento, o tubarão olha validação, equipe e mercado: espere pedido de participação maior.':v.mf>10?'Múltiplo de faturamento alto: prepare argumentos de crescimento acelerado e receita recorrente, ou espere contraproposta.':v.mf>4?'Múltiplo moderado a alto: defensável com crescimento forte e boas margens.':'Múltiplo conservador: a proposta tende a parecer atraente.';
+function calc(){const inv=num($('#cInv').value),eq=num($('#cEq').value),fat=num($('#cFat').value),mg=num($('#cMg').value),v=valuation(inv,eq,fat,mg);
+ if(!v){$('#cRes').innerHTML='';$('#cTxt').textContent='Informe investimento e participação.';return}
+ $('#cRes').innerHTML=[['Valuation pós-investimento',brl(v.post),1],['Valuation pré-investimento',brl(v.pre)],['Múltiplo de faturamento',v.mf?v.mf.toFixed(1)+'x':'—'],['Múltiplo de lucro',v.ml?v.ml.toFixed(1)+'x':'—']].map(r=>`<div class="${r[2]?'h':''}"><b>${r[1]}</b><span>${r[0]}</span></div>`).join('');$('#cTxt').textContent=vText(v,fat)}
+function syncCalc(){if(!cur)return;const f=cur.perfil||{};$('#cInv').value=num(f.investimento)||'';$('#cEq').value=num(f.participacao)||'';$('#cFat').value=num(f.receita)||'';calc()}
+for(const k of ['cInv','cEq','cFat','cMg'])$('#'+k).addEventListener('input',calc);
+$('#faq').innerHTML=FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+$('#sChips').innerHTML=['Me questione como um tubarão','Meu valuation faz sentido?','Que contraproposta devo esperar?','Como respondo “por que você”?'].map(c=>`<button type="button">${c}</button>`).join('');
+$('#sChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#askI').value=b.textContent;ask()}});
+function bubble(w,t){const d=document.createElement('div');d.className='msg '+w;if(w=='s'){const x=document.createElement('span');x.className='who';x.textContent='Tubarão';d.append(x)}const p=document.createElement('div');p.textContent=t;d.append(p);$('#chat').append(d);$('#chat').scrollTop=1e6;return p}
+function renderChat(){$('#chat').innerHTML='';for(const m of cur.chat||[])bubble(m.role=='user'?'u':'s',m.content)}
+async function ask(){
+ const p=cur,qq=$('#askI').value.trim();if(!qq||!p)return;$('#askI').value='';bubble('u',qq);const el=bubble('s','…');
+ p.chat=p.chat||[];p.chat.push({role:'user',content:qq});
+ let h=p.chat.slice(-14);while(h.length&&h[0].role!='user')h=h.slice(1);
+ const sys=`Você é um investidor exigente do Shark Tank Brasil: direto, experiente, justo, com humor seco. Português do Brasil, até 120 palavras, sem Markdown. Se pedirem para ser questionado, faça UMA pergunta dura por vez; quando o empreendedor responder, dê feedback e nota de 0 a 10 antes da próxima.\n\n${ctx(p)}`;
+ try{const t=await ai({tier:'fast',system:sys,messages:h,onText:x=>{el.textContent=x}});el.textContent=t;p.chat.push({role:'assistant',content:t});persist(p)}
+ catch(e){p.chat.pop();el.textContent=errMsg(e)}
+}
+$('#askF').addEventListener('submit',e=>{e.preventDefault();ask()});
+
+/* ======== PDF ======== */
+const PARTS=[['capa','Capa e sumário'],['crit','Visão geral: critérios, próximos passos e roadmap'],['gaps','Informações pendentes e como obter'],...SECS.map(s=>[s.id,s.t]),['faq','FAQ Shark Tank essencial'],['val','Análise de valuation']];
+$('#btnPdf').onclick=()=>{if(!cur)return;const has=id=>id=='crit'?!!cur.struct:SECS.some(s=>s.id==id)?!!cur.out[id]:id=='gaps'?cur.faltantes.length>0:true;
+ $('#pdfOpts').innerHTML=PARTS.map(([id,t])=>`<label class="ck"><input type="checkbox" data-part="${id}" ${has(id)?'checked':'disabled'}> ${t}${has(id)?'':' <span class="muted">(não disponível)</span>'}</label>`).join('');
+ $('#pdfInfo').textContent='';$('#pdfPrev').innerHTML='';$('#pdfDlg').hidden=false};
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+let libsP=null;const libs=()=>libsP||(libsP=loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(()=>loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')).catch(e=>{libsP=null;throw e}));
+const clean=s=>String(s??'').replace(/\*\*|`/g,'').replace(/(^|\s)\*(\S)/g,'$1$2').replace(/(\S)\*(\s|$)/g,'$1$2').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/…/g,'...').replace(/☐/g,'[ ]').replace(/☑|✓/g,'[x]').replace(/•/g,'-').replace(/€/g,'EUR').replace(/≈/g,'~').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/→/g,'->').replace(/[^\x00-\xFF]/g,'');
+async function buildPdf(p,sel){
+ await libs();const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});
+ const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=50,CW=W-2*M;
+ const EM=[0,168,107],EMD=[0,122,78],PK=[255,214,224],INK=[13,13,13],MU=[85,96,90],SOFT=[245,248,246];
+ let y=M;const page=()=>{doc.addPage();y=M+14};const need=h=>{if(y+h>H-56)page()};
+ const font=(sz,st='normal',c=INK)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...c)};
+ const text=(t,{sz=10.5,st='normal',c=INK,ind=0,lh=1.42,gap=6}={})=>{font(sz,st,c);for(const l of doc.splitTextToSize(clean(t),CW-ind)){need(sz*lh);doc.text(l,M+ind,y+sz);y+=sz*lh}y+=gap};
+ const dot=()=>{doc.setFillColor(...EM);doc.circle(M+5,y+6.5,2,'F')};
+ const title=(t,n)=>{page();doc.setFillColor(...PK);doc.rect(0,0,W,92,'F');doc.setDrawColor(...INK);doc.setLineWidth(1.2);doc.line(0,92,W,92);font(10,'bold',EMD);doc.text(n,M,38);font(23,'bold',INK);doc.text(clean(t),M,68);y=120};
+ const table=(hd,rows)=>{doc.autoTable({head:[hd.map(clean)],body:rows.map(r=>hd.map((_,i)=>clean(r[i]??''))),startY:y,margin:{left:M,right:M,top:M,bottom:56},theme:'grid',styles:{font:'helvetica',fontSize:8.6,cellPadding:4,overflow:'linebreak',textColor:INK,lineColor:[220,228,224]},headStyles:{fillColor:EM,textColor:[255,255,255],fontStyle:'bold'},alternateRowStyles:{fillColor:SOFT}});y=doc.lastAutoTable.finalY+14};
+ const mdPdf=src=>{for(const k of tokens(src)){
+  if(k.t=='h2'){need(40);y+=8;text(k.x,{sz:15,st:'bold',gap:3});doc.setFillColor(...EM);doc.rect(M,y-3,36,3,'F');y+=8}
+  else if(k.t=='h3'){need(30);y+=4;text(k.x,{sz:12,st:'bold',c:EMD,gap:3})}
+  else if(k.t=='p')text(k.x);
+  else if(k.t=='q'){const t0=y;text(k.x,{ind:12,st:'italic',c:MU});doc.setFillColor(...EM);doc.rect(M,Math.max(t0,M),2.5,y-6-Math.max(t0,M),'F')}
+  else if(k.t=='li'){need(15);dot();text(k.x,{ind:16,gap:2})}
+  else if(k.t=='oli'){need(15);font(10.5,'bold',EMD);doc.text(k.n+'.',M,y+10.5);text(k.x,{ind:16,gap:2})}
+  else if(k.t=='table')table(k.hd,k.rows)}};
+ const f=p.perfil||{},name=p.nome||f.nome||'Projeto',today=new Date().toLocaleDateString('pt-BR');let n=0;const sec=()=>String(++n).padStart(2,'0');
+ // capa
+ doc.setFillColor(255,255,255);doc.rect(0,0,W,H,'F');doc.setFillColor(...EM);doc.rect(0,0,W,H*.46,'F');doc.setFillColor(...PK);doc.rect(W*.62,H*.46,W*.38,H*.54,'F');doc.setDrawColor(...INK);doc.setLineWidth(1.4);doc.line(0,H*.46,W,H*.46);doc.line(W*.62,H*.46,W*.62,H);
+ font(11,'bold',[255,255,255]);doc.text('ESTUDO DE MERCADO E PLANO DE ATIVAÇÃO',M,90);
+ font(38,'bold',[255,255,255]);const tl=doc.splitTextToSize(clean(name),CW);doc.text(tl,M,140);let cy=140+tl.length*42;
+ if(f.resumo){font(13,'normal',[255,255,255]);const rl=doc.splitTextToSize(clean(f.resumo),CW).slice(0,4);doc.text(rl,M,cy);cy+=rl.length*17}
+ if(sel.capa){let by=H*.46+44;for(const [l,v] of [['Mercado alvo',f.alvo||p.alvo],['Setor',f.setor],['Estágio',f.estagio],['Investimento buscado',f.investimento],['Participação',f.participacao?f.participacao+'%':'']].filter(r=>r[1])){font(9,'bold',EMD);doc.text(clean(l).toUpperCase(),M,by);font(14,'bold',INK);const vl=doc.splitTextToSize(clean(v),W*.62-M-20).slice(0,2);doc.text(vl,M,by+18);by+=26+vl.length*16}
+  if(p.struct&&p.struct.prontidao!=null){font(9,'bold',INK);doc.text('PRONTIDÃO',W*.62+24,H*.46+44);font(44,'bold',INK);doc.text(String(p.struct.prontidao),W*.62+24,H*.46+92);font(12,'normal',MU);doc.text('de 100',W*.62+24,H*.46+110)}}
+ font(9,'normal',MU);doc.text('Gerado em '+today,M,H-40);
+ // sumário
+ const parts=[];if(sel.crit&&p.struct)parts.push('Visão geral e roadmap');if(sel.gaps&&p.faltantes.length)parts.push('Informações pendentes');for(const s of SECS)if(sel[s.id]&&p.out[s.id])parts.push(s.t);if(sel.faq)parts.push('FAQ Shark Tank');if(sel.val)parts.push('Análise de valuation');
+ title('Sumário','');parts.forEach((t,i)=>{font(13,'bold',EMD);doc.text(String(i+1).padStart(2,'0'),M,y+12);font(13,'normal',INK);doc.text(clean(t),M+34,y+12);y+=27});
+ y+=14;text('Descrição do projeto',{sz:12,st:'bold',gap:3});text(p.prompt||'',{sz:10,c:MU});
+ if(p.struct?.veredito){text('Veredito',{sz:12,st:'bold',gap:3});text(p.struct.veredito)}
+ text('Os números de mercado são estimativas com premissas explícitas; dados marcados como provisórios precisam ser confirmados antes de apresentar a investidores.',{sz:9,c:MU});
+ if(sel.crit&&p.struct){const s=p.struct;title('Visão geral',sec());
+  font(30,'bold',EMD);doc.text(String(s.prontidao??'-'),M,y+26);font(10,'bold',MU);doc.text('/100 PRONTIDÃO',M+String(s.prontidao).length*17+6,y+26);y+=44;
+  text('Próximos passos',{sz:14,st:'bold',gap:6});
+  for(const x of s.proximos||[]){need(48);doc.setFillColor(...PK);doc.roundedRect(M,y,74,15,7,7,'F');font(8,'bold',INK);doc.text(clean(x.prazo||'').slice(0,18),M+37,y+10.5,{align:'center'});font(11,'bold',INK);doc.text(doc.splitTextToSize(clean(x.acao||''),CW-84)[0]||'',M+84,y+11);y+=20;text(x.como||'',{sz:9.5,c:MU,ind:84,gap:1});if(x.resultado)text('Destrava: '+x.resultado,{sz:9.5,c:EMD,ind:84,gap:8})}
+  y+=6;text('Critérios do investidor',{sz:14,st:'bold',gap:6});
+  for(const c of s.criterios||[]){const nn=Math.max(0,Math.min(10,+c.nota||0));need(54);font(11,'bold');doc.text(clean(c.nome),M,y+10);font(11,'bold',EMD);doc.text(nn+'/10',W-M,y+10,{align:'right'});y+=16;doc.setFillColor(...SOFT);doc.roundedRect(M,y,CW,7,3,3,'F');doc.setFillColor(...(nn>=7?EM:nn>=5?[127,207,169]:[232,121,154]));if(nn)doc.roundedRect(M,y,CW*nn/10,7,3,3,'F');y+=13;text(c.justificativa||'',{sz:9.5,c:MU,gap:1});if(c.melhoria)text('Melhorar: '+c.melhoria,{sz:9.5,c:EMD,gap:8})}
+  const rm=(s.roadmap||[]).filter(r=>r&&r.fase);
+  if(rm.length){title('Roadmap',sec());const N=Math.max(12,...rm.map(r=>+r.fim||0)),LW=140,mw=(CW-LW)/N,CC=[[0,168,107],[255,170,190],[120,200,160],[240,190,60],[150,140,230],[90,170,230],[230,110,140]];
+   font(8,'normal',MU);for(let i=0;i<N;i++)doc.text(String(i+1),M+LW+mw*i+mw/2,y+8,{align:'center'});y+=14;
+   doc.setDrawColor(225,232,228);doc.setLineWidth(.5);for(let i=0;i<=N;i++)doc.line(M+LW+mw*i,y,M+LW+mw*i,y+rm.length*30);
+   rm.forEach((r,i)=>{const a=Math.max(1,+r.inicio||1),b=Math.max(a,+r.fim||a),yy=y+i*30;font(9.5,'bold');doc.text(doc.splitTextToSize(clean(r.fase),LW-10).slice(0,2),M,yy+13);doc.setFillColor(...CC[i%7]);doc.roundedRect(M+LW+mw*(a-1)+1,yy+5,mw*(b-a+1)-2,18,4,4,'F');font(8,'bold',INK);doc.text('M'+a+'-'+b,M+LW+mw*(a-1)+6,yy+17)});
+   y+=rm.length*30+24;
+   for(const r of rm){need(60);text(`${r.fase} - meses ${r.inicio}-${r.fim}`,{sz:12,st:'bold',c:EMD,gap:2});if(r.objetivo)text(r.objetivo,{sz:10,c:MU,gap:3});for(const m of r.marcos||[]){need(14);dot();text(m,{ind:16,gap:2,sz:10})}if(r.kpi)text('KPI: '+r.kpi,{sz:10,st:'bold',gap:10})}}}
+ if(sel.gaps&&p.faltantes.length){title('Informações pendentes e como obter',sec());table(['Informação','Situação','Por que importa','Como conseguir','Fontes'],p.faltantes.map(g=>[g.rotulo,g.valor?'Informado: '+g.valor:g.estimativa?'Provisório: '+g.estimativa:'Pendente',g.porque,g.como,(g.fontes||[]).join('; ')]))}
+ for(const s of SECS)if(sel[s.id]&&p.out[s.id]){title(s.t,sec());mdPdf(p.out[s.id])}
+ if(sel.faq){title('FAQ Shark Tank essencial',sec());for(const [qq,a] of FAQ){need(40);text(qq,{sz:12,st:'bold',c:EMD,gap:2});text(a,{gap:10})}}
+ if(sel.val){title('Análise de valuation',sec());const inv=num(f.investimento),eq=num(f.participacao),fat=num(f.receita),v=valuation(inv,eq,fat,15);
+  if(!v)text('Informe investimento e participação no passo Confirmar para calcular o valuation.');
+  else{table(['Indicador','Valor'],[['Investimento buscado',brl(inv)],['Participação oferecida',eq+'%'],['Valuation pós-investimento',brl(v.post)],['Valuation pré-investimento',brl(v.pre)],['Faturamento anual',fat?brl(fat):'sem receita'],['Múltiplo de faturamento',v.mf?v.mf.toFixed(1)+'x':'-'],['Múltiplo de lucro (margem 15%)',v.ml?v.ml.toFixed(1)+'x':'-']]);text(vText(v,fat));text('Fórmula: pós-investimento = investimento ÷ participação; pré = pós - investimento.',{sz:9,c:MU})}}
+ const tot=doc.getNumberOfPages();for(let i=2;i<=tot;i++){doc.setPage(i);font(8,'normal',MU);doc.text(clean(name),W-M,22,{align:'right'});doc.text(i+' / '+tot,W-M,H-28,{align:'right'});doc.text('Estúdio de mercado - '+today,M,H-28)}
+ return doc.output('blob');
+}
+let lastUrl=null;
+$('#pdfGo').onclick=async()=>{
+ const p=cur;if(!p)return;const sel={};$$('[data-part]').forEach(c=>sel[c.dataset.part]=c.checked);
+ const b=$('#pdfGo');b.disabled=true;$('#pdfInfo').textContent='Montando o PDF…';
+ try{
+  const blob=await buildPdf(p,sel);
+  const fn=(clean((p.nome||p.perfil?.nome||'projeto').normalize('NFD').replace(/[\u0300-\u036f]/g,'')).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'projeto')+'-estudo-de-mercado.pdf';
+  if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);
+  $('#pdfPrev').innerHTML=`<iframe title="Prévia do PDF" src="${lastUrl}"></iframe>`;
+  const D=MODE.kind!='server'&&window.claude&&claude.use?await claude.use('downloads').catch(()=>null):null;
+  if(D){try{await D.save({filename:fn,data:blob});$('#pdfInfo').textContent='PDF salvo: '+fn}catch(e){$('#pdfInfo').textContent=e&&e.code=='declined'?'Download cancelado. A prévia está abaixo.':e&&e.code=='host_unavailable'?'Este app não salva arquivos: abra num navegador ou computador para baixar.':'Não foi possível salvar o arquivo. A prévia está abaixo.'}}
+  else{const a=document.createElement('a');a.href=lastUrl;a.download=fn;document.body.append(a);a.click();a.remove();$('#pdfInfo').textContent='PDF gerado: '+fn+'. Se o download não começar, use a prévia abaixo.'}
+ }catch(e){console.error(e);$('#pdfInfo').textContent='Não foi possível montar o PDF (a biblioteca de PDF precisa de internet para carregar). Tente de novo.'}
+ finally{b.disabled=false}
+};
+
+renderLib();
+}
+</script>
+</body>
+</html>
