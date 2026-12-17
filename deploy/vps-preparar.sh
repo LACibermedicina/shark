@@ -52,9 +52,21 @@ command -v ss >/dev/null 2>&1 || apt_instalar iproute2
 if ! command -v node >/dev/null 2>&1 || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
   av "Instalando Node.js 20…"; curl -fsSL https://deb.nodesource.com/setup_20.x | bash - >/dev/null; apt_instalar nodejs
 fi
-NODE_BIN="$(command -v node)"
-ok "Node $(node -v) (o SHARK não tem dependências npm)"
 id "$APP_USER" >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin "$APP_USER"
+# O serviço roda como "$APP_USER" sem acesso a /root e /home: um Node instalado pelo nvm (ex.: /root/.nvm)
+# não serve. Usa um Node do sistema (>= 18); se não houver, copia o executável para dentro do app.
+versao_ok(){ [ -x "$1" ] && [ "$("$1" -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 18 ]; }
+NODE_BIN=""
+for c in /usr/bin/node /usr/local/bin/node; do versao_ok "$c" && { NODE_BIN="$c"; break; }; done
+if [ -z "$NODE_BIN" ]; then
+  ORIG="$(readlink -f "$(command -v node)")"
+  mkdir -p "$APP_DIR/runtime"
+  install -m 755 "$ORIG" "$APP_DIR/runtime/node"
+  NODE_BIN="$APP_DIR/runtime/node"
+  ok "Node do nvm ($ORIG) copiado para $NODE_BIN"
+fi
+sudo -u "$APP_USER" "$NODE_BIN" -v >/dev/null 2>&1 || { erro "O usuário $APP_USER não consegue executar $NODE_BIN"; exit 1; }
+ok "Node $("$NODE_BIN" -v) em $NODE_BIN (o SHARK não tem dependências npm)"
 
 # ---------- 2) porta, credenciais de IA e senha ----------
 titulo "Porta e credenciais"
@@ -103,7 +115,8 @@ ok "Porta interna: $PORTA (somente 127.0.0.1)"
 # ---------- 3) serviço ----------
 titulo "Serviço"
 mkdir -p "$APP_DIR/server/data/projects"
-chown -R "$APP_USER:$APP_USER" "$APP_DIR"
+# só a pasta server/ é do usuário do serviço; o resto fica com o root (assim o "git pull" continua funcionando)
+chown -R "$APP_USER:$APP_USER" "$APP_DIR/server"
 sed -e "s#__DIR__#$APP_DIR#g" -e "s#__USER__#$APP_USER#g" -e "s#__NODE__#$NODE_BIN#g" "$APP_DIR/deploy/shark.service" > /etc/systemd/system/shark.service
 systemctl daemon-reload
 systemctl enable shark >/dev/null 2>&1
