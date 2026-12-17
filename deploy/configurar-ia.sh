@@ -10,11 +10,26 @@ ENVF="$(cd "$(dirname "$0")/.." && pwd)/server/.env"
 cp "$ENVF" "$ENVF.bak.$(date +%s)"
 lerenv(){ { grep -E "^$1=" "$ENVF" || true; } | tail -1 | cut -d= -f2-; }
 gravar(){ local tmp; tmp="$(mktemp)"; { grep -vE "^$1=" "$ENVF" || true; printf '%s=%s\n' "$1" "$2"; } > "$tmp"; cat "$tmp" > "$ENVF"; rm -f "$tmp"; }
-testar(){ # devolve o código HTTP de uma chamada mínima ao Gemini
+RESP="$(mktemp)"; trap 'rm -f "$RESP"; printf "\033[?2004h"' EXIT
+testar(){ # devolve o código HTTP de uma chamada mínima ao Gemini; a resposta fica em $RESP
   local modelo; modelo="$(lerenv GEMINI_MODEL)"; modelo="${modelo:-gemini-flash-latest}"
-  curl -s -o /dev/null -w '%{http_code}' --max-time 30 -H "x-goog-api-key: $1" -H 'content-type: application/json' \
-    -d '{"contents":[{"parts":[{"text":"Responda só: ok"}]}],"generationConfig":{"maxOutputTokens":5}}' \
+  curl -s -o "$RESP" -w '%{http_code}' --max-time 30 -H "x-goog-api-key: $1" -H 'content-type: application/json' \
+    -d '{"contents":[{"parts":[{"text":"Responda so: ok"}]}],"generationConfig":{"maxOutputTokens":5}}' \
     "https://generativelanguage.googleapis.com/v1beta/models/$modelo:generateContent" || echo 000
+}
+motivo(){ # motivo do Google, sem a chave
+  local m r; m="$(grep -o '"message": *"[^"]*"' "$RESP" | head -1 | cut -d'"' -f4)"; r="$(grep -o '"reason": *"[^"]*"' "$RESP" | head -1 | cut -d'"' -f4)"
+  echo "      Google: ${r:+$r — }${m:-sem detalhes}"
+  case "$r$m" in
+    *SERVICE_DISABLED*|*has\ not\ been\ used*|*is\ disabled*) echo "      → Ative a \"Generative Language API\" no projeto desta chave (console.cloud.google.com > APIs e serviços) ou crie a chave pelo aistudio.google.com/apikey";;
+    *API_KEY_SERVICE_BLOCKED*|*blocked*) echo "      → A chave tem restrição de API: em Credenciais, libere \"Generative Language API\" para ela";;
+    *IP_ADDRESS_BLOCKED*|*REFERRER*|*referer*|*IP\ address*) echo "      → A chave tem restrição de IP/site: libere o IP da VPS ($(curl -fsS4 --max-time 5 https://api.ipify.org 2>/dev/null || echo 159.223.22.82)) ou remova a restrição";;
+    *API_KEY_INVALID*|*not\ valid*) echo "      → Chave inválida ou apagada: copie de novo em aistudio.google.com/apikey";;
+    *location*|*region*|*FAILED_PRECONDITION*) echo "      → O plano gratuito não atende a região do servidor: ative o faturamento no projeto da chave";;
+  esac
+}
+limpar(){ # tira marcadores de colagem do terminal, espaços, aspas e um eventual "NOME=" na frente
+  printf '%s' "$1" | sed -e 's/\x1b\[20[01]~//g' -e 's/^.*=//' | tr -d '\r\n\t "'"'"'' | tr -cd '[:alnum:]_-'
 }
 
 ATUAIS="$(lerenv SHARK_GEMINI_API_KEYS)"
@@ -28,16 +43,26 @@ if [ "$n" -gt 0 ]; then
 fi
 echo "   Crie chaves em https://aistudio.google.com/apikey — de preferência em outro projeto do Google Cloud,"
 echo "   para que a cota de uma não seja a mesma da outra."
+printf '\033[?2004l'   # desliga a "colagem com marcadores" do terminal enquanto lê as chaves
 while true; do
-  read -r -s -p "   Chave reserva (AIza…; Enter para terminar): " k < /dev/tty; echo
-  [ -z "$k" ] && break
-  [[ "$k" == AIza* ]] || { echo "    ⚠️  não parece uma chave do Gemini (deve começar com AIza) — ignorada"; continue; }
+  read -r -s -p "   Cole a chave reserva (Enter vazio termina): " bruto < /dev/tty; echo
+  k="$(limpar "$bruto")"
+  [ -z "$bruto" ] && break
+  [ -z "$k" ] && { echo "    ⚠️  nada aproveitável no que foi colado"; continue; }
+  echo "    recebido: ${k:0:4}…${k: -4} (${#k} caracteres)"
+  if [[ "$k" != AIza* ]]; then
+    echo "    ⚠️  chaves do Gemini começam com AIza e têm 39 caracteres — esta não. Ignorada."
+    [[ "$k" == sk-* ]] && echo "      (parece uma chave da OpenAI/Claude, não do Google)"
+    continue
+  fi
+  [ "${#k}" -ne 39 ] && echo "    ⚠️  tamanho incomum (o normal é 39); testando assim mesmo"
   c="$(testar "$k")"
   case "$c" in
     200) echo "    ✓ chave válida e respondendo";;
     429) echo "    ✓ chave válida, mas sem cota agora (fica como reserva)";;
     503|500) echo "    ✓ chave aceita; o modelo está sobrecarregado agora";;
-    400|401|403) echo "    ✗ chave recusada pelo Google (HTTP $c) — não gravada"; continue;;
+    404) echo "    ✓ chave aceita (o modelo $(lerenv GEMINI_MODEL) não existe para ela; os modelos reserva serão usados)";;
+    400|401|403) echo "    ✗ recusada pelo Google (HTTP $c) — não gravada"; motivo; continue;;
     *) echo "    ? não consegui testar (HTTP $c) — gravando mesmo assim";;
   esac
   ATUAIS="${ATUAIS:+$ATUAIS,}$k"
