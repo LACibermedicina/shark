@@ -24,8 +24,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - A tecla Esc no board volta ao hub.
 
 ### [0.1.0-alpha] — 2026-12-18
-
-### [0.1.0-alpha] — 2026-12-18
 #### Adicionado
 - **Portfólio zerado por padrão:** o board começa vazio, com três opções: cadastrar um projeto, importar do SHARK ou carregar o exemplo (dados fictícios).
 - **Cadastro e edição de projetos** no painel lateral:
