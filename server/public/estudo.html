@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Estúdio de mercado</title>
+<title>Estudo de mercado · SHARK</title>
 <meta name="claude:search" content="Aplicativo claro e passo a passo: você descreve o projeto num único texto, a IA extrai o perfil, avisa quais informações faltam e como consegui-las, e gera estudo de mercado para o país ou região alvo, critérios, roadmap, próximos passos, canais de engajamento, plano de ação, pitch e FAQ estilo Shark Tank. Projetos ficam salvos e viram relatório em PDF. Visual branco com blocos verde-esmeralda e rosa-claro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@ pre,.scroll{overflow-x:auto}
 .badge.ok b{background:var(--em)}.badge.busy b{background:var(--pkd)}.badge.no b{background:#e0a800}
 </style>
 <header class="top"><div class="wrap">
- <button class="brand" id="home"><i></i>Estúdio de mercado</button>
+ <a class="brand" href="./" title="Voltar ao SHARK" style="text-decoration:none;color:inherit;margin-inline-end:12px"><i></i>SHARK</a><button class="brand" id="home" style="font-weight:600;opacity:.75">Estudo de mercado</button>
  <button class="badge" id="aiBadge" title="Configuração de IA"><b></b><span id="aiT">Verificando IA…</span></button>
  <span class="badge" id="sync"><b></b><span id="syncT">Salvo neste navegador</span></span>
  <button id="btnLib">Projetos</button>
@@ -847,7 +847,7 @@ async function buildPdf(p,sel){
  if(sel.val){title('Análise de valuation',sec());const inv=num(f.investimento),eq=num(f.participacao),fat=num(f.receita),v=valuation(inv,eq,fat,15);
   if(!v)text('Informe investimento e participação no passo Confirmar para calcular o valuation.');
   else{table(['Indicador','Valor'],[['Investimento buscado',brl(inv)],['Participação oferecida',eq+'%'],['Valuation pós-investimento',brl(v.post)],['Valuation pré-investimento',brl(v.pre)],['Faturamento anual',fat?brl(fat):'sem receita'],['Múltiplo de faturamento',v.mf?v.mf.toFixed(1)+'x':'-'],['Múltiplo de lucro (margem 15%)',v.ml?v.ml.toFixed(1)+'x':'-']]);text(vText(v,fat));text('Fórmula: pós-investimento = investimento ÷ participação; pré = pós - investimento.',{sz:9,c:MU})}}
- const tot=doc.getNumberOfPages();for(let i=2;i<=tot;i++){doc.setPage(i);font(8,'normal',MU);doc.text(clean(name),W-M,22,{align:'right'});doc.text(i+' / '+tot,W-M,H-28,{align:'right'});doc.text('Estúdio de mercado - '+today,M,H-28)}
+ const tot=doc.getNumberOfPages();for(let i=2;i<=tot;i++){doc.setPage(i);font(8,'normal',MU);doc.text(clean(name),W-M,22,{align:'right'});doc.text(i+' / '+tot,W-M,H-28,{align:'right'});doc.text('SHARK · Estudo de mercado - '+today,M,H-28)}
  return doc.output('blob');
 }
 let lastUrl=null;

@@ -16,7 +16,8 @@ Você cola o link do projeto (site, landing page, Google Docs público) e/ou des
 ```
 shark/
 ├─ server/
-│  ├─ public/index.html   ← a interface inteira
+│  ├─ public/board.html   ← SHARK hub (página inicial)
+│  ├─ public/estudo.html  ← estudo de mercado
 │  ├─ server.js           ← API: IA (failsafe), projetos, senha de acesso — sem dependências npm
 │  ├─ .env.example        ← modelo de configuração
 │  └─ package.json
@@ -28,7 +29,7 @@ shark/
 
 ## AURA HUB (v0.2.0-alpha)
 
-**https://shark.m3d.pro/board.html** (mesma senha do SHARK)
+**https://shark.m3d.pro/** (o estudo de mercado fica em /estudo.html)
 
 Hub de gestão do Grupo M3D, com as **empresas** do grupo e os **projetos de cada empresa**.
 

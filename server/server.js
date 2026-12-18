@@ -255,7 +255,9 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'GET') { try { return json(res, 200, JSON.parse(await readFile(file, 'utf8'))); } catch { return json(res, 404, { error: 'não encontrado' }); } }
     }
     if (p.startsWith('/api/')) return json(res, 404, { error: 'rota desconhecida' });
-    const rel = p === '/' ? 'index.html' : decodeURIComponent(p).replace(/^\/+/, '');
+    const ALIAS = { 'index.html': 'board.html' };
+    let rel = p === '/' ? 'board.html' : decodeURIComponent(p).replace(/^\/+/, '');
+    rel = ALIAS[rel] || rel;
     const pub = path.join(ROOT, 'public');
     const fp = path.resolve(pub, rel);
     if (!fp.startsWith(pub + path.sep)) { res.writeHead(403); return res.end(); }
