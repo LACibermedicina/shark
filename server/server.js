@@ -237,6 +237,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'PUT') {
         const b = await body(req, 8 * 1024 * 1024);
         if (!b || !Array.isArray(b.projects)) return json(res, 400, { error: 'formato inválido' });
+        await mkdir(path.dirname(file), { recursive: true });
         const tmp = file + '.tmp'; await writeFile(tmp, JSON.stringify(b)); await rename(tmp, file);
         return json(res, 200, { ok: true });
       }
