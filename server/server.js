@@ -230,6 +230,17 @@ const server = http.createServer(async (req, res) => {
       console.log(`[links] ${urls.length} link(s) -> ${paginas.filter(x => !x.erro).length} página(s) lidas`);
       return json(res, 200, { paginas });
     }
+    // AURA BOARD: um documento com o portfólio (projetos, traduções e configurações)
+    if (p === '/api/board') {
+      const file = path.join(path.dirname(CFG.dataDir), 'board.json');
+      if (req.method === 'GET') { try { return json(res, 200, JSON.parse(await readFile(file, 'utf8'))); } catch { return json(res, 200, { v: 1, projects: [], settings: { cash: 420, burn: 14.2 }, updated: 0 }); } }
+      if (req.method === 'PUT') {
+        const b = await body(req, 8 * 1024 * 1024);
+        if (!b || !Array.isArray(b.projects)) return json(res, 400, { error: 'formato inválido' });
+        const tmp = file + '.tmp'; await writeFile(tmp, JSON.stringify(b)); await rename(tmp, file);
+        return json(res, 200, { ok: true });
+      }
+    }
     if (p === '/api/projects' && req.method === 'GET') {
       const out = [];
       for (const f of await readdir(CFG.dataDir)) if (f.endsWith('.json')) { try { out.push(JSON.parse(await readFile(path.join(CFG.dataDir, f), 'utf8'))); } catch {} }

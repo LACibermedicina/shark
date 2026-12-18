@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AURA BOARD · m3d.pro</title>
-<meta name="claude:search" content="AURA BOARD: torre de controle estratégica para CEOs, conselho e auditoria pré-IPO compararem o portfólio de projetos. Tela única em grade bento clara, com KPIs e mini gráficos, gráfico de bolhas risco versus retorno, prontidão para IPO, matriz de risco, simulador de cenários, cards de projetos e painel lateral de detalhes. Disponível em português, inglês, espanhol, italiano e chinês, com bandeiras discretas e modo apresentação para sala do conselho.">
+<meta name="claude:search" content="AURA BOARD: torre de controle de portfólio do ecossistema m3d.pro. Você cadastra seus projetos, cada um ganha um mini avatar 3D animado, e a tela única mostra KPIs, gráfico risco versus retorno, prontidão para IPO, matriz de risco, simulador de cenários e uma linha do tempo em que, ao passar o mouse, aparecem os detalhes de cada projeto naquele momento. Visual claro, seis idiomas com bandeiras e tradução por IA do conteúdo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f5f6f3;--card:#fff;--line:#e3e6e1;--line2:#eef0ec;--ink:#0a2620;--ink2:#2b3d37;--mute:#6b7a74;--em:#10b981;--emd:#047857;--amb:#f59e0b;--ambd:#b45309;--red:#ef4444;--redd:#b91c1c;--ind:#6366f1;--indl:#eef0ff;--r:12px;--sh:0 1px 2px rgba(10,38,32,.04),0 4px 14px rgba(10,38,32,.04)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Geist,"Inter","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Geist,"Inter","PingFang SC","Noto Sans SC","Noto Sans Devanagari","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .num{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:30px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s,color .15s}
 button:hover{border-color:#cfd4ce;background:#fafbf9}
+button.pri{background:var(--ind);border-color:var(--ind);color:#fff}button.pri:hover{background:#4f46e5}
 :focus-visible{outline:2px solid var(--ind);outline-offset:2px}
 svg.i{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
@@ -28,46 +29,51 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 <body>
 
 <style>
-.app{height:100vh;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:10px 14px 14px;max-width:2200px;margin:0 auto}
+.app{height:100vh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;padding:10px 14px 12px;max-width:2200px;margin:0 auto}
 .top{display:flex;align-items:center;gap:10px;height:46px}
 .logo{display:flex;align-items:center;gap:9px;margin-inline-end:6px}
-.logo b{font-weight:700;letter-spacing:.14em;font-size:13px}
-.logo small{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 7px;background:var(--card)}
+.logo b{white-space:nowrap;font-weight:700;letter-spacing:.14em;font-size:13px}
+.logo small{font-size:10.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 7px;background:var(--card)}
 .mark{width:24px;height:24px}
-.mark circle{transform-origin:12px 12px;animation:orb 9s linear infinite}
+.mark circle.o{transform-origin:12px 12px;animation:orb 9s linear infinite}
 @keyframes orb{to{transform:rotate(360deg)}}
 .seg{display:flex;background:var(--line2);border-radius:9px;padding:2px;gap:2px}
 .seg button{border:0;background:transparent;min-height:28px;color:var(--mute);font-weight:500}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .pill{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto}
-.pill button{min-height:26px;padding:0 8px;border-radius:999px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.pill button{min-height:26px;padding:0 8px;border-radius:999px;font-size:12px;color:var(--ink2)}
 .pill button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .sp{flex:1}
 .alert{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--redd);background:#fef2f2;border:1px solid #fbd5d5;border-radius:999px;padding:0 10px 0 8px;min-height:28px;white-space:nowrap}
 .alert.ok{color:var(--emd);background:#ecfdf5;border-color:#bfeedd}
+.alert.no{color:var(--mute);background:var(--card);border-color:var(--line)}
 .alert span{max-width:250px;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:1560px){.bm span,.logo small{display:none}.bm{width:32px;padding:0;justify-content:center}.alert span{max-width:245px}}
-body.board .bm span{display:inline!important}body.board .bm{width:auto;padding:0 10px}
 .alert .dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1.8s ease-out infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 45%,transparent)}100%{box-shadow:0 0 0 7px transparent}}
 .lang{position:relative}
 .lang>button{padding:0 8px;gap:6px;font-size:12px}
 .flag{width:16px;height:11px;border-radius:2px;flex:none;box-shadow:0 0 0 .5px rgba(0,0,0,.18);overflow:hidden;display:block}
-.menu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(10,38,32,.12);padding:4px;z-index:40;min-width:160px;animation:drop .14s ease-out}
+.menu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(10,38,32,.12);padding:4px;z-index:40;min-width:170px;animation:drop .14s ease-out}
 @keyframes drop{from{opacity:0;transform:translateY(-4px)}}
 .menu button{width:100%;border:0;justify-content:flex-start;min-height:30px;font-size:12.5px}
 .menu button[aria-checked=true]{background:var(--indl);color:var(--ind)}
 .ib{width:30px;padding:0;justify-content:center}
 .ib[aria-pressed=true]{background:var(--indl);border-color:#c9ccff;color:var(--ind)}
 .bm{background:var(--ink);color:#fff;border-color:var(--ink)}.bm:hover{background:#13392f;border-color:#13392f}
+.trb{font-size:11.5px;color:var(--ind);display:none;align-items:center;gap:5px}.trb.on{display:flex}
+.spin{animation:orb 1s linear infinite}
+@media(max-width:1560px){.bm span,.logo small{display:none}.bm{width:32px;padding:0;justify-content:center}.alert span{max-width:220px}}
+body.board .bm span{display:inline!important}body.board .bm{width:auto;padding:0 10px}
 </style>
 <div class="app" id="app">
 <header class="top">
- <div class="logo"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="#0a2620"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="#10b981" stroke-width="1.6" stroke-dasharray="20 13"/><circle cx="12" cy="12" r="1.8" fill="#fff"/></svg><b>AURA BOARD</b><small>m3d.pro</small></div>
+ <div class="logo"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="#0a2620"/><circle class="o" cx="12" cy="12" r="5.2" fill="none" stroke="#10b981" stroke-width="1.6" stroke-dasharray="20 13"/><circle cx="12" cy="12" r="1.8" fill="#fff"/></svg><b>AURA BOARD</b><small id="ver"></small></div>
  <div class="seg" id="views" role="tablist"></div>
  <div class="pill" id="pillars"></div>
  <span class="sp"></span>
+ <span class="trb" id="trb" role="status"></span>
  <span class="alert" id="alert" role="status"></span>
+ <button class="pri" id="addBtn"></button>
  <button class="ib" id="calm" aria-pressed="false"></button>
  <div class="lang" id="lang"></div>
  <button class="bm" id="boardBtn"></button>
@@ -75,17 +81,17 @@ body.board .bm span{display:inline!important}body.board .bm{width:auto;padding:0
 
 <style>
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.kpi{padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:4px 10px;position:relative;overflow:hidden}
+.kpi{padding:9px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:3px 10px;position:relative;overflow:hidden}
 .kpi .cap{display:flex;align-items:center;gap:6px;grid-column:1/-1}
-.kpi .v{font-size:22px;font-weight:600;line-height:1}
+.kpi .v{font-size:21px;font-weight:600;line-height:1}
 .kpi .v small{font-size:12px;color:var(--mute);font-weight:500;margin-inline-start:2px}
 .kpi .d{font-size:11.5px;margin-top:3px}
 .up{color:var(--emd)}.dn{color:var(--redd)}.fl{color:var(--mute)}
-.spark{width:96px;height:32px}
+.spark{width:96px;height:30px}
 .spark path.l{fill:none;stroke-width:1.6;stroke-dasharray:200;stroke-dashoffset:200;animation:draw 1.1s ease forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 .kpi.ipo{background:linear-gradient(135deg,#fff 55%,#ecfdf5)}
-.gauge{height:4px;border-radius:9px;background:var(--line2);grid-column:1/-1;overflow:hidden;margin-top:6px}
+.gauge{height:4px;border-radius:9px;background:var(--line2);grid-column:1/-1;overflow:hidden;margin-top:5px}
 .gauge i{display:block;height:100%;border-radius:9px;transition:width .5s ease,background .3s}
 </style>
 <section class="kpis" id="kpis"></section>
@@ -96,7 +102,7 @@ body.board .bm span{display:inline!important}body.board .bm{width:auto;padding:0
 .chart{display:flex;flex-direction:column;min-height:0;padding:12px 14px 8px}
 .ch{display:flex;align-items:center;gap:10px;margin-bottom:4px}
 .ch h2{font-size:13.5px;font-weight:600}
-.legend{display:flex;gap:12px;margin-inline-start:auto;font-size:11.5px;color:var(--mute)}
+.legend{display:flex;gap:12px;margin-inline-start:auto;font-size:11.5px;color:var(--mute);align-items:center}
 .legend span{display:flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:50%}
 .plot{flex:1;min-height:0;position:relative}
 .plot>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -105,22 +111,24 @@ body.board .bm span{display:inline!important}body.board .bm{width:auto;padding:0
 .bub:hover circle.b,.bub.sel circle.b{stroke-width:2.5;fill-opacity:.32}
 .plot.hasSel .bub:not(.sel):not(:hover){opacity:.38}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:7px 9px;font-size:11.5px;line-height:1.4;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .12s;z-index:5}
-.tip.on{opacity:1}.tip b{font-weight:600}.tip span{color:#a7f3d0}
+.tip.on{opacity:1}.tip span{color:#a7f3d0}
 .bars{display:flex;flex-direction:column;justify-content:space-evenly;height:100%;padding:4px 0}
-.brow{display:grid;grid-template-columns:150px minmax(0,1fr) 46px;gap:10px;align-items:center;cursor:pointer;border-radius:8px;padding:3px 4px;transition:background .15s}
+.brow{display:grid;grid-template-columns:24px 150px minmax(0,1fr) 40px;gap:8px;align-items:center;cursor:pointer;border-radius:8px;padding:2px 4px;transition:background .15s}
 .brow:hover,.brow.sel{background:var(--indl)}
-.brow .t{height:18px;background:var(--line2);border-radius:6px;position:relative;overflow:hidden}
+.brow>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.brow .t{height:16px;background:var(--line2);border-radius:6px;position:relative;overflow:hidden}
 .brow .t i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:6px;transition:width .5s ease,background .3s}
-.brow .t u{position:absolute;inset-block:-2px;width:1.5px;background:var(--ink);opacity:.5;text-decoration:none}
+.brow .t u{position:absolute;inset-block:-2px;width:1.5px;background:var(--ink);opacity:.5}
 .gates{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .gate{display:flex;align-items:center;gap:5px;font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
-.mx{display:grid;grid-template-columns:22px repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr)) 20px;gap:4px;height:100%}
-.mx .c{border-radius:7px;position:relative;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;padding:3px}
-.mx .ax{font-size:10.5px;color:var(--mute);display:flex;align-items:center;justify-content:center}
-.mx .ax.y{writing-mode:vertical-rl;transform:rotate(180deg)}
-.mdot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;color:#fff;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .2s}
-.mdot:hover,.mdot.sel{transform:scale(1.18);box-shadow:0 0 0 2px var(--ind)}
-.wi{padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:18px;align-items:center}
+.mx{display:grid;grid-template-columns:22px repeat(5,minmax(0,1fr));gap:4px;height:100%}
+.mx .c{border-radius:7px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;padding:2px}
+.mx .ax{font-size:10.5px;color:var(--mute);display:flex;align-items:center;justify-content:center;text-align:center}
+.mdot{cursor:pointer;border-radius:50%;transition:transform .2s}
+.mdot:hover,.mdot.sel{transform:scale(1.15)}
+.empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;color:var(--mute);padding:10px}
+.empty b{color:var(--ink);font-size:15px}.empty .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.wi{padding:9px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:18px;align-items:center}
 .wi h3{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px}
 .sl{display:grid;gap:3px}
 .sl label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
@@ -137,39 +145,49 @@ input[type=range]{width:100%;accent-color:var(--ind);height:22px;margin:0}
    <h3><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span id="wiT"></span></h3>
    <div class="sl"><label for="sCapex"><span id="lCapex"></span><b class="num" id="vCapex"></b></label><input type="range" id="sCapex" min="-20" max="30" step="1" value="0"></div>
    <div class="sl"><label for="sDelay"><span id="lDelay"></span><b class="num" id="vDelay"></b></label><input type="range" id="sDelay" min="0" max="6" step="1" value="0"></div>
-   <button id="reset" title=""><svg class="i rot" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetT"></span></button>
+   <button id="reset"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="resetT"></span></button>
   </section>
  </div>
 
 <style>
 .right{display:flex;flex-direction:column;min-height:0;padding:12px 12px 12px 14px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;min-height:0;padding:2px 4px 2px 2px;scrollbar-width:thin;align-content:start;flex:1}
-.pc{border:1px solid var(--line);border-radius:10px;padding:10px 11px;display:grid;gap:6px;cursor:pointer;background:var(--card);text-align:start;transition:border-color .2s,box-shadow .2s,transform .2s;animation:rise .35s ease both}
-.pc:hover{border-color:#cfd4ce;transform:translateY(-1px)}
-.pc.sel{border-color:var(--ind);box-shadow:0 0 0 3px rgba(99,102,241,.14)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;overflow-y:auto;min-height:0;padding:2px 4px 2px 2px;scrollbar-width:thin;align-content:start;flex:1}
+.mc{border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 6px;display:grid;grid-template-columns:50px minmax(0,1fr);gap:4px 8px;align-items:center;cursor:pointer;background:var(--card);text-align:start;transition:border-color .2s,box-shadow .2s,transform .2s;animation:rise .35s ease both;min-height:0}
+.mc:hover{border-color:#cfd4ce;transform:translateY(-1px)}
+.mc.sel{border-color:var(--ind);box-shadow:0 0 0 3px rgba(99,102,241,.14)}
 @keyframes rise{from{opacity:0;transform:translateY(5px)}}
-.pc .h{display:flex;align-items:center;gap:7px}
-.pc .h b{font-size:12.8px;font-weight:600;flex:1;line-height:1.25}
+.mc>.ava{grid-row:span 3;width:50px;height:50px}
+.mc .h{display:flex;align-items:center;gap:6px}
+.mc .h b{font-size:12.5px;font-weight:600;flex:1;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .st{width:8px;height:8px;border-radius:50%;flex:none}
 .st.crit{background:var(--red);color:var(--red);animation:pulse 1.6s ease-out infinite}
 .st.att{background:var(--amb)}.st.ok{background:var(--em)}
 .tag{font-size:10.5px;border-radius:999px;padding:1px 7px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
-.bv{display:grid;gap:3px}
-.bv .ln{height:4px;border-radius:9px;background:var(--line2);overflow:hidden}
-.bv .ln i{display:block;height:100%;border-radius:9px;transition:width .5s}
-.bv .lb{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
-.pc .ft{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--mute)}
-.pc .ft b{font-size:13px;color:var(--ink)}
-.alloc{border-top:1px solid var(--line2);margin-top:10px;padding-top:10px;display:grid;gap:7px}
+.mc .ln{height:4px;border-radius:9px;background:var(--line2);overflow:hidden}
+.mc .ln i{display:block;height:100%;border-radius:9px;transition:width .5s}
+.mc .ft{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mute);gap:6px}
+.mc .ft b{font-size:12px;color:var(--ink)}
+.mc.add{border-style:dashed;grid-template-columns:1fr;place-items:center;color:var(--mute);min-height:78px;gap:2px;display:grid}
+.mc.add:hover{color:var(--ind);border-color:var(--ind)}
+.alloc{border-top:1px solid var(--line2);margin-top:8px;padding-top:8px;display:grid;gap:6px}
 .alloc .hd{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600}
 .alloc .hd .hc{margin-inline-start:auto;display:flex;gap:10px;font-weight:500;font-size:11.5px;color:var(--mute)}
 .alloc .hd .hc span{display:flex;align-items:center;gap:5px}
-.stack{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px}
+.stack{display:flex;height:8px;border-radius:6px;overflow:hidden;gap:2px;background:var(--line2)}
 .stack i{display:block;height:100%;transition:flex-grow .5s ease}
 .al{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:11.5px;color:var(--mute)}
 .al span{display:flex;align-items:center;gap:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.al b{color:var(--ink);font-weight:600}
 .al i{width:8px;height:8px;border-radius:2px;flex:none}
-.av{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:9.5px;font-weight:600;background:var(--line2);color:var(--ink2);margin-inline-end:5px}
+/* avatar 3D */
+.ava{display:block;overflow:visible}
+.ava .bd{transform-box:fill-box;transform-origin:50% 100%;animation:bob 3.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.ava .ey{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite;animation-delay:var(--d,0s)}
+.ava .an{animation:glow 2.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+.mc:hover .ava .bd,.ava:hover .bd,.tlp .ava .bd{animation:hop .7s ease}
+@keyframes bob{50%{transform:translateY(-2.5px) scaleY(1.02)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes glow{50%{opacity:.45}}
+@keyframes hop{30%{transform:translateY(-7px) rotate(-4deg)}60%{transform:translateY(0) scaleY(.94)}80%{transform:translateY(-2px) rotate(2deg)}}
 </style>
  <section class="card right">
   <div class="ch" style="margin-bottom:8px"><h2 id="pfT"></h2><span class="cap num" id="pfN"></span><div class="legend" id="sortL"></div></div>
@@ -177,276 +195,420 @@ input[type=range]{width:100%;accent-color:var(--ind);height:22px;margin:0}
   <div class="alloc" id="alloc"></div>
  </section>
 </main>
+
+<style>
+.tlc{padding:9px 14px 10px;display:grid;gap:6px}
+.tlh{display:flex;align-items:center;gap:10px}
+.tlh h2{font-size:13px;font-weight:600}
+.tlw{position:relative;display:grid;grid-template-columns:180px minmax(0,1fr);max-height:150px;overflow-y:auto;scrollbar-width:thin}
+.tlax{grid-column:2;position:sticky;top:0;height:18px;background:var(--card);z-index:2;font-size:10.5px;color:var(--mute)}
+.tlax span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap}
+.tln{display:flex;align-items:center;gap:6px;height:26px;font-size:12px;cursor:pointer;overflow:hidden;white-space:nowrap;padding-inline-end:8px}
+.tln .ava{width:24px;height:24px;flex:none}
+.tln span{overflow:hidden;text-overflow:ellipsis}
+.tll{position:relative;height:26px;cursor:crosshair}
+.tll::before{content:"";position:absolute;inset-inline:0;top:12.5px;height:1px;background:var(--line2)}
+.tlb{position:absolute;top:7px;height:12px;border-radius:7px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(10,38,32,.12);transition:filter .15s}
+.tlb i{position:absolute;inset-block:0;inset-inline-start:0}
+.tll:hover .tlb,.tll.hot .tlb{filter:saturate(1.3) brightness(.97);box-shadow:inset 0 0 0 1.5px var(--ind)}
+.tlms{position:absolute;top:9px;width:8px;height:8px;background:#fff;border:1.5px solid var(--ink);transform:translateX(-50%) rotate(45deg);border-radius:1.5px;z-index:1}
+.tlg{position:absolute;inset:0;grid-column:2;pointer-events:none}
+.tlg .today{position:absolute;top:0;bottom:0;width:0;border-inline-start:1.5px dashed var(--ind)}
+.tlg .today b{position:absolute;top:0;transform:translateX(-50%);font-size:10px;color:#fff;background:var(--ind);border-radius:4px;padding:0 4px;font-weight:600;white-space:nowrap}
+.tlg .cur{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);opacity:0;transition:opacity .1s}
+.tlg .cur.on{opacity:.45}
+.tlp{position:fixed;z-index:45;width:320px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(10,38,32,.16);padding:10px 12px;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .12s,transform .12s;top:0;left:0}
+.tlp.on{opacity:1;transform:none}
+.tlp h4{font-size:12px;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.tlp .it{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:center;padding:5px 4px;border-radius:9px}
+.tlp .it.hot{background:var(--indl)}
+.tlp .it .ava{width:42px;height:42px}
+.tlp .it b{font-size:12.5px;display:block}
+.tlp .it small{display:block;color:var(--mute);font-size:11.5px;line-height:1.35}
+.tlp .ph{display:inline-block;font-size:10.5px;border-radius:999px;padding:0 6px;background:var(--line2);color:var(--ink2);margin-inline-end:4px}
+.tlp .say{font-size:11.5px;color:var(--ink2);background:#f6faf8;border-radius:8px;padding:5px 7px;margin-top:4px}
+.tlp .none{color:var(--mute);font-size:12px;padding:4px}
+</style>
+<section class="card tlc" id="tl">
+ <div class="tlh"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h18M7 8v8M12 6v12M17 9v6"/></svg><h2 id="tlT"></h2><span class="cap" id="tlS"></span></div>
+ <div class="tlw" id="tlw"></div>
+</section>
 </div>
 
 <style>
 .scrim{position:fixed;inset:0;background:rgba(10,38,32,.07);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
 .scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:10px;bottom:10px;inset-inline-end:10px;width:min(440px,calc(100vw - 20px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(10,38,32,.18);z-index:31;transform:translateX(calc(100% + 20px));transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow:hidden}
+.drawer{position:fixed;top:10px;bottom:10px;inset-inline-end:10px;width:min(460px,calc(100vw - 20px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(10,38,32,.18);z-index:31;transform:translateX(calc(100% + 20px));transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow:hidden}
 .drawer.on{transform:none}
-.dh{padding:14px 16px 12px;border-bottom:1px solid var(--line2);display:grid;gap:6px}
-.dh .r1{display:flex;align-items:center;gap:8px}
-.dh h3{font-size:17px;font-weight:600;flex:1}
-.db{padding:12px 16px;overflow-y:auto;display:grid;gap:14px;align-content:start;flex:1}
+.dh{padding:12px 16px 10px;border-bottom:1px solid var(--line2);display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.dh>.ava{width:64px;height:64px;grid-row:span 2}
+.dh h3{font-size:17px;font-weight:600}
+.db{padding:12px 16px;overflow-y:auto;display:grid;gap:13px;align-content:start;flex:1}
 .db h4{font-size:11px;color:var(--mute);font-weight:600;letter-spacing:.04em;margin-bottom:5px}
-.db p{margin:0;color:var(--ink2);font-size:12.8px}
+.db p{margin:0;color:var(--ink2);font-size:12.8px;white-space:pre-line}
 .thesis{background:#ecfdf5;border:1px solid #c9f0df;border-radius:10px;padding:10px 12px}
 .thesis p{color:var(--ink)}
-.tl{display:grid;grid-template-columns:repeat(4,1fr);position:relative;margin-top:4px}
-.tl::before{content:"";position:absolute;top:8px;inset-inline:12.5%;height:2px;background:var(--line)}
-.tl .f{position:absolute;top:8px;inset-inline-start:12.5%;height:2px;background:var(--em);transition:width .6s ease}
-.tl div{display:grid;justify-items:center;gap:5px;font-size:11px;color:var(--mute);position:relative;text-align:center}
-.tl div i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center}
-.tl div.done i{background:var(--em);border-color:var(--em)}
-.tl div.now i{border-color:var(--ind);box-shadow:0 0 0 4px rgba(99,102,241,.15)}
-.tl div.now{color:var(--ind);font-weight:600}
+.tl4{display:grid;grid-template-columns:repeat(4,1fr);position:relative;margin-top:4px}
+.tl4::before{content:"";position:absolute;top:8px;inset-inline:12.5%;height:2px;background:var(--line)}
+.tl4 .f{position:absolute;top:8px;inset-inline-start:12.5%;height:2px;background:var(--em);transition:width .6s ease}
+.tl4 div{display:grid;justify-items:center;gap:5px;font-size:11px;color:var(--mute);position:relative;text-align:center}
+.tl4 div i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center}
+.tl4 div.done i{background:var(--em);border-color:var(--em)}
+.tl4 div.now i{border-color:var(--ind);box-shadow:0 0 0 4px rgba(99,102,241,.15)}
+.tl4 div.now{color:var(--ind);font-weight:600}
 .mets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .met{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.met .v{font-size:17px;font-weight:600;margin-top:2px}
+.met .v{font-size:16px;font-weight:600;margin-top:2px}
 .risks{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .risks li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;font-size:12.5px;color:var(--ink2);padding:7px 9px;border-radius:9px;background:#fffbeb;border:1px solid #fde9b8}
 .risks li.c{background:#fef2f2;border-color:#fbd5d5}
-.risks svg{width:15px;height:15px;margin-top:1px}
-.df{padding:12px 16px;border-top:1px solid var(--line2);display:flex;gap:8px}
-.df button{flex:1;justify-content:center;min-height:36px;font-weight:600}
-.df .pri{background:var(--ind);border-color:var(--ind);color:#fff}.df .pri:hover{background:#4f46e5}
-.toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:10px;padding:9px 14px;font-size:12.5px;opacity:0;transition:.25s;z-index:50;display:flex;gap:8px;align-items:center}
+.df{padding:10px 16px;border-top:1px solid var(--line2);display:flex;gap:8px;flex-wrap:wrap}
+.df button{flex:1;justify-content:center;min-height:34px;font-weight:600}
+.df .sm{flex:0 0 auto}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fm label{display:grid;gap:3px;font-size:11.5px;color:var(--mute);font-weight:500}
+.fm .full{grid-column:1/-1}
+.fm input,.fm select,.fm textarea{border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:32px;background:#fff;font-size:13px;color:var(--ink);width:100%}
+.fm input[type=range]{padding:0;border:0;min-height:22px}
+.fm textarea{min-height:56px;resize:vertical}
+.fm input:focus,.fm select:focus,.fm textarea:focus{border-color:var(--ind);outline:none}
+.avp{display:flex;align-items:center;gap:12px;grid-column:1/-1;background:var(--line2);border-radius:12px;padding:8px 10px}
+.avp .ava{width:58px;height:58px}
+.avp .ctl{flex:1;display:grid;gap:4px}
+.err{color:var(--redd);font-size:12px;margin:0}
+.toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:10px;padding:9px 14px;font-size:12.5px;opacity:0;transition:.25s;z-index:60;display:flex;gap:8px;align-items:center;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.note{font-size:10.5px;color:var(--mute);text-align:end;margin-top:-6px}
-/* modo apresentação */
+.dlg{position:fixed;inset:0;z-index:55;background:rgba(10,38,32,.2);display:grid;place-items:center;padding:16px}
+.dlg>div{background:var(--card);border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(10,38,32,.2);padding:16px;width:min(520px,100%);max-height:85vh;overflow:auto;display:grid;gap:10px}
+.dlg h3{font-size:16px}
+.imp{display:grid;grid-template-columns:20px 36px minmax(0,1fr);gap:8px;align-items:center;font-size:12.5px;padding:5px;border-radius:8px}
+.imp:hover{background:var(--line2)}.imp input{width:16px;height:16px}
+.imp small{display:block;color:var(--mute)}
 body.board{font-size:14.5px}
-body.board .app{padding:16px 22px 22px;gap:14px}
-body.board #whatif,body.board .pill,body.board #calm,body.board .lang{display:none}
+body.board .app{padding:16px 22px 18px;gap:12px}
+body.board #whatif,body.board .pill,body.board #calm,body.board .lang,body.board #addBtn{display:none}
 body.board .main{grid-template-columns:minmax(0,62fr) minmax(0,38fr)}
 body.board .left{grid-template-rows:minmax(0,1fr)}
-body.board .kpi .v{font-size:28px}
-body.board .grid{grid-template-columns:1fr}
+body.board .kpi .v{font-size:27px}
 .bprog{position:fixed;top:0;inset-inline:0;height:3px;z-index:60;display:none}
 body.board .bprog{display:block}
 .bprog i{display:block;height:100%;background:var(--ind);width:0}
-/* telas menores: empilha e deixa rolar */
-@media (max-width:1100px){.app{height:auto;min-height:100vh}.top{flex-wrap:wrap;height:auto}.main{grid-template-columns:1fr}.left{grid-template-rows:420px auto}.right .grid{max-height:none;overflow:visible}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wi{grid-template-columns:1fr}.pill{order:9;width:100%}}
-@media (max-width:560px){.ch{flex-wrap:wrap}.legend{margin-inline-start:0;width:100%}.al{grid-template-columns:1fr 1fr}.alloc .hd{flex-wrap:wrap}.alloc .hd .hc{margin-inline-start:0}.kpis{grid-template-columns:1fr}.grid{grid-template-columns:1fr!important}.brow{grid-template-columns:96px minmax(0,1fr) 40px}.alert{display:none}}
+@media (max-width:1100px){.app{height:auto;min-height:100vh}.top{flex-wrap:wrap;height:auto}.main{grid-template-columns:1fr}.left{grid-template-rows:auto auto}.chart{min-height:420px}.plot{min-height:340px}.grid{overflow:visible}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wi{grid-template-columns:1fr}.pill{order:9;width:100%}.tlw{grid-template-columns:120px minmax(0,1fr);max-height:none}}
+@media (max-width:560px){.kpis{grid-template-columns:1fr}.alert{display:none}.ch{flex-wrap:wrap}.legend{margin-inline-start:0;width:100%}.al{grid-template-columns:1fr 1fr}.brow{grid-template-columns:22px 90px minmax(0,1fr) 34px}.tlw{grid-template-columns:34px minmax(0,1fr)}.tln span{display:none}.fm{grid-template-columns:1fr}.tlp{width:calc(100vw - 20px)}}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
+<div class="tlp" id="tlp" role="tooltip"></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="bprog"><i id="bprog"></i></div>
 
 <script>
 {
+const VERSION='0.1.0-alpha';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-/* ---------- ícones (traço no estilo Lucide) ---------- */
-const IC={
- bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
- moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
- leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6"/>',
- present:'<path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5"/>',
- x:'<path d="M18 6 6 18M6 6l12 12"/>',
- coins:'<circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8"/>',
- trend:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
- drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/>',
- rocket:'<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
- alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/>',
- shield:'<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.7 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/>',
- check:'<path d="M20 6 9 17l-5-5"/>',
- send:'<path d="M14.5 21.7a.5.5 0 0 0 .9 0L22 2.6a.5.5 0 0 0-.6-.6L2.3 8.6a.5.5 0 0 0 0 .9l8 3.2a2 2 0 0 1 1.1 1.1z"/><path d="m21.9 2.1-10.9 11"/>',
- swap:'<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/>',
- globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
- down:'<path d="m6 9 6 6 6-6"/>'
-};
+/* ---------- ícones ---------- */
+const IC={bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6"/>',present:'<path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',coins:'<circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8"/>',trend:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/>',rocket:'<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/>',shield:'<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.7 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/>',check:'<path d="M20 6 9 17l-5-5"/>',send:'<path d="M14.5 21.7a.5.5 0 0 0 .9 0L22 2.6a.5.5 0 0 0-.6-.6L2.3 8.6a.5.5 0 0 0 0 .9l8 3.2a2 2 0 0 1 1.1 1.1z"/><path d="m21.9 2.1-10.9 11"/>',swap:'<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/>',down:'<path d="m6 9 6 6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="8.5" cy="15.5" r="1"/>',import:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
-/* ---------- bandeiras discretas ---------- */
+/* ---------- bandeiras (6 idiomas) ---------- */
 const FLAG={
  pt:'<svg class="flag" viewBox="0 0 16 11"><rect width="16" height="11" fill="#009c3b"/><path d="M8 1.3 14.6 5.5 8 9.7 1.4 5.5z" fill="#ffdf00"/><circle cx="8" cy="5.5" r="2.4" fill="#002776"/><path d="M5.7 5.1c1.5-.3 3.2 0 4.6.9" stroke="#fff" stroke-width=".45" fill="none"/></svg>',
- en:'<svg class="flag" viewBox="0 0 16 11"><rect width="16" height="11" fill="#fff"/><g fill="#b22234">'+[0,2,4,6,8,10].map(i=>`<rect y="${i*0.846}" width="16" height=".846"/>`).join('')+'</g><rect width="7" height="5.9" fill="#3c3b6e"/><g fill="#fff">'+[[1.2,1.1],[3.5,1.1],[5.8,1.1],[2.3,2.4],[4.6,2.4],[1.2,3.7],[3.5,3.7],[5.8,3.7],[2.3,5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".33"/>`).join('')+'</g></svg>',
+ en:'<svg class="flag" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg>',
  es:'<svg class="flag" viewBox="0 0 16 11"><rect width="16" height="11" fill="#aa151b"/><rect y="2.75" width="16" height="5.5" fill="#f1bf00"/></svg>',
  it:'<svg class="flag" viewBox="0 0 16 11"><rect width="5.34" height="11" fill="#009246"/><rect x="5.33" width="5.34" height="11" fill="#fff"/><rect x="10.66" width="5.34" height="11" fill="#ce2b37"/></svg>',
- zh:'<svg class="flag" viewBox="0 0 16 11"><rect width="16" height="11" fill="#de2910"/><path d="m2.7 1.1.62 1.9h2L3.7 4.2l.62 1.9-1.62-1.18L1.08 6.1l.62-1.9L.08 3h2z" fill="#ffde00"/><g fill="#ffde00"><circle cx="5.5" cy="1" r=".42"/><circle cx="6.4" cy="2" r=".42"/><circle cx="6.4" cy="3.4" r=".42"/><circle cx="5.5" cy="4.4" r=".42"/></g></svg>'
+ zh:'<svg class="flag" viewBox="0 0 16 11"><rect width="16" height="11" fill="#de2910"/><path d="m2.7 1.1.62 1.9h2L3.7 4.2l.62 1.9-1.62-1.18L1.08 6.1l.62-1.9L.08 3h2z" fill="#ffde00"/><g fill="#ffde00"><circle cx="5.5" cy="1" r=".42"/><circle cx="6.4" cy="2" r=".42"/><circle cx="6.4" cy="3.4" r=".42"/><circle cx="5.5" cy="4.4" r=".42"/></g></svg>',
+ hi:'<svg class="flag" viewBox="0 0 16 11"><rect width="16" height="3.67" fill="#ff9933"/><rect y="3.66" width="16" height="3.68" fill="#fff"/><rect y="7.33" width="16" height="3.67" fill="#138808"/><circle cx="8" cy="5.5" r="1.45" fill="none" stroke="#000080" stroke-width=".35"/><circle cx="8" cy="5.5" r=".3" fill="#000080"/></svg>'
 };
-const LANGS=[['pt','Português (BR)','pt-BR'],['en','English','en-US'],['es','Español','es-ES'],['it','Italiano','it-IT'],['zh','中文 (简体)','zh-CN']];
+const LANGS=[['pt','Português (BR)','pt-BR','PT-BR'],['en','English','en-GB','EN'],['es','Español','es-ES','ES'],['zh','中文 (简体)','zh-CN','中文'],['hi','हिन्दी','hi-IN','हिं'],['it','Italiano','it-IT','IT']];
+const LNAME={pt:'Brazilian Portuguese',en:'English',es:'Spanish',zh:'Simplified Chinese',hi:'Hindi',it:'Italian'};
 
 /* ---------- textos da interface ---------- */
 const T={
 pt:{views:['Visão geral','Prontidão IPO','Matriz de risco'],pillars:['Todos','Crescimento','Eficiência','ESG/Governança','Tecnologia'],
- alert1:'1 projeto requer atenção do Conselho',alertN:'{n} projetos requerem atenção do Conselho',alert0:'Portfólio sem desvios críticos',
- calm:'Modo calmo (menos movimento)',board:'Modo apresentação',boardExit:'Sair da apresentação',lang:'Idioma',
- k:['Capex alocado','ROI médio projetado','Runway / liquidez','IPO Readiness Score'],months:'meses',vsBase:'vs. base',ipoReady:'Pronto para IPO',ipoAlmost:'Quase pronto',ipoNot:'Abaixo do alvo',
+ alert1:'1 projeto requer atenção do Conselho',alertN:'{n} projetos requerem atenção do Conselho',alert0:'Portfólio sem desvios críticos',alertE:'Portfólio vazio',
+ calm:'Modo calmo (menos movimento)',board:'Modo apresentação',boardExit:'Sair da apresentação',lang:'Idioma',add:'Projeto',
+ k:['Capex alocado','ROI médio projetado','Runway / liquidez','IPO Readiness Score'],months:'meses',vsBase:'vs. base',ipoReady:'Pronto para IPO',ipoAlmost:'Quase pronto',ipoNot:'Abaixo do alvo',noData:'sem projetos',
  chOver:'Risco × retorno do portfólio',chOverSub:'tamanho = orçamento · cor = saúde',xRisk:'Nível de risco',yRet:'Retorno esperado (VPL %)',
- chIpo:'Prontidão para IPO por projeto',chIpoSub:'linha = alvo de 80 pontos',gates:['Controles SOX','Relato ESG','Auditoria independente','Governança do Conselho'],
+ chIpo:'Prontidão para IPO por projeto',chIpoSub:'linha = alvo de 80 pontos',gates:['Controles internos','Relato ESG','Conformidade média','Prontidão média'],
  chMx:'Matriz de risco',chMxSub:'probabilidade × impacto',prob:'Probabilidade',imp:'Impacto',lv:['Muito baixo','Baixo','Médio','Alto','Muito alto'],
- st:{ok:'Saudável',att:'Atenção',crit:'Crítico'},
- wi:'Simulador de cenário',capex:'Variação de custo / capex',delay:'Atraso de cronograma',mo:'m',reset:'Zerar',
- pf:'Projetos estratégicos',sortBy:'por risco',budget:'Orçamento',spent:'Realizado',roi:'ROI est.',
+ st:{ok:'Saudável',att:'Atenção',crit:'Crítico'},wi:'Simulador de cenário',capex:'Variação de custo / capex',delay:'Atraso de cronograma',mo:'m',reset:'Zerar',
+ pf:'Projetos',sortBy:'por saúde',budget:'Orçamento',spent:'Realizado',roi:'ROI',
  sum:'Resumo executivo',thesis:'Tese de valor para o IPO',tl:'Cronograma',ph:['Discovery','Execução','Auditoria','Go-live'],ind:'Indicadores-chave',
  vpl:'VPL',payback:'Payback',reg:'Risco regulatório',comp:'Conformidade',years:'anos',risksT:'Alertas e riscos mapeados',
- act1:'Aprovar realocação',act2:'Solicitar revisão do CFO',done1:'Realocação aprovada e registrada para a ata',done2:'Revisão do CFO solicitada',
- close:'Fechar',alloc:'Alocação de capex por pilar',health:'Saúde',owner:'Responsável',ret:'Retorno',risk:'Risco',demo:'Dados fictícios de demonstração',regL:['Baixo','Médio','Alto'],scen:'cenário simulado'},
+ act1:'Aprovar realocação',act2:'Solicitar revisão do CFO',done1:'Realocação aprovada e registrada',done2:'Revisão do CFO solicitada',
+ close:'Fechar',owner:'Responsável',ret:'Retorno',risk:'Risco',regL:['Baixo','Médio','Alto'],scen:'cenário simulado',alloc:'Capex por pilar',health:'Saúde',
+ emptyT:'Nenhum projeto no portfólio',emptyS:'Cadastre o primeiro projeto, importe do SHARK ou carregue o exemplo.',addFirst:'Cadastrar projeto',impB:'Importar do SHARK',demo:'Carregar exemplo',
+ tlT:'Linha do tempo do portfólio',tlS:'passe o mouse para ver cada projeto naquele momento',today:'hoje',tlNone:'Nenhum projeto ativo neste mês',progress:'concluído',spentAt:'gasto até aqui',milestone:'Marco',
+ say:{ok:'Tudo nos trilhos por aqui!',att:'Estou de olho em alguns pontos.',crit:'Preciso da atenção do Conselho!',plan:'Ainda vou começar.',done:'Missão cumprida!'},
+ newP:'Novo projeto',editP:'Editar projeto',f:{name:'Nome do projeto',pil:'Pilar',owner:'Responsável (nome · cargo)',start:'Início',end:'Término',budget:'Orçamento (R$ mi)',spent:'Realizado (R$ mi)',roi:'ROI estimado (%)',ret:'Retorno esperado / VPL (%)',risk:'Risco (0–100)',ready:'Prontidão IPO (0–100)',comp:'Conformidade (%)',reg:'Risco regulatório',vpl:'VPL (R$ mi)',pay:'Payback (anos)',phase:'Fase atual',auto:'automática pelas datas',sum:'Resumo executivo',th:'Tese de valor',rk:'Riscos (um por linha; comece com ! se for crítico)',ms:'Marcos (um por linha: AAAA-MM texto)',ava:'Avatar',hue:'Cor',shape:'Outro formato'},
+ save:'Salvar',cancel:'Cancelar',edit:'Editar',del:'Excluir',delC:'Confirmar exclusão',req:'Preencha nome, orçamento, início e término (término depois do início).',saved:'Projeto salvo',deleted:'Projeto excluído',
+ impT:'Importar projetos do SHARK',impNone:'Nenhum projeto analisado no SHARK ainda.',impNo:'A importação funciona quando o board está aberto em shark.m3d.pro.',impGo:'Importar selecionados',impDone:'{n} projeto(s) importado(s)',
+ settings:'Empresa',cash:'Caixa disponível (R$ mi)',burn:'Queima mensal (R$ mi)',clear:'Zerar portfólio',clearC:'Confirmar: apagar todos os projetos',cleared:'Portfólio zerado',
+ trIng:'Traduzindo com IA…',trFail:'Tradução por IA indisponível; mostrando o texto original',ver:'versão'},
 en:{views:['Overview','IPO readiness','Risk matrix'],pillars:['All','Growth','Efficiency','ESG/Governance','Technology'],
- alert1:'1 project needs Board attention',alertN:'{n} projects need Board attention',alert0:'No critical deviations in the portfolio',
- calm:'Calm mode (less motion)',board:'Boardroom mode',boardExit:'Exit presentation',lang:'Language',
- k:['Allocated capex','Avg. projected ROI','Runway / liquidity','IPO Readiness Score'],months:'months',vsBase:'vs. baseline',ipoReady:'IPO ready',ipoAlmost:'Almost ready',ipoNot:'Below target',
+ alert1:'1 project needs Board attention',alertN:'{n} projects need Board attention',alert0:'No critical deviations',alertE:'Empty portfolio',
+ calm:'Calm mode (less motion)',board:'Boardroom mode',boardExit:'Exit presentation',lang:'Language',add:'Project',
+ k:['Allocated capex','Avg. projected ROI','Runway / liquidity','IPO Readiness Score'],months:'months',vsBase:'vs. baseline',ipoReady:'IPO ready',ipoAlmost:'Almost ready',ipoNot:'Below target',noData:'no projects',
  chOver:'Portfolio risk × return',chOverSub:'size = budget · color = health',xRisk:'Risk level',yRet:'Expected return (NPV %)',
- chIpo:'IPO readiness by project',chIpoSub:'line = 80-point target',gates:['SOX controls','ESG reporting','Independent audit','Board governance'],
+ chIpo:'IPO readiness by project',chIpoSub:'line = 80-point target',gates:['Internal controls','ESG reporting','Avg. compliance','Avg. readiness'],
  chMx:'Risk matrix',chMxSub:'likelihood × impact',prob:'Likelihood',imp:'Impact',lv:['Very low','Low','Medium','High','Very high'],
- st:{ok:'Healthy',att:'Watch',crit:'Critical'},
- wi:'Scenario simulator',capex:'Cost / capex variance',delay:'Schedule delay',mo:'mo',reset:'Reset',
- pf:'Strategic projects',sortBy:'by risk',budget:'Budget',spent:'Actual',roi:'Est. ROI',
+ st:{ok:'Healthy',att:'Watch',crit:'Critical'},wi:'Scenario simulator',capex:'Cost / capex variance',delay:'Schedule delay',mo:'mo',reset:'Reset',
+ pf:'Projects',sortBy:'by health',budget:'Budget',spent:'Actual',roi:'ROI',
  sum:'Executive summary',thesis:'IPO value thesis',tl:'Timeline',ph:['Discovery','Execution','Audit','Go-live'],ind:'Key indicators',
  vpl:'NPV',payback:'Payback',reg:'Regulatory risk',comp:'Compliance',years:'yrs',risksT:'Mapped alerts and risks',
- act1:'Approve reallocation',act2:'Request CFO review',done1:'Reallocation approved and logged for the minutes',done2:'CFO review requested',
- close:'Close',alloc:'Capex allocation by pillar',health:'Health',owner:'Owner',ret:'Return',risk:'Risk',demo:'Fictitious demo data',regL:['Low','Medium','High'],scen:'simulated scenario'},
+ act1:'Approve reallocation',act2:'Request CFO review',done1:'Reallocation approved and logged',done2:'CFO review requested',
+ close:'Close',owner:'Owner',ret:'Return',risk:'Risk',regL:['Low','Medium','High'],scen:'simulated scenario',alloc:'Capex by pillar',health:'Health',
+ emptyT:'No projects in the portfolio',emptyS:'Add the first project, import from SHARK or load the sample.',addFirst:'Add project',impB:'Import from SHARK',demo:'Load sample',
+ tlT:'Portfolio timeline',tlS:'hover to see each project at that moment',today:'today',tlNone:'No active project this month',progress:'complete',spentAt:'spent so far',milestone:'Milestone',
+ say:{ok:'All on track here!',att:'Keeping an eye on a few things.',crit:'I need the Board’s attention!',plan:'Not started yet.',done:'Mission accomplished!'},
+ newP:'New project',editP:'Edit project',f:{name:'Project name',pil:'Pillar',owner:'Owner (name · title)',start:'Start',end:'End',budget:'Budget (R$ M)',spent:'Actual (R$ M)',roi:'Estimated ROI (%)',ret:'Expected return / NPV (%)',risk:'Risk (0–100)',ready:'IPO readiness (0–100)',comp:'Compliance (%)',reg:'Regulatory risk',vpl:'NPV (R$ M)',pay:'Payback (years)',phase:'Current phase',auto:'automatic from dates',sum:'Executive summary',th:'Value thesis',rk:'Risks (one per line; start with ! if critical)',ms:'Milestones (one per line: YYYY-MM text)',ava:'Avatar',hue:'Color',shape:'Another shape'},
+ save:'Save',cancel:'Cancel',edit:'Edit',del:'Delete',delC:'Confirm delete',req:'Fill in name, budget, start and end (end after start).',saved:'Project saved',deleted:'Project deleted',
+ impT:'Import projects from SHARK',impNone:'No analyzed projects in SHARK yet.',impNo:'Import works when the board is opened at shark.m3d.pro.',impGo:'Import selected',impDone:'{n} project(s) imported',
+ settings:'Company',cash:'Available cash (R$ M)',burn:'Monthly burn (R$ M)',clear:'Clear portfolio',clearC:'Confirm: delete all projects',cleared:'Portfolio cleared',
+ trIng:'Translating with AI…',trFail:'AI translation unavailable; showing original text',ver:'version'},
 es:{views:['Visión general','Preparación IPO','Matriz de riesgo'],pillars:['Todos','Crecimiento','Eficiencia','ESG/Gobernanza','Tecnología'],
- alert1:'1 proyecto requiere atención del Consejo',alertN:'{n} proyectos requieren atención del Consejo',alert0:'Portafolio sin desvíos críticos',
- calm:'Modo calmo (menos movimiento)',board:'Modo presentación',boardExit:'Salir de la presentación',lang:'Idioma',
- k:['Capex asignado','ROI medio proyectado','Runway / liquidez','IPO Readiness Score'],months:'meses',vsBase:'vs. base',ipoReady:'Listo para IPO',ipoAlmost:'Casi listo',ipoNot:'Bajo el objetivo',
+ alert1:'1 proyecto requiere atención del Consejo',alertN:'{n} proyectos requieren atención del Consejo',alert0:'Sin desvíos críticos',alertE:'Portafolio vacío',
+ calm:'Modo calmo (menos movimiento)',board:'Modo presentación',boardExit:'Salir de la presentación',lang:'Idioma',add:'Proyecto',
+ k:['Capex asignado','ROI medio proyectado','Runway / liquidez','IPO Readiness Score'],months:'meses',vsBase:'vs. base',ipoReady:'Listo para IPO',ipoAlmost:'Casi listo',ipoNot:'Bajo el objetivo',noData:'sin proyectos',
  chOver:'Riesgo × retorno del portafolio',chOverSub:'tamaño = presupuesto · color = salud',xRisk:'Nivel de riesgo',yRet:'Retorno esperado (VPN %)',
- chIpo:'Preparación para IPO por proyecto',chIpoSub:'línea = objetivo de 80 puntos',gates:['Controles SOX','Reporte ESG','Auditoría independiente','Gobernanza del Consejo'],
+ chIpo:'Preparación para IPO por proyecto',chIpoSub:'línea = objetivo de 80 puntos',gates:['Controles internos','Reporte ESG','Cumplimiento medio','Preparación media'],
  chMx:'Matriz de riesgo',chMxSub:'probabilidad × impacto',prob:'Probabilidad',imp:'Impacto',lv:['Muy bajo','Bajo','Medio','Alto','Muy alto'],
- st:{ok:'Saludable',att:'Atención',crit:'Crítico'},
- wi:'Simulador de escenarios',capex:'Variación de costo / capex',delay:'Retraso del cronograma',mo:'m',reset:'Restablecer',
- pf:'Proyectos estratégicos',sortBy:'por riesgo',budget:'Presupuesto',spent:'Ejecutado',roi:'ROI est.',
+ st:{ok:'Saludable',att:'Atención',crit:'Crítico'},wi:'Simulador de escenarios',capex:'Variación de costo / capex',delay:'Retraso del cronograma',mo:'m',reset:'Restablecer',
+ pf:'Proyectos',sortBy:'por salud',budget:'Presupuesto',spent:'Ejecutado',roi:'ROI',
  sum:'Resumen ejecutivo',thesis:'Tesis de valor para la IPO',tl:'Cronograma',ph:['Discovery','Ejecución','Auditoría','Go-live'],ind:'Indicadores clave',
  vpl:'VPN',payback:'Payback',reg:'Riesgo regulatorio',comp:'Cumplimiento',years:'años',risksT:'Alertas y riesgos mapeados',
- act1:'Aprobar reasignación',act2:'Solicitar revisión del CFO',done1:'Reasignación aprobada y registrada en el acta',done2:'Revisión del CFO solicitada',
- close:'Cerrar',alloc:'Asignación de capex por pilar',health:'Salud',owner:'Responsable',ret:'Retorno',risk:'Riesgo',demo:'Datos ficticios de demostración',regL:['Bajo','Medio','Alto'],scen:'escenario simulado'},
-it:{views:['Panoramica','Prontezza IPO','Matrice dei rischi'],pillars:['Tutti','Crescita','Efficienza','ESG/Governance','Tecnologia'],
- alert1:'1 progetto richiede l’attenzione del CdA',alertN:'{n} progetti richiedono l’attenzione del CdA',alert0:'Portafoglio senza scostamenti critici',
- calm:'Modalità calma (meno movimento)',board:'Modalità presentazione',boardExit:'Esci dalla presentazione',lang:'Lingua',
- k:['Capex allocato','ROI medio previsto','Runway / liquidità','IPO Readiness Score'],months:'mesi',vsBase:'vs. base',ipoReady:'Pronto per l’IPO',ipoAlmost:'Quasi pronto',ipoNot:'Sotto l’obiettivo',
- chOver:'Rischio × rendimento del portafoglio',chOverSub:'dimensione = budget · colore = stato',xRisk:'Livello di rischio',yRet:'Rendimento atteso (VAN %)',
- chIpo:'Prontezza IPO per progetto',chIpoSub:'linea = obiettivo di 80 punti',gates:['Controlli SOX','Reporting ESG','Revisione indipendente','Governance del CdA'],
- chMx:'Matrice dei rischi',chMxSub:'probabilità × impatto',prob:'Probabilità',imp:'Impatto',lv:['Molto basso','Basso','Medio','Alto','Molto alto'],
- st:{ok:'In salute',att:'Attenzione',crit:'Critico'},
- wi:'Simulatore di scenari',capex:'Variazione costi / capex',delay:'Ritardo di calendario',mo:'m',reset:'Azzera',
- pf:'Progetti strategici',sortBy:'per rischio',budget:'Budget',spent:'Consuntivo',roi:'ROI stim.',
- sum:'Sintesi esecutiva',thesis:'Tesi di valore per l’IPO',tl:'Cronoprogramma',ph:['Discovery','Esecuzione','Audit','Go-live'],ind:'Indicatori chiave',
- vpl:'VAN',payback:'Payback',reg:'Rischio normativo',comp:'Conformità',years:'anni',risksT:'Allerte e rischi mappati',
- act1:'Approva riallocazione',act2:'Richiedi revisione del CFO',done1:'Riallocazione approvata e registrata a verbale',done2:'Revisione del CFO richiesta',
- close:'Chiudi',alloc:'Allocazione del capex per pilastro',health:'Stato',owner:'Responsabile',ret:'Rendimento',risk:'Rischio',demo:'Dati fittizi dimostrativi',regL:['Basso','Medio','Alto'],scen:'scenario simulato'},
+ act1:'Aprobar reasignación',act2:'Solicitar revisión del CFO',done1:'Reasignación aprobada y registrada',done2:'Revisión del CFO solicitada',
+ close:'Cerrar',owner:'Responsable',ret:'Retorno',risk:'Riesgo',regL:['Bajo','Medio','Alto'],scen:'escenario simulado',alloc:'Capex por pilar',health:'Salud',
+ emptyT:'Ningún proyecto en el portafolio',emptyS:'Registra el primer proyecto, importa desde SHARK o carga el ejemplo.',addFirst:'Registrar proyecto',impB:'Importar desde SHARK',demo:'Cargar ejemplo',
+ tlT:'Línea de tiempo del portafolio',tlS:'pasa el mouse para ver cada proyecto en ese momento',today:'hoy',tlNone:'Ningún proyecto activo este mes',progress:'completado',spentAt:'gastado hasta aquí',milestone:'Hito',
+ say:{ok:'¡Todo en orden por aquí!',att:'Estoy vigilando algunos puntos.',crit:'¡Necesito la atención del Consejo!',plan:'Todavía no empecé.',done:'¡Misión cumplida!'},
+ newP:'Nuevo proyecto',editP:'Editar proyecto',f:{name:'Nombre del proyecto',pil:'Pilar',owner:'Responsable (nombre · cargo)',start:'Inicio',end:'Fin',budget:'Presupuesto (R$ M)',spent:'Ejecutado (R$ M)',roi:'ROI estimado (%)',ret:'Retorno esperado / VPN (%)',risk:'Riesgo (0–100)',ready:'Preparación IPO (0–100)',comp:'Cumplimiento (%)',reg:'Riesgo regulatorio',vpl:'VPN (R$ M)',pay:'Payback (años)',phase:'Fase actual',auto:'automática por fechas',sum:'Resumen ejecutivo',th:'Tesis de valor',rk:'Riesgos (uno por línea; empieza con ! si es crítico)',ms:'Hitos (uno por línea: AAAA-MM texto)',ava:'Avatar',hue:'Color',shape:'Otra forma'},
+ save:'Guardar',cancel:'Cancelar',edit:'Editar',del:'Eliminar',delC:'Confirmar eliminación',req:'Completa nombre, presupuesto, inicio y fin (fin después del inicio).',saved:'Proyecto guardado',deleted:'Proyecto eliminado',
+ impT:'Importar proyectos desde SHARK',impNone:'Aún no hay proyectos analizados en SHARK.',impNo:'La importación funciona cuando el tablero está abierto en shark.m3d.pro.',impGo:'Importar seleccionados',impDone:'{n} proyecto(s) importado(s)',
+ settings:'Empresa',cash:'Caja disponible (R$ M)',burn:'Consumo mensual (R$ M)',clear:'Vaciar portafolio',clearC:'Confirmar: borrar todos los proyectos',cleared:'Portafolio vaciado',
+ trIng:'Traduciendo con IA…',trFail:'Traducción por IA no disponible; se muestra el texto original',ver:'versión'},
 zh:{views:['总览','IPO 就绪度','风险矩阵'],pillars:['全部','增长','效率','ESG/治理','技术'],
- alert1:'1 个项目需要董事会关注',alertN:'{n} 个项目需要董事会关注',alert0:'投资组合无重大偏差',
- calm:'平静模式（减少动效）',board:'董事会演示模式',boardExit:'退出演示',lang:'语言',
- k:['已分配资本支出','平均预计 ROI','资金跑道 / 流动性','IPO 就绪评分'],months:'个月',vsBase:'对比基线',ipoReady:'已具备 IPO 条件',ipoAlmost:'接近就绪',ipoNot:'低于目标',
- chOver:'投资组合风险 × 回报',chOverSub:'气泡大小 = 预算 · 颜色 = 健康度',xRisk:'风险等级',yRet:'预期回报（NPV %）',
- chIpo:'各项目 IPO 就绪度',chIpoSub:'竖线 = 80 分目标',gates:['SOX 内控','ESG 报告','独立审计','董事会治理'],
+ alert1:'1 个项目需要董事会关注',alertN:'{n} 个项目需要董事会关注',alert0:'无重大偏差',alertE:'投资组合为空',
+ calm:'平静模式（减少动效）',board:'董事会演示模式',boardExit:'退出演示',lang:'语言',add:'项目',
+ k:['已分配资本支出','平均预计 ROI','资金跑道 / 流动性','IPO 就绪评分'],months:'个月',vsBase:'对比基线',ipoReady:'已具备 IPO 条件',ipoAlmost:'接近就绪',ipoNot:'低于目标',noData:'暂无项目',
+ chOver:'投资组合风险 × 回报',chOverSub:'大小 = 预算 · 颜色 = 健康度',xRisk:'风险等级',yRet:'预期回报（NPV %）',
+ chIpo:'各项目 IPO 就绪度',chIpoSub:'竖线 = 80 分目标',gates:['内部控制','ESG 报告','平均合规度','平均就绪度'],
  chMx:'风险矩阵',chMxSub:'可能性 × 影响',prob:'可能性',imp:'影响',lv:['极低','低','中','高','极高'],
- st:{ok:'健康',att:'关注',crit:'严重'},
- wi:'情景模拟器',capex:'成本 / 资本支出变动',delay:'进度延迟',mo:'月',reset:'重置',
- pf:'战略项目',sortBy:'按风险',budget:'预算',spent:'实际支出',roi:'预计 ROI',
+ st:{ok:'健康',att:'关注',crit:'严重'},wi:'情景模拟器',capex:'成本 / 资本支出变动',delay:'进度延迟',mo:'月',reset:'重置',
+ pf:'项目',sortBy:'按健康度',budget:'预算',spent:'实际支出',roi:'ROI',
  sum:'执行摘要',thesis:'IPO 价值主张',tl:'时间线',ph:['探索','执行','审计','上线'],ind:'关键指标',
  vpl:'净现值',payback:'回收期',reg:'监管风险',comp:'合规度',years:'年',risksT:'已识别的预警与风险',
- act1:'批准资源重新分配',act2:'请求 CFO 复核',done1:'资源重新分配已批准并记入会议纪要',done2:'已请求 CFO 复核',
- close:'关闭',alloc:'按支柱划分的资本支出',health:'健康度',owner:'负责人',ret:'回报',risk:'风险',demo:'虚构演示数据',regL:['低','中','高'],scen:'模拟情景'}
+ act1:'批准资源重新分配',act2:'请求 CFO 复核',done1:'资源重新分配已批准并记录',done2:'已请求 CFO 复核',
+ close:'关闭',owner:'负责人',ret:'回报',risk:'风险',regL:['低','中','高'],scen:'模拟情景',alloc:'按支柱划分的资本支出',health:'健康度',
+ emptyT:'投资组合中暂无项目',emptyS:'添加第一个项目、从 SHARK 导入或加载示例。',addFirst:'添加项目',impB:'从 SHARK 导入',demo:'加载示例',
+ tlT:'投资组合时间线',tlS:'悬停查看每个项目在该时刻的状态',today:'今天',tlNone:'本月无进行中的项目',progress:'已完成',spentAt:'截至此时支出',milestone:'里程碑',
+ say:{ok:'这里一切顺利！',att:'有几个地方我在留意。',crit:'需要董事会关注！',plan:'还没开始。',done:'任务完成！'},
+ newP:'新项目',editP:'编辑项目',f:{name:'项目名称',pil:'支柱',owner:'负责人（姓名 · 职位）',start:'开始',end:'结束',budget:'预算（百万雷亚尔）',spent:'实际支出（百万雷亚尔）',roi:'预计 ROI（%）',ret:'预期回报 / NPV（%）',risk:'风险（0–100）',ready:'IPO 就绪度（0–100）',comp:'合规度（%）',reg:'监管风险',vpl:'净现值（百万雷亚尔）',pay:'回收期（年）',phase:'当前阶段',auto:'按日期自动',sum:'执行摘要',th:'价值主张',rk:'风险（每行一条；严重的以 ! 开头）',ms:'里程碑（每行一条：YYYY-MM 内容）',ava:'头像',hue:'颜色',shape:'换个造型'},
+ save:'保存',cancel:'取消',edit:'编辑',del:'删除',delC:'确认删除',req:'请填写名称、预算、开始和结束日期（结束晚于开始）。',saved:'项目已保存',deleted:'项目已删除',
+ impT:'从 SHARK 导入项目',impNone:'SHARK 中还没有已分析的项目。',impNo:'在 shark.m3d.pro 打开看板时才能导入。',impGo:'导入所选',impDone:'已导入 {n} 个项目',
+ settings:'公司',cash:'可用现金（百万雷亚尔）',burn:'每月消耗（百万雷亚尔）',clear:'清空投资组合',clearC:'确认：删除全部项目',cleared:'投资组合已清空',
+ trIng:'AI 翻译中…',trFail:'AI 翻译不可用；显示原文',ver:'版本'},
+hi:{views:['अवलोकन','IPO तैयारी','जोखिम मैट्रिक्स'],pillars:['सभी','विकास','दक्षता','ESG/गवर्नेंस','प्रौद्योगिकी'],
+ alert1:'1 परियोजना पर बोर्ड का ध्यान ज़रूरी है',alertN:'{n} परियोजनाओं पर बोर्ड का ध्यान ज़रूरी है',alert0:'कोई गंभीर विचलन नहीं',alertE:'पोर्टफ़ोलियो ख़ाली है',
+ calm:'शांत मोड (कम एनिमेशन)',board:'बोर्डरूम मोड',boardExit:'प्रस्तुति से बाहर',lang:'भाषा',add:'परियोजना',
+ k:['आवंटित कैपेक्स','औसत अनुमानित ROI','रनवे / तरलता','IPO तैयारी स्कोर'],months:'महीने',vsBase:'आधार की तुलना में',ipoReady:'IPO के लिए तैयार',ipoAlmost:'लगभग तैयार',ipoNot:'लक्ष्य से नीचे',noData:'कोई परियोजना नहीं',
+ chOver:'पोर्टफ़ोलियो जोखिम × प्रतिफल',chOverSub:'आकार = बजट · रंग = स्थिति',xRisk:'जोखिम स्तर',yRet:'अपेक्षित प्रतिफल (NPV %)',
+ chIpo:'परियोजना-वार IPO तैयारी',chIpoSub:'रेखा = 80 अंकों का लक्ष्य',gates:['आंतरिक नियंत्रण','ESG रिपोर्टिंग','औसत अनुपालन','औसत तैयारी'],
+ chMx:'जोखिम मैट्रिक्स',chMxSub:'संभावना × प्रभाव',prob:'संभावना',imp:'प्रभाव',lv:['बहुत कम','कम','मध्यम','उच्च','बहुत उच्च'],
+ st:{ok:'स्वस्थ',att:'ध्यान दें',crit:'गंभीर'},wi:'परिदृश्य सिम्युलेटर',capex:'लागत / कैपेक्स में बदलाव',delay:'समय-सारिणी में देरी',mo:'मा',reset:'रीसेट',
+ pf:'परियोजनाएँ',sortBy:'स्थिति के अनुसार',budget:'बजट',spent:'वास्तविक',roi:'ROI',
+ sum:'कार्यकारी सारांश',thesis:'IPO के लिए मूल्य थीसिस',tl:'समय-रेखा',ph:['डिस्कवरी','निष्पादन','ऑडिट','गो-लाइव'],ind:'मुख्य संकेतक',
+ vpl:'NPV',payback:'पेबैक',reg:'नियामक जोखिम',comp:'अनुपालन',years:'वर्ष',risksT:'चिह्नित चेतावनियाँ और जोखिम',
+ act1:'पुनर्आवंटन स्वीकृत करें',act2:'CFO समीक्षा का अनुरोध',done1:'पुनर्आवंटन स्वीकृत और दर्ज',done2:'CFO समीक्षा का अनुरोध भेजा गया',
+ close:'बंद करें',owner:'ज़िम्मेदार',ret:'प्रतिफल',risk:'जोखिम',regL:['कम','मध्यम','उच्च'],scen:'सिम्युलेटेड परिदृश्य',alloc:'स्तंभ-वार कैपेक्स',health:'स्थिति',
+ emptyT:'पोर्टफ़ोलियो में कोई परियोजना नहीं',emptyS:'पहली परियोजना जोड़ें, SHARK से आयात करें या उदाहरण लोड करें।',addFirst:'परियोजना जोड़ें',impB:'SHARK से आयात',demo:'उदाहरण लोड करें',
+ tlT:'पोर्टफ़ोलियो समय-रेखा',tlS:'उस समय हर परियोजना देखने के लिए माउस घुमाएँ',today:'आज',tlNone:'इस महीने कोई सक्रिय परियोजना नहीं',progress:'पूर्ण',spentAt:'अब तक खर्च',milestone:'पड़ाव',
+ say:{ok:'यहाँ सब ठीक चल रहा है!',att:'कुछ बातों पर नज़र रख रहा हूँ।',crit:'बोर्ड का ध्यान चाहिए!',plan:'अभी शुरू नहीं हुआ।',done:'मिशन पूरा!'},
+ newP:'नई परियोजना',editP:'परियोजना संपादित करें',f:{name:'परियोजना का नाम',pil:'स्तंभ',owner:'ज़िम्मेदार (नाम · पद)',start:'आरंभ',end:'समाप्ति',budget:'बजट (R$ मिलियन)',spent:'वास्तविक (R$ मिलियन)',roi:'अनुमानित ROI (%)',ret:'अपेक्षित प्रतिफल / NPV (%)',risk:'जोखिम (0–100)',ready:'IPO तैयारी (0–100)',comp:'अनुपालन (%)',reg:'नियामक जोखिम',vpl:'NPV (R$ मिलियन)',pay:'पेबैक (वर्ष)',phase:'वर्तमान चरण',auto:'तिथियों से स्वचालित',sum:'कार्यकारी सारांश',th:'मूल्य थीसिस',rk:'जोखिम (प्रति पंक्ति एक; गंभीर हो तो ! से शुरू करें)',ms:'पड़ाव (प्रति पंक्ति एक: YYYY-MM पाठ)',ava:'अवतार',hue:'रंग',shape:'दूसरा आकार'},
+ save:'सहेजें',cancel:'रद्द करें',edit:'संपादित करें',del:'हटाएँ',delC:'हटाने की पुष्टि करें',req:'नाम, बजट, आरंभ और समाप्ति भरें (समाप्ति आरंभ के बाद)।',saved:'परियोजना सहेजी गई',deleted:'परियोजना हटाई गई',
+ impT:'SHARK से परियोजनाएँ आयात करें',impNone:'SHARK में अभी कोई विश्लेषित परियोजना नहीं है।',impNo:'आयात तभी काम करता है जब बोर्ड shark.m3d.pro पर खुला हो।',impGo:'चयनित आयात करें',impDone:'{n} परियोजना(एँ) आयात की गईं',
+ settings:'कंपनी',cash:'उपलब्ध नकदी (R$ मिलियन)',burn:'मासिक खर्च (R$ मिलियन)',clear:'पोर्टफ़ोलियो ख़ाली करें',clearC:'पुष्टि करें: सभी परियोजनाएँ हटाएँ',cleared:'पोर्टफ़ोलियो ख़ाली किया गया',
+ trIng:'AI से अनुवाद हो रहा है…',trFail:'AI अनुवाद उपलब्ध नहीं; मूल पाठ दिखाया जा रहा है',ver:'संस्करण'},
+it:{views:['Panoramica','Prontezza IPO','Matrice dei rischi'],pillars:['Tutti','Crescita','Efficienza','ESG/Governance','Tecnologia'],
+ alert1:'1 progetto richiede l’attenzione del CdA',alertN:'{n} progetti richiedono l’attenzione del CdA',alert0:'Nessuno scostamento critico',alertE:'Portafoglio vuoto',
+ calm:'Modalità calma (meno movimento)',board:'Modalità presentazione',boardExit:'Esci dalla presentazione',lang:'Lingua',add:'Progetto',
+ k:['Capex allocato','ROI medio previsto','Runway / liquidità','IPO Readiness Score'],months:'mesi',vsBase:'vs. base',ipoReady:'Pronto per l’IPO',ipoAlmost:'Quasi pronto',ipoNot:'Sotto l’obiettivo',noData:'nessun progetto',
+ chOver:'Rischio × rendimento del portafoglio',chOverSub:'dimensione = budget · colore = stato',xRisk:'Livello di rischio',yRet:'Rendimento atteso (VAN %)',
+ chIpo:'Prontezza IPO per progetto',chIpoSub:'linea = obiettivo di 80 punti',gates:['Controlli interni','Reporting ESG','Conformità media','Prontezza media'],
+ chMx:'Matrice dei rischi',chMxSub:'probabilità × impatto',prob:'Probabilità',imp:'Impatto',lv:['Molto basso','Basso','Medio','Alto','Molto alto'],
+ st:{ok:'In salute',att:'Attenzione',crit:'Critico'},wi:'Simulatore di scenari',capex:'Variazione costi / capex',delay:'Ritardo di calendario',mo:'m',reset:'Azzera',
+ pf:'Progetti',sortBy:'per stato',budget:'Budget',spent:'Consuntivo',roi:'ROI',
+ sum:'Sintesi esecutiva',thesis:'Tesi di valore per l’IPO',tl:'Cronoprogramma',ph:['Discovery','Esecuzione','Audit','Go-live'],ind:'Indicatori chiave',
+ vpl:'VAN',payback:'Payback',reg:'Rischio normativo',comp:'Conformità',years:'anni',risksT:'Allerte e rischi mappati',
+ act1:'Approva riallocazione',act2:'Richiedi revisione del CFO',done1:'Riallocazione approvata e registrata',done2:'Revisione del CFO richiesta',
+ close:'Chiudi',owner:'Responsabile',ret:'Rendimento',risk:'Rischio',regL:['Basso','Medio','Alto'],scen:'scenario simulato',alloc:'Capex per pilastro',health:'Stato',
+ emptyT:'Nessun progetto nel portafoglio',emptyS:'Registra il primo progetto, importa da SHARK o carica l’esempio.',addFirst:'Registra progetto',impB:'Importa da SHARK',demo:'Carica esempio',
+ tlT:'Linea temporale del portafoglio',tlS:'passa il mouse per vedere ogni progetto in quel momento',today:'oggi',tlNone:'Nessun progetto attivo in questo mese',progress:'completato',spentAt:'speso finora',milestone:'Traguardo',
+ say:{ok:'Qui è tutto in regola!',att:'Tengo d’occhio alcuni punti.',crit:'Serve l’attenzione del CdA!',plan:'Non sono ancora partito.',done:'Missione compiuta!'},
+ newP:'Nuovo progetto',editP:'Modifica progetto',f:{name:'Nome del progetto',pil:'Pilastro',owner:'Responsabile (nome · ruolo)',start:'Inizio',end:'Fine',budget:'Budget (R$ mln)',spent:'Consuntivo (R$ mln)',roi:'ROI stimato (%)',ret:'Rendimento atteso / VAN (%)',risk:'Rischio (0–100)',ready:'Prontezza IPO (0–100)',comp:'Conformità (%)',reg:'Rischio normativo',vpl:'VAN (R$ mln)',pay:'Payback (anni)',phase:'Fase attuale',auto:'automatica dalle date',sum:'Sintesi esecutiva',th:'Tesi di valore',rk:'Rischi (uno per riga; inizia con ! se critico)',ms:'Traguardi (uno per riga: AAAA-MM testo)',ava:'Avatar',hue:'Colore',shape:'Altra forma'},
+ save:'Salva',cancel:'Annulla',edit:'Modifica',del:'Elimina',delC:'Conferma eliminazione',req:'Compila nome, budget, inizio e fine (fine dopo l’inizio).',saved:'Progetto salvato',deleted:'Progetto eliminato',
+ impT:'Importa progetti da SHARK',impNone:'Nessun progetto analizzato in SHARK per ora.',impNo:'L’importazione funziona quando la board è aperta su shark.m3d.pro.',impGo:'Importa selezionati',impDone:'{n} progetto/i importato/i',
+ settings:'Azienda',cash:'Cassa disponibile (R$ mln)',burn:'Consumo mensile (R$ mln)',clear:'Svuota portafoglio',clearC:'Conferma: elimina tutti i progetti',cleared:'Portafoglio svuotato',
+ trIng:'Traduzione con IA…',trFail:'Traduzione IA non disponibile; testo originale',ver:'versione'}
 };
 
-/* ---------- portfólio fictício (empresa de tecnologia/indústria pré-IPO) ---------- */
-// orçamento e realizado em milhões de R$; sensibilidades: cs (ROI pp por +10% capex), ds (ROI pp por mês), rd (risco por mês)
-const P=[
- {id:'latam',pil:1,budget:48,spent:28.8,roi:31,risk:58,ret:34,phase:1,vpl:72,pay:3.1,reg:1,comp:84,ready:84,cs:3.2,ds:1.6,rd:4,ini:'MC',
-  name:{pt:'Expansão LatAm',en:'LatAm Expansion',es:'Expansión LatAm',it:'Espansione LatAm',zh:'拉美市场扩张'},
-  owner:{pt:'Mariana Couto · CRO',en:'Mariana Couto · CRO',es:'Mariana Couto · CRO',it:'Mariana Couto · CRO',zh:'Mariana Couto · 首席营收官'},
-  sum:{pt:'Abertura de operações comerciais no México, Colômbia e Chile com hub regional em Bogotá. 14 contas âncora já assinadas.',en:'Opening commercial operations in Mexico, Colombia and Chile with a regional hub in Bogotá. 14 anchor accounts already signed.',es:'Apertura de operaciones comerciales en México, Colombia y Chile con hub regional en Bogotá. 14 cuentas ancla ya firmadas.',it:'Avvio delle attività commerciali in Messico, Colombia e Cile con hub regionale a Bogotá. 14 clienti chiave già sotto contratto.',zh:'在墨西哥、哥伦比亚和智利开展商业运营，并在波哥大设立区域中心。已签约 14 个核心客户。'},
-  th:{pt:'Prova de que a receita escala fora do Brasil: meta de 22% da receita internacional antes do IPO, reduzindo a dependência de um único mercado.',en:'Proof that revenue scales outside Brazil: target of 22% international revenue before the IPO, reducing single-market dependence.',es:'Prueba de que los ingresos escalan fuera de Brasil: meta de 22% de ingresos internacionales antes de la IPO, reduciendo la dependencia de un solo mercado.',it:'Prova che i ricavi crescono fuori dal Brasile: obiettivo del 22% di ricavi internazionali prima dell’IPO, riducendo la dipendenza da un solo mercato.',zh:'证明收入可在巴西以外扩展：IPO 前国际收入占比目标 22%，降低对单一市场的依赖。'},
-  rk:[{c:0,pt:'Câmbio do peso colombiano pressiona a margem em 2,1 pp',en:'Colombian peso FX pressures margin by 2.1 pp',es:'El tipo de cambio del peso colombiano presiona el margen en 2,1 pp',it:'Il cambio del peso colombiano riduce il margine di 2,1 pp',zh:'哥伦比亚比索汇率使利润率承压 2.1 个百分点'},{c:0,pt:'Contratação de liderança local no México atrasada em 6 semanas',en:'Local leadership hiring in Mexico 6 weeks behind',es:'Contratación de liderazgo local en México con 6 semanas de retraso',it:'Assunzione della leadership locale in Messico in ritardo di 6 settimane',zh:'墨西哥本地管理层招聘延迟 6 周'}]},
- {id:'erp',pil:2,budget:22,spent:14.3,roi:24,risk:32,ret:26,phase:2,vpl:31,pay:2.2,reg:0,comp:95,ready:93,cs:2.4,ds:1.1,rd:3,ini:'RA',
-  name:{pt:'Automação Core ERP',en:'Core ERP Automation',es:'Automatización Core ERP',it:'Automazione Core ERP',zh:'核心 ERP 自动化'},
-  owner:{pt:'Rafael Antunes · CFO',en:'Rafael Antunes · CFO',es:'Rafael Antunes · CFO',it:'Rafael Antunes · CFO',zh:'Rafael Antunes · 首席财务官'},
-  sum:{pt:'Migração do ERP legado para nuvem com fechamento contábil automatizado: de 9 para 3 dias úteis.',en:'Migration of the legacy ERP to the cloud with automated close: from 9 to 3 business days.',es:'Migración del ERP heredado a la nube con cierre contable automatizado: de 9 a 3 días hábiles.',it:'Migrazione dell’ERP legacy in cloud con chiusura contabile automatizzata: da 9 a 3 giorni lavorativi.',zh:'将旧版 ERP 迁移上云并实现自动化结账：从 9 个工作日缩短至 3 个。'},
-  th:{pt:'Fechamento rápido e auditável é pré-requisito para divulgar resultados trimestrais como companhia aberta.',en:'A fast, auditable close is a prerequisite for quarterly reporting as a listed company.',es:'Un cierre rápido y auditable es requisito para reportar resultados trimestrales como empresa cotizada.',it:'Una chiusura rapida e verificabile è requisito per la rendicontazione trimestrale da società quotata.',zh:'快速且可审计的结账是上市公司季度披露的前提。'},
-  rk:[{c:0,pt:'Integração com o módulo fiscal ainda em homologação',en:'Tax module integration still in user acceptance testing',es:'Integración con el módulo fiscal aún en homologación',it:'Integrazione con il modulo fiscale ancora in collaudo',zh:'税务模块集成仍在验收测试中'},{c:0,pt:'Dependência de um único integrador externo',en:'Dependence on a single external integrator',es:'Dependencia de un único integrador externo',it:'Dipendenza da un unico integratore esterno',zh:'依赖单一外部集成商'}]},
- {id:'esg',pil:3,budget:9,spent:4.1,roi:12,risk:18,ret:14,phase:1,vpl:8,pay:4,reg:0,comp:92,ready:90,cs:1.2,ds:.6,rd:2,ini:'LS',
-  name:{pt:'Certificação ESG Nível 1',en:'ESG Certification Level 1',es:'Certificación ESG Nivel 1',it:'Certificazione ESG Livello 1',zh:'ESG 一级认证'},
-  owner:{pt:'Luísa Serra · CSO',en:'Luísa Serra · CSO',es:'Luísa Serra · CSO',it:'Luísa Serra · CSO',zh:'Luísa Serra · 首席可持续发展官'},
-  sum:{pt:'Inventário de emissões escopos 1 e 2, política de diversidade e relatório no padrão ISSB.',en:'Scope 1 and 2 emissions inventory, diversity policy and ISSB-standard reporting.',es:'Inventario de emisiones de alcances 1 y 2, política de diversidad y reporte con estándar ISSB.',it:'Inventario delle emissioni scope 1 e 2, politica di diversità e reporting secondo standard ISSB.',zh:'范围一和范围二排放盘查、多元化政策以及 ISSB 标准报告。'},
-  th:{pt:'Habilita a entrada em índices de sustentabilidade e amplia a base de investidores institucionais.',en:'Enables inclusion in sustainability indices and widens the institutional investor base.',es:'Habilita la inclusión en índices de sostenibilidad y amplía la base de inversores institucionales.',it:'Consente l’ingresso negli indici di sostenibilità e amplia la base di investitori istituzionali.',zh:'有助于纳入可持续发展指数，扩大机构投资者基础。'},
-  rk:[{c:0,pt:'Dados de fornecedores de escopo 3 incompletos',en:'Scope 3 supplier data incomplete',es:'Datos de proveedores de alcance 3 incompletos',it:'Dati dei fornitori scope 3 incompleti',zh:'范围三供应商数据不完整'},{c:0,pt:'Auditor de asseguração ainda não contratado',en:'Assurance auditor not yet hired',es:'Auditor de aseguramiento aún no contratado',it:'Revisore per l’assurance non ancora incaricato',zh:'鉴证审计机构尚未聘任'}]},
- {id:'ia',pil:4,budget:36,spent:20.9,roi:46,risk:66,ret:52,phase:1,vpl:98,pay:3.6,reg:2,comp:76,ready:80,cs:4.1,ds:2.3,rd:5,ini:'DT',
-  name:{pt:'Plataforma IA B2B',en:'B2B AI Platform',es:'Plataforma IA B2B',it:'Piattaforma IA B2B',zh:'B2B 人工智能平台'},
-  owner:{pt:'Diego Tavares · CTO',en:'Diego Tavares · CTO',es:'Diego Tavares · CTO',it:'Diego Tavares · CTO',zh:'Diego Tavares · 首席技术官'},
-  sum:{pt:'Plataforma de previsão de demanda para a indústria, vendida por assinatura. 6 pilotos pagos, 2 convertidos.',en:'Demand-forecasting platform for manufacturers, sold by subscription. 6 paid pilots, 2 converted.',es:'Plataforma de previsión de demanda para la industria, vendida por suscripción. 6 pilotos pagos, 2 convertidos.',it:'Piattaforma di previsione della domanda per l’industria, in abbonamento. 6 pilot a pagamento, 2 convertiti.',zh:'面向制造业的需求预测平台，订阅制销售。6 个付费试点，已转化 2 个。'},
-  th:{pt:'Receita recorrente de software eleva o múltiplo de avaliação: é o principal motor da narrativa de crescimento do IPO.',en:'Recurring software revenue lifts the valuation multiple: the main engine of the IPO growth story.',es:'Los ingresos recurrentes de software elevan el múltiplo de valoración: principal motor de la narrativa de crecimiento.',it:'I ricavi ricorrenti da software alzano il multiplo di valutazione: il motore principale della storia di crescita.',zh:'软件经常性收入提升估值倍数，是 IPO 增长故事的核心引擎。'},
-  rk:[{c:1,pt:'Conformidade com LGPD e regras de IA da UE pendente para clientes europeus',en:'LGPD and EU AI rules compliance pending for European clients',es:'Cumplimiento de LGPD y normas de IA de la UE pendiente para clientes europeos',it:'Conformità a LGPD e norme UE sull’IA in sospeso per i clienti europei',zh:'针对欧洲客户的 LGPD 与欧盟人工智能法规合规尚未完成'},{c:0,pt:'Custo de GPU 18% acima do orçado',en:'GPU cost 18% over budget',es:'Costo de GPU 18% por encima de lo presupuestado',it:'Costo GPU del 18% sopra il budget',zh:'GPU 成本超预算 18%'},{c:0,pt:'Rotatividade de 2 engenheiros seniores de ML',en:'Turnover of 2 senior ML engineers',es:'Rotación de 2 ingenieros senior de ML',it:'Turnover di 2 ingegneri ML senior',zh:'2 名资深机器学习工程师离职'}]},
- {id:'sox',pil:3,budget:14,spent:12.6,roi:9,risk:52,ret:11,phase:2,vpl:12,pay:5.2,reg:2,comp:71,ready:72,cs:.8,ds:.9,rd:6,ini:'RA',
-  name:{pt:'Auditoria SOX Pré-IPO',en:'Pre-IPO SOX Audit',es:'Auditoría SOX pre-IPO',it:'Audit SOX pre-IPO',zh:'IPO 前 SOX 审计'},
-  owner:{pt:'Rafael Antunes · CFO',en:'Rafael Antunes · CFO',es:'Rafael Antunes · CFO',it:'Rafael Antunes · CFO',zh:'Rafael Antunes · 首席财务官'},
-  sum:{pt:'Desenho e teste dos controles internos sobre relatórios financeiros, com auditoria externa Big Four.',en:'Design and testing of internal controls over financial reporting, with a Big Four external audit.',es:'Diseño y prueba de los controles internos sobre la información financiera, con auditoría externa Big Four.',it:'Progettazione e test dei controlli interni sull’informativa finanziaria, con revisione esterna Big Four.',zh:'设计并测试财务报告内部控制，由四大会计师事务所进行外部审计。'},
-  th:{pt:'Sem parecer limpo sobre controles, o registro na CVM e na SEC fica bloqueado: é o caminho crítico do IPO.',en:'Without a clean opinion on controls, CVM and SEC registration stays blocked: it is the IPO critical path.',es:'Sin una opinión limpia sobre controles, el registro ante la CVM y la SEC queda bloqueado: es la ruta crítica de la IPO.',it:'Senza un giudizio positivo sui controlli, la registrazione presso CVM e SEC resta bloccata: è il percorso critico dell’IPO.',zh:'若内控未获无保留意见，CVM 与 SEC 注册将受阻，这是 IPO 的关键路径。'},
-  rk:[{c:1,pt:'2 deficiências significativas em controles de receita e acesso a sistemas',en:'2 significant deficiencies in revenue and system-access controls',es:'2 deficiencias significativas en controles de ingresos y acceso a sistemas',it:'2 carenze significative nei controlli su ricavi e accessi ai sistemi',zh:'收入与系统访问控制存在 2 项重大缺陷'},{c:1,pt:'90% do orçamento consumido com a fase de remediação ainda aberta',en:'90% of budget consumed with remediation still open',es:'90% del presupuesto consumido con la fase de remediación aún abierta',it:'90% del budget consumato con la fase di rimedio ancora aperta',zh:'预算已消耗 90%，整改阶段仍未结束'},{c:0,pt:'Equipe de controles internos com 3 vagas em aberto',en:'Internal controls team has 3 open positions',es:'Equipo de controles internos con 3 vacantes abiertas',it:'Team controlli interni con 3 posizioni aperte',zh:'内控团队仍有 3 个职位空缺'}]},
- {id:'log',pil:1,budget:64,spent:21.8,roi:28,risk:63,ret:30,phase:0,vpl:85,pay:4.4,reg:1,comp:82,ready:79,cs:3,ds:1.9,rd:4,ini:'HN',
-  name:{pt:'Fusão Logística',en:'Logistics Merger',es:'Fusión Logística',it:'Fusione Logistica',zh:'物流业务并购'},
-  owner:{pt:'Helena Noronha · CEO',en:'Helena Noronha · CEO',es:'Helena Noronha · CEO',it:'Helena Noronha · CEO',zh:'Helena Noronha · 首席执行官'},
-  sum:{pt:'Aquisição de operadora logística regional com 11 centros de distribuição no Sudeste e Sul.',en:'Acquisition of a regional logistics operator with 11 distribution centers in the Southeast and South.',es:'Adquisición de un operador logístico regional con 11 centros de distribución en el Sudeste y Sur.',it:'Acquisizione di un operatore logistico regionale con 11 centri di distribuzione nel Sud-Est e nel Sud.',zh:'收购一家区域物流运营商，在东南部和南部拥有 11 个配送中心。'},
-  th:{pt:'Integração vertical reduz o custo de entrega em 17% e cria uma vantagem competitiva difícil de copiar.',en:'Vertical integration cuts delivery cost by 17% and builds a hard-to-copy competitive advantage.',es:'La integración vertical reduce el costo de entrega en 17% y crea una ventaja competitiva difícil de copiar.',it:'L’integrazione verticale riduce del 17% il costo di consegna e crea un vantaggio difficile da copiare.',zh:'垂直整合使配送成本降低 17%，形成难以复制的竞争优势。'},
-  rk:[{c:0,pt:'Aprovação do CADE prevista para o 2º trimestre',en:'Antitrust (CADE) approval expected in Q2',es:'Aprobación del CADE prevista para el 2º trimestre',it:'Approvazione dell’antitrust (CADE) prevista nel 2º trimestre',zh:'预计第二季度获得反垄断机构（CADE）批准'},{c:0,pt:'Due diligence trabalhista com 3 pontos em aberto',en:'Labor due diligence with 3 open items',es:'Due diligence laboral con 3 puntos abiertos',it:'Due diligence giuslavoristica con 3 punti aperti',zh:'劳动法尽职调查仍有 3 项未结'}]}
-];
-const CASH=420,BURN=14.2;           // caixa (R$ mi) e queima mensal base
-const HIST={capex:[148,156,161,170,176,183,189],roi:[24.1,25.3,26.0,26.8,27.4,28.1,28.6],run:[33,32,31,31,30,30,29.6],ipo:[66,70,73,76,79,82,84]};
-
 /* ---------- estado ---------- */
-let S={lang:'pt',view:0,pil:0,sel:null,capex:0,delay:0,calm:false,board:false,open:false};
-try{Object.assign(S,JSON.parse(localStorage.getItem('aura.board')||'{}'),{sel:null,open:false,board:false})}catch(e){}
+let S={lang:'pt',view:0,pil:0,sel:null,capex:0,delay:0,calm:false,board:false,open:false,mode:'view'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('aura.ui')||'{}'),{sel:null,open:false,board:false,mode:'view'})}catch(e){}
 if(!T[S.lang])S.lang='pt';
-const keep=()=>{try{localStorage.setItem('aura.board',JSON.stringify({lang:S.lang,view:S.view,pil:S.pil,calm:S.calm,capex:S.capex,delay:S.delay}))}catch(e){}};
+let D={v:1,projects:[],settings:{cash:420,burn:14.2},updated:0};
+const keepUi=()=>{try{localStorage.setItem('aura.ui',JSON.stringify({lang:S.lang,view:S.view,pil:S.pil,calm:S.calm,capex:S.capex,delay:S.delay}))}catch(e){}};
 const t=()=>T[S.lang];
-const L=o=>o[S.lang]??o.pt;
 const loc=()=>LANGS.find(l=>l[0]==S.lang)[2];
 const fmt=(n,d=1)=>new Intl.NumberFormat(loc(),{maximumFractionDigits:d,minimumFractionDigits:d}).format(n);
-const brl=mi=>new Intl.NumberFormat(loc(),{style:'currency',currency:'BRL',notation:'compact',maximumFractionDigits:1}).format(mi*1e6);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const brl=mi=>new Intl.NumberFormat(loc(),{style:'currency',currency:'BRL',notation:'compact',maximumFractionDigits:1}).format((+mi||0)*1e6);
 
-/* ---------- modelo do cenário ---------- */
-function calc(p){
- const c=S.capex/100,d=S.delay;
- const risk=clamp(p.risk+d*p.rd+(c>0?c*60:-c*25),0,100);
- const roi=p.roi-c*10*p.cs-d*p.ds;
- const ret=p.ret*(1-c*.8)-d*1.2;
- const ready=clamp(p.ready-d*1.8-Math.max(0,c)*25-(c<0?-c*8:0),0,100);
- const burn=p.spent/p.budget;
- const st=risk>=72||burn>=.88?'crit':risk>=50||burn>=.75?'att':'ok';
- return{...p,cost:p.budget*(1+c),riskS:risk,roiS:roi,retS:ret,readyS:ready,burn,st,compS:clamp(p.comp-d*1.2,0,100)};
+/* ---------- datas por mês (AAAA-MM) ---------- */
+const now=new Date();const TODAY=now.getFullYear()*12+now.getMonth()+(now.getDate()-1)/30;
+const mIdx=s=>{const m=/^(\d{4})-(\d{2})/.exec(s||'');return m?+m[1]*12+(+m[2]-1):null};
+const mStr=i=>{i=Math.round(i);return `${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`};
+const mLabel=(i,o={month:'short',year:'numeric'})=>new Intl.DateTimeFormat(loc(),o).format(new Date(Math.floor(i/12),Math.floor(i%12),1));
+
+/* ---------- avatar 3D (SVG volumétrico, estilo amigável) ---------- */
+let AV=0;
+const MOOD_EYE={ok:'#7ef7cf',att:'#ffd88a',crit:'#ff9a9a',plan:'#c7d2fe',done:'#7ef7cf'};
+const GLYPH=['','<path d="M-3 2 0-2.5 3 2M0-2.5V3.5"/>','<circle r="2.3"/><path d="M0-4.2V-3M0 3v1.2M-4.2 0H-3M3 0h1.2"/>','<path d="M-3 3c0-4 2-6 6-6 0 4-2 6-6 6zM-3 3l3-3"/>','<rect x="-2.6" y="-2.6" width="5.2" height="5.2" rx="1"/><path d="M-1 -4v1.4M1 -4v1.4M-1 2.6V4M1 2.6V4"/>'];
+function avatar(p,mood='ok'){
+ const h=hash(p.id),a=p.ava||{},hue=a.hue??(h%360),sh=a.shape??(h%3),k='a'+(++AV),d=-(h%40)/10;
+ const c1=`hsl(${hue} 85% 78%)`,c2=`hsl(${hue} 62% 55%)`,c3=`hsl(${hue} 55% 36%)`,eye=MOOD_EYE[mood]||MOOD_EYE.ok;
+ const head=sh==0?`<circle cx="50" cy="44" r="27" fill="url(#${k}h)"/>`:sh==1?`<rect x="22" y="17" width="56" height="54" rx="24" fill="url(#${k}h)"/>`:`<rect x="24" y="19" width="52" height="50" rx="15" fill="url(#${k}h)"/>`;
+ const ey=mood=='crit'?6.4:mood=='att'?3.6:5.2;
+ const mouth=mood=='crit'?`<ellipse cx="50" cy="55" rx="2.6" ry="3" fill="${eye}"/>`:mood=='att'?`<path d="M45 55h10" stroke="${eye}" stroke-width="2.2" stroke-linecap="round"/>`:mood=='plan'?`<path d="M46 55q4 1.5 8 0" stroke="${eye}" stroke-width="2" fill="none" stroke-linecap="round"/>`:`<path d="M44 53.5q6 5 12 0" stroke="${eye}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+ return `<svg class="ava" viewBox="0 0 100 100" style="--d:${d}s" aria-hidden="true"><defs>
+ <radialGradient id="${k}h" cx="36%" cy="28%" r="80%"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></radialGradient>
+ <radialGradient id="${k}b" cx="40%" cy="20%" r="90%"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></radialGradient>
+ <linearGradient id="${k}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15403a"/><stop offset="1" stop-color="#071a16"/></linearGradient></defs>
+ <ellipse cx="50" cy="94" rx="22" ry="3.6" fill="rgba(10,38,32,.16)"/>
+ <g class="bd">
+  <rect x="33" y="68" width="34" height="22" rx="11" fill="url(#${k}b)"/>
+  <circle cx="50" cy="79" r="6" fill="rgba(255,255,255,.92)"/><g transform="translate(50 79)" stroke="${c3}" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round">${GLYPH[p.pil]||''}</g>
+  <line x1="50" y1="17" x2="50" y2="7" stroke="${c3}" stroke-width="2.4" stroke-linecap="round"/><circle class="an" cx="50" cy="6" r="4.2" fill="${mood=='crit'?'#ef4444':'#f9c74f'}"/>
+  ${head}
+  <ellipse cx="38" cy="27" rx="10" ry="5.5" fill="#fff" opacity=".42" transform="rotate(-24 38 27)"/>
+  <rect x="31" y="35" width="38" height="25" rx="12.5" fill="url(#${k}v)"/>
+  <rect x="33" y="36.5" width="18" height="5" rx="2.5" fill="#fff" opacity=".12"/>
+  <g class="ey"><ellipse cx="42" cy="46" rx="4" ry="${ey}" fill="${eye}"/><ellipse cx="58" cy="46" rx="4" ry="${ey}" fill="${eye}"/><circle cx="43.3" cy="44" r="1.3" fill="#fff"/><circle cx="59.3" cy="44" r="1.3" fill="#fff"/></g>
+  ${mouth}
+  <ellipse cx="28.5" cy="52" rx="3.6" ry="2.4" fill="#ff8fab" opacity=".55"/><ellipse cx="71.5" cy="52" rx="3.6" ry="2.4" fill="#ff8fab" opacity=".55"/>
+  ${mood=='crit'?`<path d="M73 24q3.5 5 0 7.5q-3.5-2.5 0-7.5z" fill="#7cc6ff"/>`:''}
+ </g></svg>`;
 }
-const vis=()=>P.map(calc).filter(p=>!S.pil||p.pil==S.pil);
+const avaSized=(p,mood,px)=>avatar(p,mood).replace('<svg class="ava"',`<svg class="ava" width="${px}" height="${px}" style="width:${px}px;height:${px}px"`);
+
+/* ---------- textos do usuário: original + traduções por IA ---------- */
+const srcOf=p=>({name:p.name,sum:p.sum||'',th:p.th||'',rk:(p.rk||[]).map(r=>r.x),ms:(p.ms||[]).map(m=>m.x)});
+const srcHash=p=>hash(JSON.stringify(srcOf(p)));
+const trOk=(p,l)=>p.tr&&p.tr[l]&&p.tr[l].h==srcHash(p);
+function tx(p,f){const l=S.lang,o=srcOf(p)[f];if(l==(p.lang||'pt')||!trOk(p,l))return o;const v=p.tr[l][f];return v==null?o:v}
+const txR=(p,i)=>{const a=tx(p,'rk');return a[i]??p.rk[i].x};
+const txM=(p,i)=>{const a=tx(p,'ms');return a[i]??p.ms[i].x};
+
+/* ---------- motor de IA (servidor SHARK ou Claude) ---------- */
+let AI=null;
+const aiReady=(async()=>{
+ try{if(/^https?:$/.test(location.protocol)){const r=await fetch('api/config',{cache:'no-store'});if(r.ok&&(r.headers.get('content-type')||'').includes('json')){const c=await r.json();if(c.ready){AI={kind:'server'};return}}}}catch(e){}
+ try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s)AI={kind:'claude',s}}}catch(e){}
+})();
+async function askAI(prompt){
+ await aiReady;if(!AI)throw new Error('noai');
+ if(AI.kind=='server'){const r=await fetch('api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tier:'fast',messages:[{role:'user',content:prompt}]})});if(!r.ok)throw new Error('http');const x=await r.text();if(x.includes('\u0000ERR:'))throw new Error('ai');return x}
+ const r=await AI.s(prompt,{modelTier:'quick',cache:true});return r.text;
+}
+let trBusy=false;
+async function translateAll(){
+ const l=S.lang,need=D.projects.filter(p=>(p.lang||'pt')!=l&&!trOk(p,l));
+ if(!need.length||trBusy)return;
+ trBusy=true;$('#trb').innerHTML=ic('globe','spin')+esc(t().trIng);$('#trb').classList.add('on');
+ try{
+  for(let i=0;i<need.length;i+=6){
+   const part=need.slice(i,i+6),payload=Object.fromEntries(part.map(p=>[p.id,srcOf(p)]));
+   const txt=await askAI(`Translate the values of this JSON into ${LNAME[l]} for an executive portfolio dashboard (board of directors, pre-IPO audit). Keep finance and engineering terms precise (ROI, NPV, capex, SOX, ESG, IPO, go-live), keep numbers, currencies, acronyms and proper names (people, companies, products) unchanged, keep arrays in the same order and length. Reply ONLY with the JSON, same keys.\n${JSON.stringify(payload)}`);
+   const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('parse');const j=JSON.parse(m[0]);
+   for(const p of part){const v=j[p.id];if(!v)continue;p.tr=p.tr||{};p.tr[l]={...v,h:srcHash(p)}}
+   if(S.lang!=l)break;renderAll();
+  }
+  persist();
+ }catch(e){if(e.message!='noai')toast(t().trFail)}
+ finally{trBusy=false;$('#trb').classList.remove('on')}
+}
+
+/* ---------- armazenamento: servidor SHARK, conta Claude ou navegador ---------- */
+const LS='aura.board.data';
+try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x&&Array.isArray(x.projects))D=x}catch(e){}
+const ST={kind:'local',db:null,path:''};
+let ptimer;
+function persist(){
+ D.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}
+ clearTimeout(ptimer);ptimer=setTimeout(async()=>{try{
+  if(ST.kind=='server')await fetch('api/board',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(D)});
+  else if(ST.kind=='db')await ST.db.doc(ST.path).set(JSON.parse(JSON.stringify(D)));
+ }catch(e){}},700);
+}
+(async()=>{
+ try{if(/^https?:$/.test(location.protocol)){const r=await fetch('api/board',{cache:'no-store'});if(r.ok&&(r.headers.get('content-type')||'').includes('json')){ST.kind='server';const x=await r.json();if(x&&Array.isArray(x.projects)&&(x.updated||0)>(D.updated||0)){D=x;renderAll()}else if(D.updated)persist();return}}}catch(e){}
+ try{if(window.claude&&claude.use){const [u,db]=await Promise.all([claude.use('user'),claude.use('db')]);if(u&&db){const me=await u.id();if(me){ST.db=db;ST.path=`data/users/${me}/aura`;const s=await db.doc(ST.path).get();ST.kind='db';const x=s.exists?s.data():null;if(x&&Array.isArray(x.projects)&&(x.updated||0)>(D.updated||0)){D=JSON.parse(JSON.stringify(x));renderAll()}else if(D.updated&&!(s.metadata&&s.metadata.fromCache))persist()}}}}catch(e){}
+})();
+
+/* ---------- modelo de cenário ---------- */
+const SENS={1:{cs:3,ds:1.7,rd:4},2:{cs:2.4,ds:1.1,rd:3},3:{cs:1,ds:.8,rd:4},4:{cs:4,ds:2.2,rd:5}};
+function calc(p){
+ const c=S.capex/100,d=S.delay,k=SENS[p.pil]||SENS[1];
+ const risk=clamp(p.risk+d*k.rd+(c>0?c*60:-c*25),0,100),roi=p.roi-c*10*k.cs-d*k.ds,ret=p.ret*(1-c*.8)-d*1.2;
+ const ready=clamp(p.ready-d*1.8-Math.max(0,c)*25-(c<0?-c*8:0),0,100);
+ const burn=p.budget?p.spent/p.budget:0,s0=mIdx(p.start),e0=mIdx(p.end)+d;
+ const st=risk>=72||burn>=.88?'crit':risk>=50||burn>=.75?'att':'ok';
+ const mood=TODAY<s0?'plan':TODAY>e0+1&&st=='ok'?'done':st;
+ return{...p,cost:p.budget*(1+c),riskS:risk,roiS:roi,retS:ret,readyS:ready,burn,st,mood,compS:clamp(p.comp-d*1.2,0,100),s0,e0};
+}
+const all=()=>D.projects.map(calc);
+const vis=()=>all().filter(p=>!S.pil||p.pil==S.pil);
 function kpis(list){
- const all=P.map(calc),L2=list.length?list:all,c=S.capex/100;
- const capex=L2.reduce((a,p)=>a+p.cost,0);
- const w=L2.reduce((a,p)=>a+p.cost,0)||1;
- const roi=L2.reduce((a,p)=>a+p.roiS*p.cost,0)/w;
- const run=CASH/(BURN*(1+c*.55))-S.delay*.45;
- const ipo=.7*(all.reduce((a,p)=>a+p.readyS,0)/all.length)+.3*(all.reduce((a,p)=>a+p.compS,0)/all.length);
+ if(!list.length)return null;const c=S.capex/100,A=all();
+ const capex=list.reduce((a,p)=>a+p.cost,0),roi=list.reduce((a,p)=>a+p.roiS*p.cost,0)/(capex||1);
+ const run=D.settings.cash/(D.settings.burn*(1+c*.55))-S.delay*.45;
+ const ipo=.7*(A.reduce((a,p)=>a+p.readyS,0)/A.length)+.3*(A.reduce((a,p)=>a+p.compS,0)/A.length);
  return{capex,roi,run,ipo};
 }
-const BASE=(()=>{const s={capex:S.capex,delay:S.delay,pil:S.pil};S.capex=0;S.delay=0;S.pil=0;const k=kpis(P.map(calc));Object.assign(S,s);return k})();
+function base(){const s=[S.capex,S.delay];S.capex=0;S.delay=0;const k=kpis(vis());[S.capex,S.delay]=s;return k}
+function hist(){
+ const out={capex:[],roi:[],run:[],ipo:[]},L=vis();
+ for(let i=6;i>=0;i--){const m=TODAY-i,act=L.filter(p=>mIdx(p.start)<=m),cap=act.reduce((a,p)=>a+p.budget,0);
+  out.capex.push(cap);out.roi.push(cap?act.reduce((a,p)=>a+p.roi*p.budget,0)/cap:0);out.run.push(D.settings.cash/D.settings.burn+i*.35);out.ipo.push(act.length?act.reduce((a,p)=>a+p.ready,0)/act.length-i*1.2:0)}
+ return out;
+}
 
 /* ---------- animação de números ---------- */
 const tweens=new Map();
-function tween(el,to,fn){
- const from=+el.dataset.v||to;el.dataset.v=to;
- if(S.calm||from===to||matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=fn(to);return}
- cancelAnimationFrame(tweens.get(el));const t0=performance.now(),D=420;
- const step=n=>{const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fn(from+(to-from)*e);if(k<1)tweens.set(el,requestAnimationFrame(step))};
- tweens.set(el,requestAnimationFrame(step));
-}
+function tweenHtml(el,to,f){const from=parseFloat(el.dataset.v);el.dataset.v=to;if(S.calm||isNaN(from)||from===to){el.innerHTML=f(to);return}
+ cancelAnimationFrame(tweens.get(el));const t0=performance.now();const step=n=>{const q=Math.min(1,(n-t0)/420),e=1-Math.pow(1-q,3);el.innerHTML=f(from+(to-from)*e);if(q<1)tweens.set(el,requestAnimationFrame(step))};tweens.set(el,requestAnimationFrame(step))}
 
 /* ---------- cabeçalho ---------- */
 function renderTop(){
- document.documentElement.lang=loc();
+ const L0=LANGS.find(l=>l[0]==S.lang);document.documentElement.lang=L0[2];
+ $('#ver').textContent='v'+VERSION;$('#ver').title=t().ver+' '+VERSION;
  $('#views').innerHTML=t().views.map((v,i)=>`<button role="tab" aria-pressed="${S.view==i}" data-view="${i}">${v}</button>`).join('');
  $('#pillars').innerHTML=t().pillars.map((v,i)=>`<button aria-pressed="${S.pil==i}" data-pil="${i}">${v}</button>`).join('');
+ $('#addBtn').innerHTML=ic('plus')+`<span>${t().add}</span>`;$('#addBtn').title=t().newP;
  $('#calm').innerHTML=ic('leaf');$('#calm').title=t().calm;$('#calm').setAttribute('aria-label',t().calm);$('#calm').setAttribute('aria-pressed',S.calm);
  $('#boardBtn').innerHTML=ic('present')+`<span>${S.board?t().boardExit:t().board}</span>`;$('#boardBtn').title=S.board?t().boardExit:t().board;
- const cur=LANGS.find(l=>l[0]==S.lang);
- $('#lang').innerHTML=`<button id="langBtn" aria-haspopup="menu" aria-expanded="false" title="${t().lang}">${FLAG[S.lang]}<span>${S.lang=='pt'?'PT-BR':S.lang.toUpperCase()}</span>${ic('down')}</button>`;
+ $('#lang').innerHTML=`<button id="langBtn" aria-haspopup="menu" aria-expanded="false" title="${t().lang}">${FLAG[S.lang]}<span>${L0[3]}</span>${ic('down')}</button>`;
  $('#wiT').textContent=t().wi;$('#lCapex').textContent=t().capex;$('#lDelay').textContent=t().delay;$('#resetT').textContent=t().reset;
- $('#pfT').textContent=t().pf;
- $('#sCapex').value=S.capex;$('#sDelay').value=S.delay;
+ $('#pfT').textContent=t().pf;$('#tlT').textContent=t().tlT;$('#tlS').textContent=t().tlS;
+ $('#sCapex').value=S.capex;$('#sDelay').value=S.delay;$('#vCapex').textContent=(S.capex>0?'+':'')+S.capex+'%';$('#vDelay').textContent=S.delay+' '+t().mo;
  document.body.classList.toggle('calm',S.calm);
 }
 function langMenu(open){
- const b=$('#langBtn');let m=$('#lang .menu');
+ const b=$('#langBtn'),m=$('#lang .menu');
  if(!open){m&&m.remove();b&&b.setAttribute('aria-expanded','false');return}
  b.setAttribute('aria-expanded','true');
  $('#lang').insertAdjacentHTML('beforeend',`<div class="menu" role="menu">${LANGS.map(([k,n])=>`<button role="menuitemradio" aria-checked="${S.lang==k}" data-lang="${k}">${FLAG[k]}${n}</button>`).join('')}</div>`);
@@ -455,41 +617,29 @@ function langMenu(open){
 
 /* ---------- KPIs ---------- */
 function spark(arr,color){
- const W=96,H=32,mn=Math.min(...arr),mx=Math.max(...arr),r=mx-mn||1;
- const pts=arr.map((v,i)=>[i/(arr.length-1)*W,H-3-(v-mn)/r*(H-6)]);
- const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+ const W=96,H=30,mn=Math.min(...arr),mx=Math.max(...arr),r=mx-mn||1;
+ const pts=arr.map((v,i)=>[i/(arr.length-1)*W,H-3-(v-mn)/r*(H-6)]),d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}L${W} ${H}L0 ${H}Z" fill="${color}" opacity=".08"/><path class="l" d="${d}" stroke="${color}"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="2.4" fill="${color}"/></svg>`;
 }
 function renderKpis(){
- const k=kpis(vis()),b=BASE;
- const defs=[
-  {ic:'coins',v:k.capex,base:b.capex,h:HIST.capex,f:v=>brl(v),good:-1},
-  {ic:'trend',v:k.roi,base:b.roi,h:HIST.roi,f:v=>fmt(v)+'%',good:1},
-  {ic:'drop',v:k.run,base:b.run,h:HIST.run,f:v=>fmt(v)+`<small>${t().months}</small>`,good:1},
-  {ic:'rocket',v:k.ipo,base:b.ipo,h:HIST.ipo,f:v=>Math.round(v)+'<small>/100</small>',good:1,ipo:1}
- ];
- const box=$('#kpis');
+ const k=kpis(vis()),b=base(),h=hist(),box=$('#kpis');
+ const defs=[{ic:'coins',key:'capex',f:v=>brl(v),good:-1},{ic:'trend',key:'roi',f:v=>fmt(v)+'%',good:1},{ic:'drop',key:'run',f:v=>fmt(v)+`<small>${t().months}</small>`,good:1},{ic:'rocket',key:'ipo',f:v=>Math.round(v)+'<small>/100</small>',good:1,ipo:1}];
  if(!box.children.length)box.innerHTML=defs.map((d,i)=>`<div class="card kpi ${d.ipo?'ipo':''}"><div class="cap">${ic(d.ic)}<span data-k="${i}"></span></div><div><div class="v num" id="kv${i}"></div><div class="d num" id="kd${i}"></div></div><div id="ks${i}"></div>${d.ipo?'<div class="gauge"><i id="kg"></i></div>':''}</div>`).join('');
  defs.forEach((d,i)=>{
-  $(`[data-k="${i}"]`).textContent=t().k[i];
-  const el=$('#kv'+i);
-  if(S.calm||!el.dataset.v){el.innerHTML=d.f(d.v);el.dataset.v=d.v}
-  else{const from=+el.dataset.v,to=d.v;el.dataset.v=to;cancelAnimationFrame(tweens.get(el));const t0=performance.now();const step=n=>{const q=Math.min(1,(n-t0)/420),e=1-Math.pow(1-q,3);el.innerHTML=d.f(from+(to-from)*e);if(q<1)tweens.set(el,requestAnimationFrame(step))};tweens.set(el,requestAnimationFrame(step))}
-  const diff=d.v-d.base,rel=d.base?diff/Math.abs(d.base)*100:0,good=diff*d.good;
-  const cls=Math.abs(rel)<.05?'fl':good>0?'up':'dn';
-  let txt;
-  if(d.ipo){const lab=d.v>=80?t().ipoReady:d.v>=70?t().ipoAlmost:t().ipoNot;txt=`${lab} · ${diff>=0?'+':''}${fmt(diff,0)} ${t().vsBase}`}
-  else txt=`${diff>=0?'▲':'▼'} ${fmt(Math.abs(rel))}% ${t().vsBase}`;
-  $('#kd'+i).className='d num '+cls;$('#kd'+i).textContent=Math.abs(rel)<.05&&!d.ipo?`— ${t().vsBase}`:txt;
-  const color=d.ipo?(d.v>=80?'#10b981':d.v>=70?'#f59e0b':'#ef4444'):cls=='dn'?'#ef4444':'#6366f1';
-  $('#ks'+i).innerHTML=spark([...d.h.slice(0,-1),d.v],color);
-  if(d.ipo){$('#kg').style.width=clamp(d.v,0,100)+'%';$('#kg').style.background=color}
+  $(`[data-k="${i}"]`).textContent=t().k[i];const el=$('#kv'+i);
+  if(!k){el.innerHTML='—';el.dataset.v='';$('#kd'+i).className='d fl';$('#kd'+i).textContent=t().noData;$('#ks'+i).innerHTML=spark([0,0,0,0,0,0,0],'#cfd4ce');if(d.ipo)$('#kg').style.width='0';return}
+  const v=k[d.key],bv=b[d.key];tweenHtml(el,v,d.f);
+  const diff=v-bv,rel=bv?diff/Math.abs(bv)*100:0,good=diff*d.good,cls=Math.abs(rel)<.05?'fl':good>0?'up':'dn';
+  let txt;if(d.ipo){const lab=v>=80?t().ipoReady:v>=70?t().ipoAlmost:t().ipoNot;txt=`${lab} · ${diff>=0?'+':''}${fmt(diff,0)} ${t().vsBase}`}else txt=Math.abs(rel)<.05?`— ${t().vsBase}`:`${diff>=0?'▲':'▼'} ${fmt(Math.abs(rel))}% ${t().vsBase}`;
+  $('#kd'+i).className='d num '+(d.ipo?(v>=80?'up':v>=70?'':'dn'):cls);$('#kd'+i).textContent=txt;
+  const color=d.ipo?(v>=80?'#10b981':v>=70?'#f59e0b':'#ef4444'):cls=='dn'?'#ef4444':'#6366f1';
+  $('#ks'+i).innerHTML=spark([...h[d.key].slice(0,-1),v],color);
+  if(d.ipo){$('#kg').style.width=clamp(v,0,100)+'%';$('#kg').style.background=color}
  });
 }
-
-/* ---------- alerta ---------- */
 function renderAlert(){
- const n=P.map(calc).filter(p=>p.st=='crit').length,a=$('#alert');
+ const A=all(),n=A.filter(p=>p.st=='crit').length,a=$('#alert');
+ if(!A.length){a.className='alert no';a.innerHTML=`${ic('shield')}<span>${t().alertE}</span>`;a.title='';return}
  a.className='alert'+(n?'':' ok');
  a.innerHTML=n?`<i class="dot"></i>${ic('bell')}<span>${(n==1?t().alert1:t().alertN).replace('{n}',n)}</span>`:`${ic('shield')}<span>${t().alert0}</span>`;
  a.style.cursor=n?'pointer':'default';a.title=a.textContent;
@@ -497,14 +647,15 @@ function renderAlert(){
 
 /* ---------- gráfico ---------- */
 const COL={ok:'#10b981',att:'#f59e0b',crit:'#ef4444'};
-function renderLegend(){$('#legend').innerHTML=['ok','att','crit'].map(k=>`<span><i style="background:${COL[k]}"></i>${t().st[k]}</span>`).join('')}
+function emptyBox(){return `<div class="empty">${avaSized({id:'aura-vazio',pil:4,ava:{hue:158,shape:1}},'plan',92)}<b>${t().emptyT}</b><span>${t().emptyS}</span><div class="row"><button class="pri" data-act="new">${ic('plus')}${t().addFirst}</button><button data-act="import">${ic('import')}${t().impB}</button><button data-act="demo">${t().demo}</button></div></div>`}
 function renderChart(){
  const plot=$('#plot'),list=vis();
  $('#chTitle').textContent=[t().chOver,t().chIpo,t().chMx][S.view];
  $('#chSub').textContent=[t().chOverSub,t().chIpoSub,t().chMxSub][S.view]+((S.capex||S.delay)?' · '+t().scen:'');
- renderLegend();
+ $('#legend').innerHTML=['ok','att','crit'].map(k=>`<span><i style="background:${COL[k]}"></i>${t().st[k]}</span>`).join('');
  [...plot.children].forEach(c=>{if(c.id!='tip')c.remove()});
  plot.classList.toggle('hasSel',!!S.sel);
+ if(!D.projects.length){plot.insertAdjacentHTML('afterbegin',emptyBox());return}
  if(S.view==0)drawBubbles(plot,list);else if(S.view==1)drawIpo(plot,list);else drawMatrix(plot,list);
 }
 function drawBubbles(plot,list){
@@ -512,138 +663,324 @@ function drawBubbles(plot,list){
  const m={l:40,r:18,t:10,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
  const ymax=Math.max(60,...list.map(p=>p.retS))+5,ymin=Math.min(0,...list.map(p=>p.retS))-2;
  const x=v=>m.l+v/100*iw,y=v=>m.t+(1-(v-ymin)/(ymax-ymin))*ih;
- const maxB=Math.max(...P.map(p=>p.budget*1.3)),rr=b=>8+Math.sqrt(b/maxB)*Math.min(46,ih/5);
- let g='';
- g+=`<rect x="${x(70)}" y="${m.t}" width="${x(100)-x(70)}" height="${ih}" fill="#fef2f2" opacity=".7"/><rect x="${x(0)}" y="${m.t}" width="${x(40)-x(0)}" height="${y(ymin)-y(ymax)}" fill="#ecfdf5" opacity=".55"/>`;
- for(let v=0;v<=100;v+=20)g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${m.t+ih}" stroke="#eef0ec"/><text x="${x(v)}" y="${H-12}" text-anchor="middle" font-size="10.5" fill="#6b7a74" class="num">${v}</text>`;
- const step=ymax-ymin>60?20:10;for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step)g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0ec"/><text x="${m.l-8}" y="${y(v)+3.5}" text-anchor="end" font-size="10.5" fill="#6b7a74" class="num">${v}%</text>`;
+ const maxB=Math.max(1,...all().map(p=>p.budget*1.3)),rr=b=>8+Math.sqrt(b/maxB)*Math.min(44,ih/5);
+ let g=`<rect x="${x(70)}" y="${m.t}" width="${x(100)-x(70)}" height="${ih}" fill="#fef2f2" opacity=".7"/><rect x="${x(0)}" y="${m.t}" width="${x(40)-x(0)}" height="${ih}" fill="#ecfdf5" opacity=".55"/>`;
+ for(let v=0;v<=100;v+=20)g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${m.t+ih}" stroke="#eef0ec"/><text x="${x(v)}" y="${H-12}" text-anchor="middle" font-size="10.5" fill="#6b7a74">${v}</text>`;
+ const step=ymax-ymin>60?20:10;for(let v=Math.ceil(ymin/step)*step;v<=ymax;v+=step)g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0ec"/><text x="${m.l-8}" y="${y(v)+3.5}" text-anchor="end" font-size="10.5" fill="#6b7a74">${v}%</text>`;
  g+=`<text x="${m.l+iw}" y="${H-1}" text-anchor="end" font-size="10.5" fill="#2b3d37" font-weight="600">${esc(t().xRisk)} →</text><text x="${m.l+4}" y="${m.t+11}" font-size="10.5" fill="#2b3d37" font-weight="600">↑ ${esc(t().yRet)}</text>`;
- const ord=[...list].sort((a,b)=>b.cost-a.cost);
- for(const p of ord){const r=rr(p.cost),cx=x(p.riskS),cy=y(p.retS),c=COL[p.st];
-  g+=`<g class="bub ${S.sel==p.id?'sel':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(L(p.name))}"><circle class="b" cx="${cx}" cy="${cy}" r="${r}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="1.5"/>${p.st=='crit'?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="1" opacity=".6"><animate attributeName="r" from="${r}" to="${r+9}" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" from=".6" to="0" dur="2s" repeatCount="indefinite"/></circle>`:''}<text x="${clamp(cx,m.l+50,W-m.r-50)}" y="${cy-r-5<m.t+22?cy+r+13:cy-r-5}" text-anchor="middle" font-size="11" font-weight="600" fill="#0a2620" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(L(p.name))}</text></g>`}
+ for(const p of [...list].sort((a,b)=>b.cost-a.cost)){const r=rr(p.cost),cx=x(p.riskS),cy=y(p.retS),c=COL[p.st];
+  g+=`<g class="bub ${S.sel==p.id?'sel':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(tx(p,'name'))}"><circle class="b" cx="${cx}" cy="${cy}" r="${r}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="1.5"/>${p.st=='crit'?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" opacity=".6"><animate attributeName="r" from="${r}" to="${r+9}" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" from=".6" to="0" dur="2s" repeatCount="indefinite"/></circle>`:''}<text x="${clamp(cx,m.l+50,W-m.r-50)}" y="${cy-r-5<m.t+22?cy+r+13:cy-r-5}" text-anchor="middle" font-size="11" font-weight="600" fill="#0a2620" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(tx(p,'name'))}</text></g>`}
  plot.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`);
 }
 function drawIpo(plot,list){
- const all=P.map(calc),gate=[ (all.find(p=>p.id=='sox').readyS),(all.find(p=>p.id=='esg').readyS),(all.find(p=>p.id=='sox').compS+6),(all.reduce((a,p)=>a+p.compS,0)/all.length)];
+ const A=all(),avg=(L,f)=>L.length?L.reduce((a,p)=>a+f(p),0)/L.length:0,g3=A.filter(p=>p.pil==3);
+ const gate=[g3.length?Math.min(...g3.map(p=>p.readyS)):avg(A,p=>p.readyS),g3.length?avg(g3,p=>p.compS):avg(A,p=>p.compS),avg(A,p=>p.compS),avg(A,p=>p.readyS)];
  const rows=[...list].sort((a,b)=>b.readyS-a.readyS).map(p=>{const c=p.readyS>=80?'#10b981':p.readyS>=70?'#f59e0b':'#ef4444';
-  return `<div class="brow ${S.sel==p.id?'sel':''}" data-id="${p.id}" tabindex="0" role="button"><span style="display:flex;align-items:center;gap:7px"><i class="st ${p.st}"></i>${esc(L(p.name))}</span><div class="t"><i style="width:${p.readyS}%;background:${c}"></i><u style="inset-inline-start:80%"></u></div><b class="num" style="text-align:end">${Math.round(p.readyS)}</b></div>`}).join('');
+  return `<div class="brow ${S.sel==p.id?'sel':''}" data-id="${p.id}" tabindex="0" role="button">${avaSized(p,p.mood,24)}<span>${esc(tx(p,'name'))}</span><div class="t"><i style="width:${p.readyS}%;background:${c}"></i><u style="inset-inline-start:80%"></u></div><b class="num" style="text-align:end">${Math.round(p.readyS)}</b></div>`}).join('');
  plot.insertAdjacentHTML('afterbegin',`<div class="bars">${rows}<div class="gates">${t().gates.map((n,i)=>{const v=gate[i],ok=v>=80;return `<span class="gate" style="color:${ok?'#047857':v>=70?'#b45309':'#b91c1c'}">${ic(ok?'check':'alert')}${esc(n)} <b class="num">${Math.round(v)}</b></span>`}).join('')}</div></div>`);
 }
+const impact=p=>{const mx=Math.max(1,...all().map(x=>x.cost));return Math.min(4,Math.floor((p.cost/mx)*3+p.reg*.8))};
 function drawMatrix(plot,list){
- const cell=(pi,ii)=>list.filter(p=>Math.min(4,Math.floor(p.riskS/20))==pi&&impact(p)==ii);
  const heat=(pi,ii)=>{const s=pi+ii;return s>=7?'#fde2e2':s>=5?'#fdecc8':s>=3?'#fff8e1':'#e9f8f1'};
  let h='';
- for(let ii=4;ii>=0;ii--){h+=`<div class="ax">${ii+1}</div>`;for(let pi=0;pi<5;pi++)h+=`<div class="c" style="background:${heat(pi,ii)}">${cell(pi,ii).map(p=>`<span class="mdot ${S.sel==p.id?'sel':''}" data-id="${p.id}" tabindex="0" role="button" title="${esc(L(p.name))}" style="background:${COL[p.st]}">${p.ini}</span>`).join('')}</div>`}
+ for(let ii=4;ii>=0;ii--){h+=`<div class="ax">${ii+1}</div>`;for(let pi=0;pi<5;pi++)h+=`<div class="c" style="background:${heat(pi,ii)}">${list.filter(p=>Math.min(4,Math.floor(p.riskS/20))==pi&&impact(p)==ii).map(p=>`<span class="mdot ${S.sel==p.id?'sel':''}" data-id="${p.id}" tabindex="0" role="button" title="${esc(tx(p,'name'))}">${avaSized(p,p.mood,30)}</span>`).join('')}</div>`}
  h+=`<div></div>${t().lv.map(v=>`<div class="ax">${esc(v)}</div>`).join('')}`;
- plot.insertAdjacentHTML('afterbegin',`<div style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;height:100%"><div class="ax y" style="font-size:10.5px;color:#6b7a74;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg)">${esc(t().imp)} →</div><div style="display:grid;grid-template-rows:minmax(0,1fr) 16px;gap:2px"><div class="mx" style="grid-template-rows:repeat(5,minmax(0,1fr)) 18px">${h}</div><div style="text-align:center;font-size:10.5px;color:#6b7a74">${esc(t().prob)} →</div></div></div>`);
+ plot.insertAdjacentHTML('afterbegin',`<div style="display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;height:100%"><div style="font-size:10.5px;color:#6b7a74;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg)">${esc(t().imp)} →</div><div style="display:grid;grid-template-rows:minmax(0,1fr) 16px;gap:2px"><div class="mx" style="grid-template-rows:repeat(5,minmax(0,1fr)) 18px">${h}</div><div style="text-align:center;font-size:10.5px;color:#6b7a74">${esc(t().prob)} →</div></div></div>`);
 }
-const impact=p=>Math.min(4,Math.floor((p.cost/70)*3+p.reg*.8));
-
-/* ---------- tooltip ---------- */
 function tip(id,ev){
  const el=$('#tip');if(!id){el.classList.remove('on');return}
- const p=calc(P.find(x=>x.id==id)),r=$('#plot').getBoundingClientRect();
- el.innerHTML=`<b>${esc(L(p.name))}</b><br>${t().risk} <span class="num">${Math.round(p.riskS)}</span> · ${t().ret} <span class="num">${fmt(p.retS)}%</span><br>${t().budget} <span class="num">${brl(p.cost)}</span> · ${t().st[p.st]}`;
+ const p=calc(D.projects.find(x=>x.id==id)),r=$('#plot').getBoundingClientRect();
+ el.innerHTML=`<b>${esc(tx(p,'name'))}</b><br>${t().risk} <span class="num">${Math.round(p.riskS)}</span> · ${t().ret} <span class="num">${fmt(p.retS)}%</span><br>${t().budget} <span class="num">${brl(p.cost)}</span> · ${t().st[p.st]}`;
  el.style.left=(ev.clientX-r.left)+'px';el.style.top=(ev.clientY-r.top)+'px';el.classList.add('on');
 }
 
-/* ---------- cards ---------- */
+/* ---------- minicards ---------- */
+const ORD={crit:0,att:1,ok:2};
 function renderGrid(){
- const list=[...vis()].sort((a,b)=>({crit:0,att:1,ok:2}[a.st]-{crit:0,att:1,ok:2}[b.st])||b.riskS-a.riskS);
- $('#pfN').textContent=`${list.length}/${P.length}`;
- $('#sortL').innerHTML=`<span>${ic('swap')}${t().sortBy}</span>`;
- $('#grid').innerHTML=list.map((p,i)=>{const pc=Math.min(100,p.spent/p.cost*100),bc=pc>=88?'#ef4444':pc>=75?'#f59e0b':'#6366f1';
-  return `<button class="pc ${S.sel==p.id?'sel':''}" data-id="${p.id}" style="animation-delay:${i*35}ms">
-  <div class="h"><i class="st ${p.st}" title="${t().st[p.st]}"></i><b>${esc(L(p.name))}</b><span class="tag">${esc(t().pillars[p.pil])}</span></div>
-  <div class="bv"><div class="lb"><span>${t().spent} <b class="num" style="color:var(--ink)">${brl(p.spent)}</b></span><span class="num">${t().budget} ${brl(p.cost)}</span></div><div class="ln"><i style="width:${pc}%;background:${bc}"></i></div></div>
-  <div class="ft"><span><span class="av">${p.ini}</span>${esc(L(p.owner).split(' · ')[1]||'')}</span><span>${t().roi} <b class="num ${p.roiS<p.roi-0.05?'dn':''}">${fmt(p.roiS)}%</b></span></div></button>`}).join('');
+ const list=[...vis()].sort((a,b)=>ORD[a.st]-ORD[b.st]||b.riskS-a.riskS);
+ $('#pfN').textContent=`${list.length}/${D.projects.length}`;
+ $('#sortL').innerHTML=`${D.projects.length?`<span>${ic('swap')}${t().sortBy}</span>`:''}<button class="ib" data-act="settings" title="${t().settings}" style="width:26px;min-height:26px">${ic('gear')}</button>`;
+ $('#grid').innerHTML=list.map((p,i)=>{const pc=Math.min(100,p.cost?p.spent/p.cost*100:0),bc=pc>=88?'#ef4444':pc>=75?'#f59e0b':'#6366f1';
+  return `<button class="mc ${S.sel==p.id?'sel':''}" data-id="${p.id}" style="animation-delay:${i*30}ms">${avatar(p,p.mood)}
+  <div class="h"><i class="st ${p.st}" title="${t().st[p.st]}"></i><b title="${esc(tx(p,'name'))}">${esc(tx(p,'name'))}</b></div>
+  <div class="ln" title="${t().spent} ${brl(p.spent)} / ${brl(p.cost)}"><i style="width:${pc}%;background:${bc}"></i></div>
+  <div class="ft"><span class="tag">${esc(t().pillars[p.pil])}</span><span class="num">${brl(p.cost)}</span><span>${t().roi} <b class="num ${p.roiS<p.roi-0.05?'dn':''}">${fmt(p.roiS,0)}%</b></span></div></button>`}).join('')
+  +`<button class="mc add" data-act="new">${ic('plus')}<span>${t().newP}</span></button>`;
 }
-
-/* ---------- alocação por pilar ---------- */
 const PCOL=['','#6366f1','#0ea5e9','#10b981','#a855f7'];
 function renderAlloc(){
- const all=P.map(calc),tot=all.reduce((a,p)=>a+p.cost,0);
- const by=[1,2,3,4].map(k=>({k,v:all.filter(p=>p.pil==k).reduce((a,p)=>a+p.cost,0)}));
- const cnt=st=>vis().filter(p=>p.st==st).length;
- $('#alloc').innerHTML=`<div class="hd">${esc(t().alloc)}<span class="num cap">${brl(tot)}</span><div class="hc">${esc(t().health)}: ${['ok','att','crit'].map(k=>`<span><i class="st ${k}" style="animation:none"></i><b class="num" style="color:var(--ink)">${cnt(k)}</b></span>`).join('')}</div></div>
- <div class="stack">${by.map(b=>`<i style="flex-grow:${b.v};background:${PCOL[b.k]};opacity:${!S.pil||S.pil==b.k?1:.25}" title="${esc(t().pillars[b.k])}"></i>`).join('')}</div>
- <div class="al">${by.map(b=>`<span title="${esc(t().pillars[b.k])}"><i style="background:${PCOL[b.k]}"></i>${esc(t().pillars[b.k])} <b class="num">${fmt(b.v/tot*100,0)}%</b></span>`).join('')}</div>`;
+ const A=all(),tot=A.reduce((a,p)=>a+p.cost,0)||1,by=[1,2,3,4].map(k=>({k,v:A.filter(p=>p.pil==k).reduce((a,p)=>a+p.cost,0)})),cnt=st=>vis().filter(p=>p.st==st).length;
+ $('#alloc').innerHTML=`<div class="hd">${esc(t().alloc)}<span class="num cap">${A.length?brl(tot):'—'}</span><div class="hc">${esc(t().health)}: ${['ok','att','crit'].map(k=>`<span><i class="st ${k}" style="animation:none"></i><b class="num" style="color:var(--ink)">${cnt(k)}</b></span>`).join('')}</div></div>
+ <div class="stack">${by.map(b=>`<i style="flex-grow:${b.v};background:${PCOL[b.k]};opacity:${!S.pil||S.pil==b.k?1:.25}"></i>`).join('')}</div>
+ <div class="al">${by.map(b=>`<span title="${esc(t().pillars[b.k])}"><i style="background:${PCOL[b.k]}"></i>${esc(t().pillars[b.k])} <b class="num">${A.length?fmt(b.v/tot*100,0):0}%</b></span>`).join('')}</div>`;
 }
 
-/* ---------- drawer ---------- */
+/* ---------- linha do tempo ---------- */
+let TLR=null;
+function phaseAt(p,m){const f=(m-p.s0)/Math.max(1,p.e0+1-p.s0);return f<0?-1:f<.2?0:f<.7?1:f<.9?2:f<=1?3:4}
+function spentAt(p,m){if(m<=p.s0)return 0;if(m<=TODAY)return p.spent*Math.min(1,(m-p.s0)/Math.max(.5,TODAY-p.s0));return Math.min(p.cost,p.spent+(p.cost-p.spent)*(m-TODAY)/Math.max(.5,p.e0+1-TODAY))}
+function renderTimeline(){
+ const w=$('#tlw'),list=[...vis()].sort((a,b)=>a.s0-b.s0);
+ $('#tl').hidden=!D.projects.length;if(!list.length){w.innerHTML='';TLR=null;return}
+ let a=Math.min(TODAY-2,...list.map(p=>p.s0)),b=Math.max(TODAY+4,...list.map(p=>p.e0+1));if(b-a<12)b=a+12;a=Math.floor(a);b=Math.ceil(b);
+ TLR={a,b,list};const X=m=>(m-a)/(b-a)*100;
+ const px=Math.max(200,(w.clientWidth||800)-(innerWidth<=560?34:innerWidth<=1100?120:180)),stepM=[1,2,3,6,12,24].find(k=>(b-a)/k*64<=px)||24;let ax='';
+ for(let m=Math.ceil(a/stepM)*stepM;m<b;m+=stepM)ax+=`<span style="left:${X(m)}%">${esc(mLabel(m,m%12==0||stepM>=2?{month:'short',year:'2-digit'}:{month:'short'}))}</span>`;
+ let rows='';
+ for(const p of list){
+  const prog=clamp((TODAY-p.s0)/Math.max(1,p.e0+1-p.s0),0,1),c=PCOL[p.pil];
+  rows+=`<div class="tln" data-id="${p.id}" title="${esc(tx(p,'name'))}">${avatar(p,p.mood)}<span>${esc(tx(p,'name'))}</span></div><div class="tll" data-tl="${p.id}"><div class="tlb" style="left:${X(p.s0)}%;width:${Math.max(.6,X(p.e0+1)-X(p.s0))}%;background:color-mix(in srgb,${c} 22%,#fff)"><i style="width:${prog*100}%;background:color-mix(in srgb,${c} 70%,#fff)"></i></div>${(p.ms||[]).map((m,i)=>mIdx(m.d)!=null?`<span class="tlms" style="left:${X(mIdx(m.d)+.5)}%"></span>`:'').join('')}</div>`;
+ }
+ w.innerHTML=`<div></div><div class="tlax">${ax}</div>${rows}<div class="tlg" id="tlg" style="grid-row:2/span ${list.length}"><span class="today" style="left:${X(TODAY)}%"><b>${esc(t().today)}</b></span><span class="cur" id="tlcur"></span></div>`;
+}
+function tlHover(ev){
+ if(!TLR)return;const ax=$('#tlw .tlax');if(!ax)return;const area=ax.getBoundingClientRect();
+ if(ev.clientX<area.left||ev.clientX>area.right){tlOut();return}
+ const lane=ev.target.closest('.tll'),hot=lane?lane.dataset.tl:null;
+ const f=(ev.clientX-area.left)/area.width,m=TLR.a+f*(TLR.b-TLR.a),mi=Math.floor(m);
+ const cur=$('#tlcur');cur.style.left=(f*100)+'%';cur.classList.add('on');
+ $$('#tlw .tll').forEach(l=>l.classList.toggle('hot',l.dataset.tl==hot));
+ const act=TLR.list.filter(p=>m>=p.s0&&m<p.e0+1),hp=hot?TLR.list.find(p=>p.id==hot):null;
+ const show=hp?[hp,...act.filter(p=>p.id!=hot)]:act;
+ const box=$('#tlp');
+ box.innerHTML=`<h4><span>${esc(mLabel(mi,{month:'long',year:'numeric'}))}</span><span class="cap">${act.length}/${TLR.list.length}</span></h4>`+(show.length?show.slice(0,hp?3:4).map(p=>{
+  const ph=phaseAt(p,m),pr=clamp((m-p.s0)/Math.max(1,p.e0+1-p.s0),0,1),mood=ph<0?'plan':ph>3?'done':p.mood;
+  const ms=(p.ms||[]).map((x,i)=>({i,d:mIdx(x.d)})).filter(x=>x.d!=null&&Math.abs(x.d-mi)<=1)[0],sum=tx(p,'sum')||'',isHot=p.id==hot;
+  return `<div class="it ${isHot?'hot':''}">${avatar(p,mood)}<div><b>${esc(tx(p,'name'))}</b><small><span class="ph">${esc(ph<0?'—':t().ph[Math.min(3,ph)])}</span>${fmt(pr*100,0)}% ${esc(t().progress)} · ${esc(t().spentAt)} <span class="num">${brl(spentAt(p,m))}</span></small>${isHot&&sum?`<small>${esc(sum.slice(0,140))}${sum.length>140?'…':''}</small>`:''}${ms?`<small>◆ ${esc(t().milestone)}: ${esc(txM(p,ms.i))}</small>`:''}${isHot?`<div class="say">“${esc(t().say[mood]||t().say.ok)}”</div>`:''}</div></div>`}).join(''):`<div class="none">${esc(t().tlNone)}</div>`);
+ const bw=box.offsetWidth||320,bh=box.offsetHeight||160;
+ let x=ev.clientX+16,y=ev.clientY-bh-14;if(x+bw>innerWidth-8)x=ev.clientX-bw-16;if(x<8)x=8;if(y<8)y=Math.min(ev.clientY+18,innerHeight-bh-8);
+ box.style.left=x+'px';box.style.top=y+'px';box.classList.add('on');
+}
+function tlOut(){$('#tlp').classList.remove('on');const c=$('#tlcur');if(c)c.classList.remove('on');$$('#tlw .tll').forEach(l=>l.classList.remove('hot'))}
+$('#tlw').addEventListener('mousemove',tlHover);$('#tlw').addEventListener('mouseleave',tlOut);
+
+/* ---------- painel lateral: detalhe e formulário ---------- */
 function renderDrawer(){
  const d=$('#drawer');
- if(!S.open||!S.sel){d.classList.remove('on');$('#scrim').classList.remove('on');return}
- const p=calc(P.find(x=>x.id==S.sel)),c=COL[p.st];
- d.innerHTML=`<div class="dh"><div class="r1"><i class="st ${p.st}"></i><h3 id="dTitle">${esc(L(p.name))}</h3><button class="ib" id="dClose" aria-label="${t().close}">${ic('x')}</button></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="tag">${esc(t().pillars[p.pil])}</span><span class="tag" style="color:${c};border-color:${c}55">${t().st[p.st]}</span><span class="cap">${t().owner}: ${esc(L(p.owner))}</span></div></div>
+ if(!S.open){d.classList.remove('on');$('#scrim').classList.remove('on');return}
+ if(S.mode=='form'){renderForm();d.classList.add('on');$('#scrim').classList.add('on');return}
+ const raw=D.projects.find(x=>x.id==S.sel);if(!raw){S.open=false;return renderDrawer()}
+ const p=calc(raw),c=COL[p.st],phase=p.phase!=null?clamp(p.phase,0,3):clamp(phaseAt(p,TODAY),0,3);
+ d.innerHTML=`<div class="dh">${avatar(p,p.mood)}<h3 id="dTitle">${esc(tx(p,'name'))}</h3><button class="ib" id="dClose" aria-label="${t().close}">${ic('x')}</button>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;grid-column:2/-1"><span class="tag">${esc(t().pillars[p.pil])}</span><span class="tag" style="color:${c};border-color:${c}55">${t().st[p.st]}</span>${p.owner?`<span class="cap">${t().owner}: ${esc(p.owner)}</span>`:''}<span class="cap num">${esc(mLabel(mIdx(p.start)))} → ${esc(mLabel(mIdx(p.end)))}</span></div></div>
  <div class="db">
-  <div><h4>${t().sum.toUpperCase()}</h4><p>${esc(L(p.sum))}</p></div>
-  <div class="thesis"><h4 style="color:var(--emd)">${ic('rocket')} ${t().thesis.toUpperCase()}</h4><p>${esc(L(p.th))}</p></div>
-  <div><h4>${t().tl.toUpperCase()}</h4><div class="tl"><span class="f" style="width:${p.phase/3*75}%"></span>${t().ph.map((n,i)=>`<div class="${i<p.phase?'done':i==p.phase?'now':''}"><i>${i<p.phase?'<svg class="i" viewBox="0 0 24 24" style="width:10px;height:10px;stroke:#fff;stroke-width:3.5"><path d="M20 6 9 17l-5-5"/></svg>':''}</i>${esc(n)}</div>`).join('')}</div></div>
+  ${p.sum?`<div><h4>${t().sum.toUpperCase()}</h4><p>${esc(tx(p,'sum'))}</p></div>`:''}
+  ${p.th?`<div class="thesis"><h4 style="color:var(--emd);display:flex;gap:5px;align-items:center">${ic('rocket')} ${t().thesis.toUpperCase()}</h4><p>${esc(tx(p,'th'))}</p></div>`:''}
+  <div><h4>${t().tl.toUpperCase()}</h4><div class="tl4"><span class="f" style="width:${phase/3*75}%"></span>${t().ph.map((n,i)=>`<div class="${i<phase?'done':i==phase?'now':''}"><i>${i<phase?'<svg class="i" viewBox="0 0 24 24" style="width:10px;height:10px;stroke:#fff;stroke-width:3.5"><path d="M20 6 9 17l-5-5"/></svg>':''}</i>${esc(n)}</div>`).join('')}</div></div>
   <div><h4>${t().ind.toUpperCase()}</h4><div class="mets">
-   <div class="met"><span class="cap">${t().vpl}</span><div class="v num">${brl(p.vpl*(1-S.capex/100*.8)-S.delay*1.4)}</div></div>
-   <div class="met"><span class="cap">${t().payback}</span><div class="v num">${fmt(p.pay*(1+S.capex/100*.6)+S.delay/12)} <small class="cap">${t().years}</small></div></div>
+   <div class="met"><span class="cap">${t().vpl}</span><div class="v num">${p.vpl!==''&&p.vpl!=null?brl(p.vpl*(1-S.capex/100*.8)-S.delay*1.4):'—'}</div></div>
+   <div class="met"><span class="cap">${t().payback}</span><div class="v num">${p.pay?fmt(p.pay*(1+S.capex/100*.6)+S.delay/12):'—'} <small class="cap">${t().years}</small></div></div>
    <div class="met"><span class="cap">${t().reg}</span><div class="v" style="color:${['#047857','#b45309','#b91c1c'][p.reg]}">${t().regL[p.reg]}</div></div>
-   <div class="met"><span class="cap">${t().comp}</span><div class="v num">${Math.round(p.compS)}%</div><div class="gauge" style="margin-top:4px"><i style="width:${p.compS}%;background:${p.compS>=85?'#10b981':p.compS>=75?'#f59e0b':'#ef4444'}"></i></div></div>
+   <div class="met"><span class="cap">${t().comp}</span><div class="v num">${Math.round(p.compS)}%</div><div class="gauge"><i style="width:${p.compS}%;background:${p.compS>=85?'#10b981':p.compS>=75?'#f59e0b':'#ef4444'}"></i></div></div>
   </div></div>
-  <div><h4>${t().risksT.toUpperCase()}</h4><ul class="risks">${p.rk.map(r=>`<li class="${r.c?'c':''}">${ic('alert')}<span>${esc(L(r))}</span></li>`).join('')}</ul></div>
-  <p class="note">${t().demo}</p>
+  ${p.rk&&p.rk.length?`<div><h4>${t().risksT.toUpperCase()}</h4><ul class="risks">${p.rk.map((r,i)=>`<li class="${r.c?'c':''}">${ic('alert')}<span>${esc(txR(p,i))}</span></li>`).join('')}</ul></div>`:''}
  </div>
- <div class="df"><button id="a2">${ic('send')}${t().act2}</button><button class="pri" id="a1">${ic('check')}${t().act1}</button></div>`;
+ <div class="df"><button class="sm" data-act="edit">${ic('edit')}${t().edit}</button><button id="a2">${ic('send')}${t().act2}</button><button class="pri" id="a1">${ic('check')}${t().act1}</button></div>`;
  d.classList.add('on');$('#scrim').classList.add('on');
 }
-function toast(msg){const e=$('#toast');e.innerHTML=ic('check')+esc(msg);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+let draft=null,delArm=false;
+function openForm(id){
+ const p=id?D.projects.find(x=>x.id==id):null;
+ draft=p?JSON.parse(JSON.stringify(p)):{id:uid(),name:'',pil:S.pil||1,owner:'',start:mStr(Math.floor(TODAY)),end:mStr(Math.floor(TODAY)+11),budget:'',spent:0,roi:15,ret:20,risk:40,ready:70,comp:80,reg:1,vpl:'',pay:'',phase:null,sum:'',th:'',rk:[],ms:[],ava:{hue:Math.floor(Math.random()*360),shape:Math.floor(Math.random()*3)},lang:S.lang};
+ draft.ava=draft.ava||{hue:hash(draft.id)%360,shape:hash(draft.id)%3};
+ S.mode='form';S.open=true;delArm=false;renderDrawer();setTimeout(()=>{const n=$('#fName');n&&n.focus()},340);
+}
+function renderForm(){
+ const f=t().f,p=draft,isNew=!D.projects.some(x=>x.id==p.id);
+ const inp=(k,l,type='text',ext='')=>`<label>${l}<input data-f="${k}" type="${type}" value="${esc(p[k]??'')}" ${ext}></label>`;
+ $('#drawer').innerHTML=`<div class="dh">${avatar(p,'ok')}<h3 id="dTitle">${isNew?t().newP:t().editP}</h3><button class="ib" id="dClose" aria-label="${t().close}">${ic('x')}</button><span class="cap" style="grid-column:2/-1">${esc(p.name||'')}</span></div>
+ <form class="db" id="pform" novalidate><div class="fm">
+  <label class="full">${f.name}<input id="fName" data-f="name" value="${esc(p.name)}" maxlength="80"></label>
+  <label>${f.pil}<select data-f="pil">${[1,2,3,4].map(i=>`<option value="${i}" ${p.pil==i?'selected':''}>${esc(t().pillars[i])}</option>`).join('')}</select></label>
+  ${inp('owner',f.owner,'text','maxlength="80"')}
+  ${inp('start',f.start,'month')}${inp('end',f.end,'month')}
+  ${inp('budget',f.budget,'number','min="0" step="0.1" inputmode="decimal"')}${inp('spent',f.spent,'number','min="0" step="0.1" inputmode="decimal"')}
+  ${inp('roi',f.roi,'number','step="0.5"')}${inp('ret',f.ret,'number','step="0.5"')}
+  <label>${f.risk} <b class="num" id="o_risk">${p.risk}</b><input type="range" data-f="risk" min="0" max="100" value="${p.risk}"></label>
+  <label>${f.ready} <b class="num" id="o_ready">${p.ready}</b><input type="range" data-f="ready" min="0" max="100" value="${p.ready}"></label>
+  ${inp('comp',f.comp,'number','min="0" max="100"')}
+  <label>${f.reg}<select data-f="reg">${[0,1,2].map(i=>`<option value="${i}" ${p.reg==i?'selected':''}>${esc(t().regL[i])}</option>`).join('')}</select></label>
+  ${inp('vpl',f.vpl,'number','step="0.1"')}${inp('pay',f.pay,'number','min="0" step="0.1"')}
+  <label class="full">${f.phase}<select data-f="phase"><option value="">— ${esc(f.auto)}</option>${t().ph.map((n,i)=>`<option value="${i}" ${p.phase===i?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  <label class="full">${f.sum}<textarea data-f="sum" maxlength="1200">${esc(p.sum)}</textarea></label>
+  <label class="full">${f.th}<textarea data-f="th" maxlength="800">${esc(p.th)}</textarea></label>
+  <label class="full">${f.rk}<textarea data-f="rk">${esc((p.rk||[]).map(r=>(r.c?'! ':'')+r.x).join('\n'))}</textarea></label>
+  <label class="full">${f.ms}<textarea data-f="ms" placeholder="${mStr(Math.floor(TODAY)+3)} …">${esc((p.ms||[]).map(m=>m.d+' '+m.x).join('\n'))}</textarea></label>
+  <div class="avp"><span id="avPrev">${avaSized(p,'ok',58)}</span><div class="ctl"><span class="cap">${f.ava} · ${f.hue}</span><input type="range" data-f="hue" min="0" max="359" value="${p.ava.hue??0}"></div><button type="button" data-act="shape">${ic('dice')}${f.shape}</button></div>
+  <p class="err full" id="fErr" hidden></p>
+ </div></form>
+ <div class="df">${isNew?'':`<button class="sm" data-act="del" style="color:var(--redd)">${ic('trash')}<span id="delT">${t().del}</span></button>`}<button data-act="cancel">${t().cancel}</button><button class="pri" data-act="save">${ic('check')}${t().save}</button></div>`;
+}
+function readForm(){
+ const g=k=>{const e=$('#drawer').querySelector(`[data-f="${k}"]`);return e?e.value:''},n=v=>v===''?'':Number(v);
+ Object.assign(draft,{name:g('name').trim(),pil:+g('pil')||1,owner:g('owner').trim(),start:g('start'),end:g('end'),budget:n(g('budget')),spent:+g('spent')||0,roi:+g('roi')||0,ret:+g('ret')||0,risk:+g('risk'),ready:+g('ready'),comp:clamp(+g('comp')||0,0,100),reg:+g('reg'),vpl:n(g('vpl')),pay:n(g('pay')),phase:g('phase')===''?null:+g('phase'),sum:g('sum').trim(),th:g('th').trim()});
+ draft.rk=g('rk').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>({c:s.startsWith('!')?1:0,x:s.replace(/^!\s*/,'')}));
+ draft.ms=g('ms').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=/^(\d{4}-\d{2})\s*(.*)$/.exec(s);return m?{d:m[1],x:m[2]}:null}).filter(Boolean);
+}
+$('#drawer').addEventListener('input',e=>{
+ if(S.mode!='form')return;const k=e.target.dataset.f;
+ if(k=='risk'||k=='ready')$('#o_'+k).textContent=e.target.value;
+ if(k=='hue'){draft.ava.hue=+e.target.value;$('#avPrev').innerHTML=avaSized(draft,'ok',58)}
+ if(k=='pil'){draft.pil=+e.target.value;$('#avPrev').innerHTML=avaSized(draft,'ok',58)}
+});
+function saveForm(){
+ readForm();const p=draft;
+ if(!p.name||!(p.budget>0)||mIdx(p.start)==null||mIdx(p.end)==null||mIdx(p.end)<mIdx(p.start)){const e=$('#fErr');e.textContent=t().req;e.hidden=false;return}
+ const i=D.projects.findIndex(x=>x.id==p.id);
+ if(i<0){p.lang=S.lang;p.tr={};D.projects.push(p)}else{if(srcHash(D.projects[i])!=srcHash(p)){p.lang=S.lang;p.tr={}}D.projects[i]=p}
+ persist();S.mode='view';S.sel=p.id;toast(t().saved);renderAll();
+}
+
+/* ---------- importar do SHARK, exemplo, configurações ---------- */
+const nm=v=>{v=String(v||'').toLowerCase();const mult=/milh|\bmi\b|\bmm\b/.test(v)?1e6:/\bmil\b|\d\s*k\b/.test(v)?1e3:1;v=v.replace(/[^\d,.-]/g,'');if(/,\d{1,2}$/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(/[.,]/g,'');return (parseFloat(v)||0)*mult};
+function sharkToBoard(s){
+ const pf=s.perfil||{},st=s.struct||{},cr=st.criterios||[],nota=i=>+((cr[i]||{}).nota)||5;
+ const setor=(pf.setor||'')+' '+(pf.resumo||''),pil=/tecnolog|saas|\bia\b|software|plataforma/i.test(setor)?4:/esg|sustent|impacto|social|governan/i.test(setor)?3:/efici|automa|indústria|manufat|logíst/i.test(setor)?2:1;
+ const rm=(st.roadmap||[]).filter(f=>f&&f.fase),s0=Math.floor(TODAY),dur=Math.max(12,...rm.map(f=>+f.fim||0));
+ const avg=cr.length?cr.reduce((a,c)=>a+(+c.nota||0),0)/cr.length:5;
+ return{id:'sh-'+s.id,name:s.nome||pf.nome||'Projeto',pil,owner:'',start:mStr(s0),end:mStr(s0+dur-1),budget:Math.max(.1,+(nm(pf.investimento)/1e6).toFixed(2)||1),spent:0,roi:Math.round(nota(3)*4),ret:Math.round(nota(1)*5),risk:Math.round(100-avg*10),ready:+st.prontidao||60,comp:Math.round(nota(6)*10),reg:nota(6)>=7?0:nota(6)>=4?1:2,vpl:'',pay:'',phase:null,
+  sum:pf.resumo||(s.dossie||'').slice(0,400),th:st.veredito||'',rk:[...(s.alertas||[]).map(x=>({c:0,x})),...cr.filter(c=>(+c.nota||0)<=4).map(c=>({c:1,x:`${c.nome}: ${c.justificativa||''}`}))].slice(0,4),
+  ms:rm.map(f=>({d:mStr(s0+(+f.inicio||1)-1),x:f.fase})).slice(0,6),ava:{hue:hash(s.id)%360,shape:hash(s.id)%3},lang:'pt',tr:{}};
+}
+async function importDlg(){
+ let list=null;try{if(/^https?:$/.test(location.protocol)){const r=await fetch('api/projects',{cache:'no-store'});if(r.ok&&(r.headers.get('content-type')||'').includes('json'))list=await r.json()}}catch(e){}
+ const box=document.createElement('div');box.className='dlg';
+ if(!list)box.innerHTML=`<div><h3>${t().impT}</h3><p class="cap" style="font-size:13px">${t().impNo}</p><div style="display:flex;justify-content:flex-end"><button data-x>${t().close}</button></div></div>`;
+ else{const ok=list.filter(s=>s.perfil);box._list=ok;
+  box.innerHTML=`<div><h3>${t().impT}</h3>${ok.length?ok.map(s=>{const b=sharkToBoard(s),has=D.projects.some(p=>p.id==b.id);return `<label class="imp"><input type="checkbox" value="${esc(s.id)}" ${has?'':'checked'}>${avaSized(b,'ok',36)}<span><b>${esc(b.name)}</b><small>${esc(t().pillars[b.pil])} · ${s.struct&&s.struct.prontidao!=null?'IPO '+esc(s.struct.prontidao)+'/100 · ':''}${brl(b.budget)}</small></span></label>`}).join(''):`<p class="cap" style="font-size:13px">${t().impNone}</p>`}<div style="display:flex;gap:8px;justify-content:flex-end"><button data-x>${t().cancel}</button>${ok.length?`<button class="pri" data-go>${ic('import')}${t().impGo}</button>`:''}</div></div>`}
+ document.body.append(box);
+ box.addEventListener('click',e=>{
+  if(e.target==box||e.target.closest('[data-x]'))box.remove();
+  if(e.target.closest('[data-go]')){const ids=[...box.querySelectorAll('input:checked')].map(i=>i.value);let n=0;
+   for(const s of box._list.filter(s=>ids.includes(s.id))){const b=sharkToBoard(s),i=D.projects.findIndex(p=>p.id==b.id);if(i<0)D.projects.push(b);else D.projects[i]={...b,ava:D.projects[i].ava};n++}
+   persist();box.remove();toast(t().impDone.replace('{n}',n));renderAll();translateAll()}
+ });
+}
+function settingsDlg(){
+ const box=document.createElement('div');box.className='dlg';let arm=false;
+ box.innerHTML=`<div><h3>${t().settings}</h3><div class="fm"><label>${t().cash}<input type="number" id="sCash" min="0" step="1" value="${D.settings.cash}"></label><label>${t().burn}<input type="number" id="sBurn" min="0.1" step="0.1" value="${D.settings.burn}"></label></div><div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button data-clear style="color:var(--redd)">${ic('trash')}<span>${t().clear}</span></button><span style="display:flex;gap:8px"><button data-x>${t().cancel}</button><button class="pri" data-s>${t().save}</button></span></div></div>`;
+ document.body.append(box);
+ box.addEventListener('click',e=>{
+  if(e.target==box||e.target.closest('[data-x]'))box.remove();
+  if(e.target.closest('[data-s]')){D.settings.cash=Math.max(0,+$('#sCash').value||0);D.settings.burn=Math.max(.1,+$('#sBurn').value||.1);persist();box.remove();renderAll()}
+  const c=e.target.closest('[data-clear]');if(c){if(!arm){arm=true;c.querySelector('span').textContent=t().clearC;return}D.projects=[];S.sel=null;S.open=false;persist();box.remove();toast(t().cleared);renderAll()}
+ });
+}
+
+/* exemplo opcional (dados fictícios de demonstração, com traduções prontas) */
+function demo(){
+ const s=Math.floor(TODAY),M=o=>mStr(s+o);
+ const mk=o=>{const p={id:o.id,pil:o.pil,budget:o.budget,spent:o.spent,roi:o.roi,risk:o.risk,ret:o.ret,phase:o.phase,vpl:o.vpl,pay:o.pay,reg:o.reg,comp:o.comp,ready:o.ready,owner:o.owner,ava:o.ava,lang:'pt',tr:{},
+   name:o.n.pt,sum:o.s.pt,th:o.t.pt,rk:o.r.map(r=>({c:r.c,x:r.pt})),ms:o.m.map(m=>({d:M(m.o),x:m.pt})),start:M(o.so),end:M(o.eo)};
+  for(const l of ['en','es','it','zh'])p.tr[l]={name:o.n[l],sum:o.s[l],th:o.t[l],rk:o.r.map(r=>r[l]),ms:o.m.map(m=>m[l]),h:srcHash(p)};return p};
+ const X=[
+  {id:'d-latam',pil:1,budget:48,spent:28.8,roi:31,risk:58,ret:34,phase:1,vpl:72,pay:3.1,reg:1,comp:84,ready:84,owner:'Mariana Couto · CRO',so:-8,eo:10,ava:{hue:205,shape:0},
+   n:{pt:'Expansão LatAm',en:'LatAm Expansion',es:'Expansión LatAm',it:'Espansione LatAm',zh:'拉美市场扩张'},
+   s:{pt:'Operações comerciais no México, Colômbia e Chile com hub regional em Bogotá. 14 contas âncora assinadas.',en:'Commercial operations in Mexico, Colombia and Chile with a regional hub in Bogotá. 14 anchor accounts signed.',es:'Operaciones comerciales en México, Colombia y Chile con hub regional en Bogotá. 14 cuentas ancla firmadas.',it:'Attività commerciali in Messico, Colombia e Cile con hub regionale a Bogotá. 14 clienti chiave firmati.',zh:'在墨西哥、哥伦比亚和智利开展商业运营，区域中心设在波哥大。已签约 14 个核心客户。'},
+   t:{pt:'Prova de que a receita escala fora do Brasil: meta de 22% de receita internacional antes do IPO.',en:'Proof that revenue scales outside Brazil: 22% international revenue target before the IPO.',es:'Prueba de que los ingresos escalan fuera de Brasil: meta de 22% de ingresos internacionales antes de la IPO.',it:'Prova che i ricavi crescono fuori dal Brasile: obiettivo del 22% di ricavi internazionali prima dell’IPO.',zh:'证明收入可在巴西以外扩展：IPO 前国际收入占比目标 22%。'},
+   r:[{c:0,pt:'Câmbio do peso colombiano pressiona a margem em 2,1 pp',en:'Colombian peso FX pressures margin by 2.1 pp',es:'El tipo de cambio del peso colombiano presiona el margen en 2,1 pp',it:'Il cambio del peso colombiano riduce il margine di 2,1 pp',zh:'哥伦比亚比索汇率使利润率承压 2.1 个百分点'}],
+   m:[{o:-5,pt:'Hub de Bogotá inaugurado',en:'Bogotá hub opened',es:'Hub de Bogotá inaugurado',it:'Hub di Bogotá inaugurato',zh:'波哥大中心启用'},{o:4,pt:'Primeiro cliente no Chile',en:'First client in Chile',es:'Primer cliente en Chile',it:'Primo cliente in Cile',zh:'智利首个客户'}]},
+  {id:'d-erp',pil:2,budget:22,spent:14.3,roi:24,risk:32,ret:26,phase:2,vpl:31,pay:2.2,reg:0,comp:95,ready:93,owner:'Rafael Antunes · CFO',so:-11,eo:3,ava:{hue:190,shape:2},
+   n:{pt:'Automação Core ERP',en:'Core ERP Automation',es:'Automatización Core ERP',it:'Automazione Core ERP',zh:'核心 ERP 自动化'},
+   s:{pt:'Migração do ERP legado para nuvem com fechamento contábil de 9 para 3 dias úteis.',en:'Legacy ERP moved to the cloud, cutting the close from 9 to 3 business days.',es:'Migración del ERP heredado a la nube con cierre de 9 a 3 días hábiles.',it:'Migrazione dell’ERP legacy in cloud con chiusura da 9 a 3 giorni lavorativi.',zh:'旧版 ERP 迁移上云，结账从 9 个工作日缩短至 3 个。'},
+   t:{pt:'Fechamento rápido e auditável é pré-requisito para divulgar resultados trimestrais como companhia aberta.',en:'A fast, auditable close is a prerequisite for quarterly reporting as a listed company.',es:'Un cierre rápido y auditable es requisito para reportar como empresa cotizada.',it:'Una chiusura rapida e verificabile è requisito per la rendicontazione da quotata.',zh:'快速且可审计的结账是上市公司季度披露的前提。'},
+   r:[{c:0,pt:'Integração com o módulo fiscal em homologação',en:'Tax module integration in acceptance testing',es:'Integración con el módulo fiscal en homologación',it:'Integrazione del modulo fiscale in collaudo',zh:'税务模块集成验收中'}],
+   m:[{o:-2,pt:'Go-live financeiro',en:'Finance go-live',es:'Go-live financiero',it:'Go-live finanza',zh:'财务模块上线'}]},
+  {id:'d-esg',pil:3,budget:9,spent:4.1,roi:12,risk:18,ret:14,phase:1,vpl:8,pay:4,reg:0,comp:92,ready:90,owner:'Luísa Serra · CSO',so:-4,eo:8,ava:{hue:140,shape:1},
+   n:{pt:'Certificação ESG Nível 1',en:'ESG Certification Level 1',es:'Certificación ESG Nivel 1',it:'Certificazione ESG Livello 1',zh:'ESG 一级认证'},
+   s:{pt:'Inventário de emissões escopos 1 e 2, política de diversidade e relato no padrão ISSB.',en:'Scope 1 and 2 emissions inventory, diversity policy and ISSB reporting.',es:'Inventario de emisiones de alcances 1 y 2, política de diversidad y reporte ISSB.',it:'Inventario emissioni scope 1 e 2, politica di diversità e reporting ISSB.',zh:'范围一和二排放盘查、多元化政策及 ISSB 报告。'},
+   t:{pt:'Habilita índices de sustentabilidade e amplia a base de investidores institucionais.',en:'Unlocks sustainability indices and widens the institutional investor base.',es:'Habilita índices de sostenibilidad y amplía la base de inversores institucionales.',it:'Apre agli indici di sostenibilità e amplia la base di investitori istituzionali.',zh:'有助于纳入可持续发展指数，扩大机构投资者基础。'},
+   r:[{c:0,pt:'Dados de fornecedores de escopo 3 incompletos',en:'Scope 3 supplier data incomplete',es:'Datos de proveedores de alcance 3 incompletos',it:'Dati fornitori scope 3 incompleti',zh:'范围三供应商数据不完整'}],
+   m:[{o:2,pt:'Primeiro relatório ISSB',en:'First ISSB report',es:'Primer reporte ISSB',it:'Primo report ISSB',zh:'首份 ISSB 报告'}]},
+  {id:'d-ia',pil:4,budget:36,spent:20.9,roi:46,risk:66,ret:52,phase:1,vpl:98,pay:3.6,reg:2,comp:76,ready:80,owner:'Diego Tavares · CTO',so:-7,eo:11,ava:{hue:265,shape:0},
+   n:{pt:'Plataforma IA B2B',en:'B2B AI Platform',es:'Plataforma IA B2B',it:'Piattaforma IA B2B',zh:'B2B 人工智能平台'},
+   s:{pt:'Previsão de demanda para a indústria, por assinatura. 6 pilotos pagos, 2 convertidos.',en:'Demand forecasting for manufacturers, by subscription. 6 paid pilots, 2 converted.',es:'Previsión de demanda para la industria, por suscripción. 6 pilotos pagos, 2 convertidos.',it:'Previsione della domanda per l’industria, in abbonamento. 6 pilot pagati, 2 convertiti.',zh:'面向制造业的订阅制需求预测。6 个付费试点，已转化 2 个。'},
+   t:{pt:'Receita recorrente de software eleva o múltiplo de avaliação no IPO.',en:'Recurring software revenue lifts the IPO valuation multiple.',es:'Los ingresos recurrentes de software elevan el múltiplo de valoración.',it:'I ricavi ricorrenti da software alzano il multiplo di valutazione.',zh:'软件经常性收入提升 IPO 估值倍数。'},
+   r:[{c:1,pt:'Conformidade com LGPD e regras de IA da UE pendente',en:'LGPD and EU AI rules compliance pending',es:'Cumplimiento de LGPD y normas de IA de la UE pendiente',it:'Conformità LGPD e norme UE sull’IA in sospeso',zh:'LGPD 与欧盟人工智能法规合规待完成'},{c:0,pt:'Custo de GPU 18% acima do orçado',en:'GPU cost 18% over budget',es:'Costo de GPU 18% sobre lo presupuestado',it:'Costo GPU +18% sul budget',zh:'GPU 成本超预算 18%'}],
+   m:[{o:-3,pt:'2 pilotos convertidos',en:'2 pilots converted',es:'2 pilotos convertidos',it:'2 pilot convertiti',zh:'2 个试点转化'},{o:5,pt:'Lançamento na Europa',en:'Europe launch',es:'Lanzamiento en Europa',it:'Lancio in Europa',zh:'欧洲发布'}]},
+  {id:'d-sox',pil:3,budget:14,spent:12.6,roi:9,risk:52,ret:11,phase:2,vpl:12,pay:5.2,reg:2,comp:71,ready:72,owner:'Rafael Antunes · CFO',so:-9,eo:4,ava:{hue:12,shape:2},
+   n:{pt:'Auditoria SOX Pré-IPO',en:'Pre-IPO SOX Audit',es:'Auditoría SOX pre-IPO',it:'Audit SOX pre-IPO',zh:'IPO 前 SOX 审计'},
+   s:{pt:'Desenho e teste dos controles internos sobre relatórios financeiros, com auditoria externa.',en:'Design and testing of internal controls over financial reporting, with an external audit.',es:'Diseño y prueba de controles internos sobre la información financiera, con auditoría externa.',it:'Progettazione e test dei controlli interni sull’informativa finanziaria, con revisione esterna.',zh:'设计并测试财务报告内部控制，并进行外部审计。'},
+   t:{pt:'Sem parecer limpo sobre controles, o registro na CVM e na SEC fica bloqueado: é o caminho crítico do IPO.',en:'Without a clean opinion on controls, CVM and SEC registration stays blocked: the IPO critical path.',es:'Sin opinión limpia sobre controles, el registro ante CVM y SEC queda bloqueado.',it:'Senza giudizio positivo sui controlli la registrazione presso CVM e SEC resta bloccata.',zh:'若内控未获无保留意见，CVM 与 SEC 注册将受阻，这是 IPO 关键路径。'},
+   r:[{c:1,pt:'2 deficiências significativas em controles de receita e acesso',en:'2 significant deficiencies in revenue and access controls',es:'2 deficiencias significativas en controles de ingresos y acceso',it:'2 carenze significative nei controlli su ricavi e accessi',zh:'收入与访问控制存在 2 项重大缺陷'},{c:1,pt:'90% do orçamento consumido com remediação aberta',en:'90% of budget used with remediation still open',es:'90% del presupuesto consumido con la remediación abierta',it:'90% del budget consumato con il rimedio aperto',zh:'预算已用 90%，整改尚未完成'}],
+   m:[{o:-1,pt:'Relatório de deficiências entregue',en:'Deficiency report delivered',es:'Informe de deficiencias entregado',it:'Report delle carenze consegnato',zh:'缺陷报告已提交'}]},
+  {id:'d-log',pil:1,budget:64,spent:21.8,roi:28,risk:63,ret:30,phase:0,vpl:85,pay:4.4,reg:1,comp:82,ready:79,owner:'Helena Noronha · CEO',so:-2,eo:16,ava:{hue:32,shape:1},
+   n:{pt:'Fusão Logística',en:'Logistics Merger',es:'Fusión Logística',it:'Fusione Logistica',zh:'物流业务并购'},
+   s:{pt:'Aquisição de operadora logística com 11 centros de distribuição no Sudeste e Sul.',en:'Acquisition of a logistics operator with 11 distribution centers in the Southeast and South.',es:'Adquisición de un operador logístico con 11 centros de distribución en el Sudeste y Sur.',it:'Acquisizione di un operatore logistico con 11 centri di distribuzione nel Sud-Est e nel Sud.',zh:'收购一家在东南部和南部拥有 11 个配送中心的物流运营商。'},
+   t:{pt:'Integração vertical reduz o custo de entrega em 17%.',en:'Vertical integration cuts delivery cost by 17%.',es:'La integración vertical reduce el costo de entrega en 17%.',it:'L’integrazione verticale riduce il costo di consegna del 17%.',zh:'垂直整合使配送成本降低 17%。'},
+   r:[{c:0,pt:'Aprovação do CADE prevista para o 2º trimestre',en:'Antitrust (CADE) approval expected in Q2',es:'Aprobación del CADE prevista para el 2º trimestre',it:'Approvazione antitrust (CADE) prevista nel 2º trimestre',zh:'预计第二季度获反垄断批准'}],
+   m:[{o:3,pt:'Aprovação do CADE',en:'CADE approval',es:'Aprobación del CADE',it:'Approvazione CADE',zh:'获得 CADE 批准'},{o:9,pt:'Integração dos CDs',en:'DC integration',es:'Integración de los CD',it:'Integrazione dei CD',zh:'配送中心整合'}]}
+ ].map(mk);
+ for(const p of X){const i=D.projects.findIndex(q=>q.id==p.id);if(i<0)D.projects.push(p);else D.projects[i]=p}
+ persist();renderAll();translateAll();
+}
 
 /* ---------- render geral ---------- */
-function render(){renderTop();renderAlert();renderKpis();renderChart();renderGrid();renderAlloc();renderDrawer();
- $('#vCapex').textContent=(S.capex>0?'+':'')+S.capex+'%';$('#vDelay').textContent=S.delay+' '+t().mo;}
-function select(id,open){S.sel=id;if(open!==undefined)S.open=open;renderChart();renderGrid();renderDrawer()}
+function renderAll(){renderTop();renderAlert();renderKpis();renderChart();renderGrid();renderAlloc();renderTimeline();renderDrawer()}
+function select(id,open){S.sel=id;S.mode='view';if(open!==undefined)S.open=open;renderChart();renderGrid();renderDrawer()}
+function toast(msg){const e=$('#toast');e.innerHTML=ic('check')+esc(msg);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
- const v=e.target.closest('[data-view]');if(v){S.view=+v.dataset.view;keep();renderTop();renderChart();return}
- const pl=e.target.closest('[data-pil]');if(pl){S.pil=+pl.dataset.pil;keep();if(S.sel&&!vis().some(p=>p.id==S.sel))S.sel=null,S.open=false;render();return}
- const lg=e.target.closest('[data-lang]');if(lg){S.lang=lg.dataset.lang;keep();render();return}
+ if(e.target.closest('.dlg'))return;
+ const v=e.target.closest('[data-view]');if(v){S.view=+v.dataset.view;keepUi();renderTop();renderChart();return}
+ const pl=e.target.closest('[data-pil]');if(pl){S.pil=+pl.dataset.pil;keepUi();if(S.sel&&!vis().some(p=>p.id==S.sel)){S.sel=null;S.open=false}renderAll();return}
+ const lg=e.target.closest('[data-lang]');if(lg){S.lang=lg.dataset.lang;keepUi();langMenu(false);renderAll();translateAll();return}
  if(e.target.closest('#langBtn')){langMenu(!$('#lang .menu'));return}
  if(!e.target.closest('#lang'))langMenu(false);
- const it=e.target.closest('[data-id]');if(it){select(it.dataset.id,true);return}
- if(e.target.closest('#dClose')||e.target.id=='scrim'){S.open=false;renderDrawer();return}
+ const ae=e.target.closest('[data-act]'),act=ae&&ae.dataset.act;
+ if(act=='new'){openForm(null);return}
+ if(act=='import'){importDlg();return}
+ if(act=='demo'){demo();return}
+ if(act=='settings'){settingsDlg();return}
+ if(act=='edit'){openForm(S.sel);return}
+ if(act=='save'){saveForm();return}
+ if(act=='cancel'){S.mode='view';if(!D.projects.some(p=>p.id==S.sel))S.open=false;renderDrawer();return}
+ if(act=='shape'){readForm();draft.ava.shape=((draft.ava.shape||0)+1)%3;$('#avPrev').innerHTML=avaSized(draft,'ok',58);return}
+ if(act=='del'){if(!delArm){delArm=true;$('#delT').textContent=t().delC;return}D.projects=D.projects.filter(p=>p.id!=draft.id);S.open=false;S.sel=null;S.mode='view';persist();toast(t().deleted);renderAll();return}
+ if(e.target.closest('#addBtn')){openForm(null);return}
+ if(e.target.closest('#dClose')||e.target.id=='scrim'){S.open=false;S.mode='view';renderDrawer();return}
  if(e.target.closest('#a1')){toast(t().done1);return}
  if(e.target.closest('#a2')){toast(t().done2);return}
- if(e.target.closest('#reset')){S.capex=0;S.delay=0;keep();render();return}
- if(e.target.closest('#calm')){S.calm=!S.calm;keep();render();return}
+ const it=e.target.closest('[data-id]');if(it&&!e.target.closest('#drawer')){select(it.dataset.id,true);return}
+ const ln=e.target.closest('.tll');if(ln){select(ln.dataset.tl,true);return}
+ if(e.target.closest('#reset')){S.capex=0;S.delay=0;keepUi();renderAll();return}
+ if(e.target.closest('#calm')){S.calm=!S.calm;keepUi();renderAll();return}
  if(e.target.closest('#boardBtn')){board(!S.board);return}
- if(e.target.closest('#alert')){const c=P.map(calc).find(p=>p.st=='crit');if(c){if(S.pil&&c.pil!=S.pil){S.pil=0;render()}select(c.id,true)}}
+ if(e.target.closest('#alert')){const c=all().find(p=>p.st=='crit');if(c){if(S.pil&&c.pil!=S.pil){S.pil=0;renderAll()}select(c.id,true)}}
 });
+// duplo clique fora do painel lateral também o fecha
+document.addEventListener('dblclick',e=>{if(S.open&&!e.target.closest('#drawer')&&!e.target.closest('.dlg')){S.open=false;S.mode='view';renderDrawer()}});
 document.addEventListener('keydown',e=>{
- if(e.key=='Escape'){if($('#lang .menu'))langMenu(false);else if(S.open){S.open=false;renderDrawer()}else if(S.board)board(false)}
+ if(e.key=='Escape'){const dl=$('.dlg');if(dl){dl.remove();return}if($('#lang .menu'))langMenu(false);else if(S.open){S.open=false;S.mode='view';renderDrawer()}else if(S.board)board(false)}
  if((e.key=='Enter'||e.key==' ')&&e.target.matches('[data-id][role=button]')){e.preventDefault();select(e.target.dataset.id,true)}
- if(S.board&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){cycle(e.key=='ArrowRight'?1:-1)}
+ if(S.board&&(e.key=='ArrowRight'||e.key=='ArrowLeft'))cycle(e.key=='ArrowRight'?1:-1);
 });
-$('#plot').addEventListener('mouseover',e=>{const g=e.target.closest('.bub,.mdot');if(g){tip(g.dataset.id,e);$$('#grid .pc').forEach(c=>c.classList.toggle('sel',c.dataset.id==g.dataset.id||c.dataset.id==S.sel))}});
+$('#plot').addEventListener('mouseover',e=>{const g=e.target.closest('.bub,.mdot');if(g){tip(g.dataset.id,e);$$('#grid .mc[data-id]').forEach(c=>c.classList.toggle('sel',c.dataset.id==g.dataset.id||c.dataset.id==S.sel))}});
 $('#plot').addEventListener('mousemove',e=>{const g=e.target.closest('.bub,.mdot');if(g)tip(g.dataset.id,e)});
-$('#plot').addEventListener('mouseout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('.bub,.mdot')){tip(null);$$('#grid .pc').forEach(c=>c.classList.toggle('sel',c.dataset.id==S.sel))}});
-$('#grid').addEventListener('mouseover',e=>{const c=e.target.closest('.pc');$$('#plot .bub,#plot .brow,#plot .mdot').forEach(b=>b.classList.toggle('sel',!!c&&b.dataset.id==c.dataset.id||b.dataset.id==S.sel));$('#plot').classList.toggle('hasSel',!!c||!!S.sel)});
+$('#plot').addEventListener('mouseout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('.bub,.mdot')){tip(null);$$('#grid .mc[data-id]').forEach(c=>c.classList.toggle('sel',c.dataset.id==S.sel))}});
+$('#grid').addEventListener('mouseover',e=>{const c=e.target.closest('.mc[data-id]');$$('#plot .bub,#plot .brow,#plot .mdot').forEach(b=>b.classList.toggle('sel',!!c&&b.dataset.id==c.dataset.id||b.dataset.id==S.sel));$('#plot').classList.toggle('hasSel',!!c||!!S.sel)});
 $('#grid').addEventListener('mouseleave',()=>{$$('#plot .bub,#plot .brow,#plot .mdot').forEach(b=>b.classList.toggle('sel',b.dataset.id==S.sel));$('#plot').classList.toggle('hasSel',!!S.sel)});
-let raf;const onSlide=()=>{S.capex=+$('#sCapex').value;S.delay=+$('#sDelay').value;$('#vCapex').textContent=(S.capex>0?'+':'')+S.capex+'%';$('#vDelay').textContent=S.delay+' '+t().mo;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{renderAlert();renderKpis();renderChart();renderGrid();renderAlloc();if(S.open)renderDrawer();keep()})};
+let raf;const onSlide=()=>{S.capex=+$('#sCapex').value;S.delay=+$('#sDelay').value;$('#vCapex').textContent=(S.capex>0?'+':'')+S.capex+'%';$('#vDelay').textContent=S.delay+' '+t().mo;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{renderAlert();renderKpis();renderChart();renderGrid();renderAlloc();renderTimeline();if(S.open&&S.mode=='view')renderDrawer();keepUi()})};
 $('#sCapex').addEventListener('input',onSlide);$('#sDelay').addEventListener('input',onSlide);
-const ro=new ResizeObserver(()=>{if(S.view==0)renderChart()});ro.observe($('#plot'));
+const ro=new ResizeObserver(()=>{if(S.view==0&&D.projects.length)renderChart()});ro.observe($('#plot'));
+let rw=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-rw)>40){rw=innerWidth;renderTimeline()}});
 
 /* ---------- modo apresentação ---------- */
 let btimer=null,bstart=0;
-function cycle(dir){const l=[...vis()].sort((a,b)=>b.cost-a.cost),i=l.findIndex(p=>p.id==S.sel);select(l[(i+dir+l.length)%l.length].id,true);bstart=performance.now()}
+function cycle(dir){const l=[...vis()].sort((a,b)=>b.cost-a.cost);if(!l.length)return;const i=l.findIndex(p=>p.id==S.sel);select(l[(i+dir+l.length)%l.length].id,true);bstart=performance.now()}
 function board(on){
  S.board=on;document.body.classList.toggle('board',on);
- try{if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}catch(e){}
+ try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
  clearInterval(btimer);$('#bprog').style.width='0';
- if(on){cycle(1);btimer=setInterval(()=>{const k=(performance.now()-bstart)/9000;$('#bprog').style.width=Math.min(100,k*100)+'%';if(k>=1)cycle(1)},120)}
+ if(on&&D.projects.length){cycle(1);btimer=setInterval(()=>{const k=(performance.now()-bstart)/9000;$('#bprog').style.width=Math.min(100,k*100)+'%';if(k>=1)cycle(1)},120)}
  else{S.open=false;renderDrawer()}
  renderTop();setTimeout(renderChart,60);
 }
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.board)board(false)});
 
-render();
+renderAll();
+aiReady.then(()=>translateAll());
 }
 </script>
 </body>
