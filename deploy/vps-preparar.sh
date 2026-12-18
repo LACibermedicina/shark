@@ -227,6 +227,23 @@ chmod 755 /usr/local/bin/shark-backup
 echo "45 3 * * * root /usr/local/bin/shark-backup >> /var/log/shark-backup.log 2>&1" > /etc/cron.d/shark-backup; chmod 644 /etc/cron.d/shark-backup
 ok "Backup agendado para todo dia às 03:45 em $APP_DIR/backups"
 
+titulo "Atualização automática"
+cat > /usr/local/bin/shark-atualizar <<UP
+#!/bin/bash
+# Busca a versão nova no GitHub a cada 5 minutos e reinicia o SHARK só quando houver mudança.
+cd $APP_DIR || exit 1
+git fetch -q origin main || exit 0
+[ "\$(git rev-parse HEAD)" = "\$(git rev-parse origin/main)" ] && exit 0
+echo "\$(date '+%F %T') atualizando \$(git rev-parse --short HEAD) -> \$(git rev-parse --short origin/main)"
+git reset -q --hard origin/main
+chown -R $APP_USER:$APP_USER $APP_DIR/server
+systemctl restart shark && echo "\$(date '+%F %T') ok"
+UP
+chmod 755 /usr/local/bin/shark-atualizar
+echo "*/5 * * * * root /usr/local/bin/shark-atualizar >> /var/log/shark-atualizar.log 2>&1" > /etc/cron.d/shark-atualizar; chmod 644 /etc/cron.d/shark-atualizar
+ok "Versões novas do GitHub entram sozinhas a cada 5 minutos (log: /var/log/shark-atualizar.log)"
+ok "Versão instalada: $(git -C "$APP_DIR" log -1 --format='%h %s' 2>/dev/null)"
+
 titulo "Conferência"
 falhou=0
 for i in $(seq 1 20); do curl -fsS --max-time 3 "http://127.0.0.1:$PORTA/api/health" >/dev/null 2>&1 && break; sleep 1; done
