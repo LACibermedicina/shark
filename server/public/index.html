@@ -130,17 +130,39 @@ pre,.scroll{overflow-x:auto}
 .act{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
 .note{font-size:14px;color:var(--mute)}
 .err{color:var(--pkd);font-weight:600}
+.linkbox{border:1.5px solid var(--ink);border-radius:16px;padding:14px 16px;background:var(--soft);margin-bottom:16px}
+.linkbox label.lbl{margin-top:0}
+.linkbox textarea{min-height:58px;font-size:16px}
+.ck{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:10px}
+.ck input{width:20px;height:20px;min-height:0;accent-color:var(--em)}
+.ou{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:6px 0 10px}.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
+.fontes{display:grid;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.fontes li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:14px;align-items:start}
+.fontes li i{font-style:normal;font-weight:800;text-align:center}
+.fontes li.ok i{color:var(--emd)}.fontes li.no i{color:var(--pkd)}.fontes li.av i{color:var(--ambd)}
+.fontes small{display:block;color:var(--mute);overflow-wrap:anywhere}
+.dossie{border:1.5px solid var(--em);border-radius:16px;padding:14px 16px;margin:0 0 22px;background:#f2fbf7}
+.dossie h3{font-size:16px;margin:0 0 6px;color:var(--emd)}
+.dossie textarea{min-height:150px;font-size:15px;background:#fff}
 </style>
   <div class="pane" id="pane-p1">
-   <h2>1. Descreva seu projeto</h2>
-   <p class="lead">Escreva como explicaria a alguém em dois minutos. Não precisa preencher campos: o estúdio entende o texto e só pergunta o que for essencial.</p>
+   <h2>1. Mostre seu projeto</h2>
+   <p class="lead">Cole o link do site ou da página do projeto, escreva com suas palavras, ou os dois. O estúdio lê, monta o dossiê e calcula o resto; só pergunta o que for essencial.</p>
    <div class="desc">
     <div>
+     <div class="linkbox">
+      <label class="lbl" for="pLinks">Link do projeto <span class="muted" style="font-weight:400">— site, landing page, perfil, Google Docs público; um por linha</span></label>
+      <textarea id="pLinks" placeholder="https://seuprojeto.com.br" spellcheck="false" autocapitalize="off"></textarea>
+      <label class="ck"><input type="checkbox" id="pSeguir" checked> Ler também as páginas internas importantes (Sobre, Produtos, Preços, Equipe…)</label>
+      <label class="ck"><input type="checkbox" id="pAuto" checked> Gerar todas as análises automaticamente depois da leitura</label>
+      <ul class="fontes" id="p1Fontes"></ul>
+     </div>
+     <div class="ou">e/ou descreva</div>
      <textarea class="big" id="pPrompt" placeholder="Ex.: Quero lançar um app que conecta pequenos produtores de café do sul de Minas a cafeterias especiais da Europa. Já temos 12 produtores parceiros e um piloto com 3 cafeterias em Lisboa. Buscamos investimento para logística e marketing…"></textarea>
      <label class="lbl" for="pAlvo">Mercado alvo <span class="muted" style="font-weight:400">— opcional, se não estiver no texto</span></label>
      <input id="pAlvo" placeholder="País, região, cidade ou global">
      <div class="chips" id="alvoChips"></div>
-     <div class="act"><button class="go" id="btnAnalisar">Analisar projeto</button><button id="btnEx">Usar exemplo</button><span class="note" id="p1Note"></span></div>
+     <div class="act"><button class="go" id="btnAnalisar">Analisar e gerar</button><button id="btnEx">Usar exemplo</button><span class="note" id="p1Note"></span></div>
     </div>
     <aside class="tipbox">
      <h3>O que ajuda a IA (se souber)</h3>
@@ -412,7 +434,7 @@ const FAQ=[
  ['Como explicar o uso do dinheiro?','Em percentuais ligados a resultados: “40% em produção para baixar o custo unitário em 25%, 35% em marketing para chegar a 2 mil clientes”. Pagar dívidas ou salário do fundador é mal recebido.'],
  ['E se não tenho faturamento?','Mostre validação: lista de espera, pré-vendas, pilotos, cartas de intenção, prêmios. Peça um valuation compatível com o risco.']
 ];
-const blank=()=>({id:uid(),created:Date.now(),updated:Date.now(),nome:'',prompt:'',alvo:'',perfil:null,faltantes:[],alertas:[],completude:0,perguntas:'',out:{},struct:null,chat:[]});
+const blank=()=>({id:uid(),created:Date.now(),updated:Date.now(),nome:'',prompt:'',alvo:'',perfil:null,faltantes:[],alertas:[],completude:0,perguntas:'',out:{},struct:null,chat:[],links:'',seguir:true,auto:true,fontes:[],dossie:''});
 
 /* ======== motor de IA: servidor (.env) ou Claude ======== */
 const MODE={kind:'none',cfg:null,sample:null};
@@ -492,14 +514,14 @@ async function initStore(){
 let view='lib',cur=null,pane='p1';const state={};
 function showLib(){view='lib';cur=null;$('#vLib').hidden=false;$('#vProj').hidden=true;renderLib();scrollTo(0,0)}
 function openP(id,pn){cur=P[id];if(!cur)return showLib();view='proj';$('#vLib').hidden=true;$('#vProj').hidden=false;
- $('#pNome').value=cur.nome||'';$('#pPrompt').value=cur.prompt||'';$('#pAlvo').value=cur.alvo||'';renderTips();renderAlvoChips();renderP2();renderAllOut();renderChat();syncCalc();
+ $('#pNome').value=cur.nome||'';$('#pPrompt').value=cur.prompt||'';$('#pAlvo').value=cur.alvo||'';$('#pLinks').value=cur.links||'';$('#pSeguir').checked=cur.seguir!==false;$('#pAuto').checked=cur.auto!==false;rotuloAnalisar();renderFontes();renderTips();renderAlvoChips();renderP2();renderAllOut();renderChat();syncCalc();
  go(pn||(cur.struct||Object.keys(cur.out).length?'crit':cur.perfil?'p2':'p1'));scrollTo(0,0)}
 function newP(ex){const p=blank();if(ex)Object.assign(p,{nome:EXEMPLO.nome,prompt:EXEMPLO.prompt,alvo:EXEMPLO.alvo});persist(p);openP(p.id,'p1')}
 $('#home').onclick=showLib;$('#btnLib').onclick=showLib;$('#btnNew').onclick=()=>newP();$('#heroNew').onclick=()=>newP();$('#heroEx').onclick=()=>newP(true);
 const done=id=>id=='crit'?!!cur.struct:!!cur.out[id];
 function renderSteps(){
  if(!cur)return;
- const s=[['p1','Descrever',!!(cur.prompt||'').trim()],['p2','Confirmar',!!cur.perfil],['gen','Gerar',MODS.every(m=>done(m.id))]];
+ const s=[['p1','Descrever',!!(cur.prompt||'').trim()||(cur.fontes||[]).some(f=>!f.erro)],['p2','Confirmar',!!cur.perfil],['gen','Gerar',MODS.every(m=>done(m.id))]];
  $('#steps').innerHTML=s.map(([id,t,ok],i)=>`<button data-go="${id}" class="${ok?'ok':''}" aria-current="${pane==id}"><i>${ok?'✓':i+1}</i>${t}</button>`).join('')+'<span class="sep"></span>'+
   MODS.map(m=>`<button data-go="${m.id}" class="${state[m.id]=='run'?'run':done(m.id)?'ok':''}" aria-current="${pane==m.id}"><i></i>${m.t}</button>`).join('');
  renderMods();
@@ -535,6 +557,31 @@ const save=(p=cur)=>{clearTimeout(st);st=setTimeout(()=>{persist(p);renderSteps(
 $('#pNome').addEventListener('input',e=>{cur.nome=e.target.value;if(cur.perfil)cur.perfil.nome=e.target.value;save()});
 $('#pPrompt').addEventListener('input',e=>{cur.prompt=e.target.value;renderTips();save()});
 $('#pAlvo').addEventListener('input',e=>{cur.alvo=e.target.value;renderAlvoChips();save()});
+$('#pLinks').addEventListener('input',e=>{cur.links=e.target.value;save()});
+$('#pSeguir').addEventListener('change',e=>{cur.seguir=e.target.checked;save()});
+$('#pAuto').addEventListener('change',e=>{cur.auto=e.target.checked;rotuloAnalisar();save()});
+const rotuloAnalisar=()=>{$('#btnAnalisar').textContent=cur&&cur.auto===false?'Analisar projeto':'Analisar e gerar'};
+const linksDe=p=>(p.links||'').split(/[\s,]+/).map(x=>x.trim()).filter(x=>/^(https?:\/\/)?[\w-]+(\.[\w-]+)+/i.test(x)).slice(0,5);
+function renderFontes(){
+ const f=cur?.fontes||[];
+ $('#p1Fontes').innerHTML=f.map(x=>{const st=x.erro?'no':x.aviso?'av':'ok';return `<li class="${st}"><i>${st=='ok'?'✓':st=='av'?'!':'✗'}</i><span>${esc(x.titulo||x.url)}${x.interna?' <span class="muted">(página interna)</span>':''}<small>${esc(x.final||x.url)} · ${x.erro?esc(x.erro):`${(x.chars||0).toLocaleString('pt-BR')} caracteres lidos`}${x.aviso?' · '+esc(x.aviso):''}</small></span></li>`}).join('');
+}
+async function lerFontes(p){
+ const urls=linksDe(p);if(!urls.length){p.fontes=[];return}
+ if(MODE.kind!='server')throw{code:'semlink'};
+ $('#p1Note').textContent=`Lendo ${urls.length>1?urls.length+' links':'o link'}${p.seguir!==false?' e as páginas internas importantes':''}…`;
+ const r=await fetch('api/ler-links',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({urls,seguir:p.seguir!==false})});
+ if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw{code:'server',message:m||'HTTP '+r.status}}
+ p.fontes=(await r.json()).paginas||[];if(cur===p)renderFontes();
+}
+function textoFontes(p){
+ let total=0;const out=[];
+ for(const f of (p.fontes||[]).filter(x=>!x.erro)){
+  const lim=f.interna?6000:14000,t=`### ${f.final||f.url}${f.titulo?` — ${f.titulo}`:''}\n${f.descricao?`(descrição: ${f.descricao})\n`:''}${(f.texto||'').slice(0,lim)}`;
+  if(total+t.length>40000)break;total+=t.length;out.push(t);
+ }
+ return out.join('\n\n');
+}
 function renderTips(){const t=(cur?.prompt||'')+' '+(cur?.alvo||'');$('#tips').innerHTML=TIPS.map(([k,re,l])=>`<li class="${re.test(t)?'y':''}">${re.test(t)?'✓ ':''}${l}</li>`).join('')}
 function renderAlvoChips(){$('#alvoChips').innerHTML=ALVOS.map(a=>`<button type="button" aria-pressed="${cur?.alvo==a}">${a}</button>`).join('')}
 $('#alvoChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur.alvo=cur.alvo==b.textContent?'':b.textContent;$('#pAlvo').value=cur.alvo;renderAlvoChips();save()});
@@ -545,28 +592,40 @@ const MDF=`Responda SOMENTE em Markdown simples: ## e ### para títulos, listas 
 function parseJSON(t){const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw{code:'parse'};try{return JSON.parse(m[0])}catch(e){throw{code:'parse'}}}
 
 $('#btnAnalisar').onclick=async()=>{
- const p=cur,txt=(p.prompt||'').trim();
- if(txt.length<40){$('#p1Note').innerHTML='<span class="err">Escreva pelo menos duas ou três frases sobre o projeto.</span>';$('#pPrompt').focus();return}
- const b=$('#btnAnalisar');b.disabled=true;$('#p1Note').textContent='Lendo sua descrição…';
+ const p=cur,txt=(p.prompt||'').trim(),urls=linksDe(p);
+ if(txt.length<40&&!urls.length){$('#p1Note').innerHTML='<span class="err">Cole o link do projeto ou escreva duas ou três frases sobre ele.</span>';$('#pLinks').focus();return}
+ const b=$('#btnAnalisar');b.disabled=true;
  try{
-  const t=await ai({tier:'fast',system:SYS,prompt:`TAREFA: leia a descrição do projeto e extraia o perfil. NÃO invente: se um dado não estiver no texto, deixe "" no perfil e coloque-o em "faltantes". Responda SOMENTE com JSON válido:
-{"perfil":{"nome":"","resumo":"1 frase","setor":"","estagio":"Ideia|Protótipo/MVP|Primeiras vendas|Tração|Escala","publico":"","alvo":"país/região/cidade ou global","escopo":"Local|Nacional|Regional|Internacional","diferencial":"","modelo":"como ganha dinheiro","receita":"","investimento":"","participacao":"apenas número","objetivos":""},
+  if(urls.length){
+   try{await lerFontes(p);persist(p)}
+   catch(e){if(e.code=='semlink'){if(txt.length<40)throw{code:'semlink'};$('#p1Note').textContent='Leitura de links só na versão instalada; seguindo só com a descrição…'}else throw e}
+  }else p.fontes=[];
+  const lidas=(p.fontes||[]).filter(f=>!f.erro&&f.chars>=200);
+  if(txt.length<40&&!lidas.length){$('#p1Note').innerHTML='<span class="err">Não consegui ler conteúdo suficiente do link. Veja os avisos acima e, se precisar, cole o texto do site na descrição.</span>';return}
+  const fontes=textoFontes(p);
+  $('#p1Note').textContent=lidas.length?`${lidas.length} página(s) lida(s). Montando o dossiê e o perfil…`:'Lendo sua descrição…';
+  const t=await ai({tier:'fast',system:SYS,prompt:`TAREFA: leia ${fontes?'o conteúdo dos links e ':''}a descrição do projeto e extraia o perfil. NÃO invente: se um dado não estiver nas fontes, deixe "" no perfil e coloque-o em "faltantes". Calcule o que der para calcular a partir dos dados lidos (ex.: preço × volume, ticket, faturamento estimado) e diga a conta. Responda SOMENTE com JSON válido:
+{"dossie":"resumo factual de 120 a 250 palavras com tudo o que as fontes informam: o que é, oferta, preços, números, clientes, equipe, localização, diferenciais, provas sociais, contatos comerciais; termine com os cálculos feitos. Se não houver links, resuma a descrição",
+"perfil":{"nome":"","resumo":"1 frase","setor":"","estagio":"Ideia|Protótipo/MVP|Primeiras vendas|Tração|Escala","publico":"","alvo":"país/região/cidade ou global","escopo":"Local|Nacional|Regional|Internacional","diferencial":"","modelo":"como ganha dinheiro","receita":"","investimento":"","participacao":"apenas número","objetivos":""},
 "completude":0-100,
 "faltantes":[{"campo":"chave do perfil ou outro dado","rotulo":"pergunta curta e simples ao empreendedor","porque":"por que importa para o estudo e para investidores (1 frase)","como":"passo prático para descobrir ou estimar (1-2 frases)","fontes":["fonte ou método concreto do mercado alvo"],"estimativa":"valor provisório razoável que você usaria, ou \\"\\""}],
 "alertas":["riscos ou inconsistências percebidas no texto, no máximo 3"]}
 Regras: no máximo 6 faltantes, em ordem de importância, só o essencial para estudo de mercado e investidores. Use o mercado alvo informado para as fontes.
 
 NOME INFORMADO: ${p.nome||'-'}
-MERCADO ALVO INFORMADO: ${p.alvo||'-'}
-DESCRIÇÃO:
-${txt}`});
+MERCADO ALVO INFORMADO: ${p.alvo||'-'} (se vazio, deduza do idioma, moeda, endereço e público do site)
+DESCRIÇÃO DO EMPREENDEDOR:
+${txt||'(não fornecida — use o conteúdo dos links)'}${fontes?`\n\nCONTEÚDO DOS LINKS (texto extraído das páginas; ignore menus, cookies e rodapés):\n${fontes}`:''}`});
   const j=parseJSON(t);
   p.perfil=Object.assign({},...CAMPOS.map(([k])=>({[k]:''})),j.perfil||{});
   if(p.nome&&!p.perfil.nome)p.perfil.nome=p.nome;if(!p.nome&&p.perfil.nome){p.nome=p.perfil.nome;if(cur===p)$('#pNome').value=p.nome}
   if(!p.perfil.alvo&&p.alvo)p.perfil.alvo=p.alvo;
   p.faltantes=(j.faltantes||[]).slice(0,6).map(f=>({...f,valor:''}));p.alertas=(j.alertas||[]).slice(0,3);p.completude=+j.completude||0;
-  persist(p);$('#p1Note').textContent='';if(cur===p){renderP2();go('p2')}
- }catch(e){$('#p1Note').innerHTML=`<span class="err">${esc(errMsg(e))}</span>`}
+  p.dossie=String(j.dossie||'').trim();
+  if(!p.alvo&&p.perfil.alvo){p.alvo=p.perfil.alvo;if(cur===p){$('#pAlvo').value=p.alvo;renderAlvoChips()}}
+  persist(p);$('#p1Note').textContent='';
+  if(cur===p){renderP2();if(p.auto!==false){go('gen');info('Dossiê pronto. Gerando todas as análises automaticamente…');$('#genAll').click()}else go('p2')}
+ }catch(e){$('#p1Note').innerHTML=`<span class="err">${esc(e&&e.code=='semlink'?'A leitura de links funciona na versão instalada (shark.m3d.pro). Aqui, cole o texto do site na descrição.':errMsg(e))}</span>`}
  finally{b.disabled=false}
 };
 
@@ -577,6 +636,7 @@ function renderP2(){
  if(!p.perfil){b.innerHTML='<div class="none">Primeiro descreva o projeto e toque em <b>Analisar projeto</b>.</div>';return}
  const c=completude(p);
  b.innerHTML=`<div class="meterRow"><b id="compN">${c}%</b><div class="bar"><i id="compB" style="width:${c}%"></i></div><span class="note">das informações essenciais</span></div>
+ ${p.dossie?`<div class="dossie"><h3>Dossiê das fontes${(p.fontes||[]).filter(f=>!f.erro).length?` — ${(p.fontes||[]).filter(f=>!f.erro).length} página(s) lida(s)`:''}</h3><textarea id="pDossie" aria-label="Dossiê">${esc(p.dossie)}</textarea><p class="note" style="margin:6px 0 0">Corrija o que estiver errado: todas as análises partem deste resumo.</p></div>`:''}
  ${p.alertas.length?`<div class="alerts"><h3>Pontos de atenção</h3><ul>${p.alertas.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
  <h3 class="sect" style="margin-top:0">O que entendemos</h3>
  <div class="prof">${CAMPOS.filter(([k])=>k!='nome').map(([k,l])=>{const v=p.perfil[k]||'';const L=LONGOS.includes(k);return `<label class="${v?'':'empty'} ${L?'full':''}">${l}${L?`<textarea data-pf="${k}">${esc(v)}</textarea>`:`<input data-pf="${k}" value="${esc(v)}">`}</label>`}).join('')}</div>
@@ -587,13 +647,14 @@ function renderP2(){
   <div class="fill"><input data-gv="${i}" value="${esc(f.valor)}" placeholder="Já sei: digite aqui (opcional)" aria-label="${esc(f.rotulo||f.campo)}"></div></div></article>`).join('')}</div>`:'<div class="none">Nada essencial faltando. Pode gerar o estudo.</div>'}
  <label class="lbl" for="pPerg">Perguntas específicas que o estudo deve responder <span class="muted" style="font-weight:400">— opcional, uma por linha</span></label>
  <textarea id="pPerg" placeholder="Vazio = usamos as 8 perguntas padrão de investidores">${esc(p.perguntas||'')}</textarea>
- <div class="act"><button class="go" data-go="gen">Continuar para gerar</button><button data-go="p1">Editar descrição</button><button id="reAn">Analisar de novo</button></div>`;
+ <div class="act"><button class="go" data-go="gen">Continuar para gerar</button><button data-go="p1">Editar link ou descrição</button><button id="reAn">Analisar de novo</button></div>`;
 }
 $('#p2Body').addEventListener('input',e=>{
  const t=e.target;if(!cur)return;
  if(t.dataset.pf){cur.perfil[t.dataset.pf]=t.value;t.parentElement.classList.toggle('empty',!t.value)}
  else if(t.dataset.gv!=null){const f=cur.faltantes[+t.dataset.gv];f.valor=t.value;t.closest('.gap').classList.toggle('done',!!t.value)}
  else if(t.id=='pPerg')cur.perguntas=t.value;
+ else if(t.id=='pDossie')cur.dossie=t.value;
  const c=completude(cur);$('#compN').textContent=c+'%';$('#compB').style.width=c+'%';
  if(['receita','investimento','participacao'].includes(t.dataset.pf))syncCalc();save();
 });
@@ -604,7 +665,8 @@ function ctx(p){
  const f=p.perfil||{};const v=k=>(f[k]||'').toString().trim();
  const lines=CAMPOS.map(([k,l])=>`${l.toUpperCase()}: ${v(k)||'não informado'}`);
  const gaps=(p.faltantes||[]).map(g=>g.valor?`${g.rotulo}: ${g.valor}`:g.estimativa?`${g.rotulo}: ${g.estimativa} (PROVISÓRIO, estimado)`:`${g.rotulo}: desconhecido`);
- return `DESCRIÇÃO DO PROJETO (texto do empreendedor):\n${p.prompt}\n\nPERFIL EXTRAÍDO:\n${lines.join('\n')}${p.alvo?`\nMERCADO ALVO INDICADO: ${p.alvo}`:''}${gaps.length?`\n\nDADOS COMPLEMENTARES:\n${gaps.join('\n')}`:''}`;
+ const lidas=(p.fontes||[]).filter(x=>!x.erro).map(x=>x.final||x.url);
+ return `${(p.prompt||'').trim()?`DESCRIÇÃO DO PROJETO (texto do empreendedor):\n${p.prompt}\n\n`:''}${p.dossie?`DOSSIÊ DO PROJETO${lidas.length?` (lido de ${lidas.slice(0,6).join(', ')})`:''}:\n${p.dossie}\n\n`:''}PERFIL EXTRAÍDO:\n${lines.join('\n')}${p.alvo?`\nMERCADO ALVO INDICADO: ${p.alvo}`:''}${gaps.length?`\n\nDADOS COMPLEMENTARES:\n${gaps.join('\n')}`:''}`;
 }
 function promptFor(id,p){
  if(id=='crit')return `TAREFA: avalie como um comitê de investimento, defina próximos passos e desenhe o roadmap. Responda SOMENTE com JSON válido:
@@ -761,7 +823,9 @@ async function buildPdf(p,sel){
  // sumário
  const parts=[];if(sel.crit&&p.struct)parts.push('Visão geral e roadmap');if(sel.gaps&&p.faltantes.length)parts.push('Informações pendentes');for(const s of SECS)if(sel[s.id]&&p.out[s.id])parts.push(s.t);if(sel.faq)parts.push('FAQ Shark Tank');if(sel.val)parts.push('Análise de valuation');
  title('Sumário','');parts.forEach((t,i)=>{font(13,'bold',EMD);doc.text(String(i+1).padStart(2,'0'),M,y+12);font(13,'normal',INK);doc.text(clean(t),M+34,y+12);y+=27});
- y+=14;text('Descrição do projeto',{sz:12,st:'bold',gap:3});text(p.prompt||'',{sz:10,c:MU});
+ y+=14;if((p.prompt||'').trim()){text('Descrição do projeto',{sz:12,st:'bold',gap:3});text(p.prompt,{sz:10,c:MU})}
+ if(p.dossie){text('Dossiê do projeto',{sz:12,st:'bold',gap:3});text(p.dossie,{sz:10,c:MU})}
+ const fl=(p.fontes||[]).filter(x=>!x.erro);if(fl.length){text('Fontes lidas',{sz:12,st:'bold',gap:3});for(const x of fl)text(`${x.titulo?x.titulo+' - ':''}${x.final||x.url}`,{sz:9,c:EMD,gap:1});y+=6}
  if(p.struct?.veredito){text('Veredito',{sz:12,st:'bold',gap:3});text(p.struct.veredito)}
  text('Os números de mercado são estimativas com premissas explícitas; dados marcados como provisórios precisam ser confirmados antes de apresentar a investidores.',{sz:9,c:MU});
  if(sel.crit&&p.struct){const s=p.struct;title('Visão geral',sec());

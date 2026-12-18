@@ -2,9 +2,9 @@
 
 **https://shark.m3d.pro**
 
-Você descreve o projeto num único texto. O SHARK:
+Você cola o link do projeto (site, landing page, Google Docs público) e/ou descreve o projeto num texto. O SHARK:
 
-1. **lê a descrição** e extrai o perfil (setor, estágio, público, mercado alvo, modelo, números);
+1. **lê o link**, inclusive as páginas internas importantes (Sobre, Produtos, Preços, Equipe), monta um **dossiê** com os fatos e cálculos encontrados e extrai o perfil (setor, estágio, público, mercado alvo, modelo, números). Com a opção marcada, **gera todas as análises sozinho** em seguida;
 2. **mostra o que falta**, com o motivo, como conseguir e as fontes, e usa uma estimativa provisória para não travar;
 3. **gera 8 módulos** para o mercado alvo:
    - visão geral (prontidão, critérios, próximos passos e roadmap);
@@ -75,6 +75,13 @@ cd server
 cp .env.example .env    # preencha uma chave de IA e, se quiser, SHARK_PASSWORD
 node server.js          # http://localhost:3000
 ```
+
+## Leitura de links
+
+- Lê páginas HTML e texto, Google Docs, Slides e Sheets públicos, convertidos para texto. PDF ainda não é lido: cole o texto do PDF na descrição.
+- Lê até 5 links e, a partir do primeiro, até 4 páginas internas relevantes, sempre dentro do mesmo site e do mesmo caminho.
+- Sites montados só por JavaScript trazem pouco texto. O app avisa quando isso acontece; nesse caso, complete com a descrição.
+- Segurança: só endereços públicos via http/https. Rede interna, localhost e endereços de metadados de nuvem são bloqueados, e cada redirecionamento é conferido. Há limite de 3 MB e de 15 s por página.
 
 ## Configuração de IA
 

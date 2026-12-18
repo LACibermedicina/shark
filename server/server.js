@@ -7,6 +7,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { readFile, writeFile, readdir, unlink, mkdir, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lerLinks } from './ler-links.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -220,6 +221,14 @@ const server = http.createServer(async (req, res) => {
       catch (e) { if (!res.destroyed) res.write('\u0000ERR:' + (e.name === 'AbortError' ? 'tempo esgotado' : e.message)); console.error('[ia]', e.message); }
       finally { clearTimeout(timer); res.end(); }
       return;
+    }
+    if (p === '/api/ler-links' && req.method === 'POST') {
+      const b = await body(req, 64 * 1024);
+      const urls = (Array.isArray(b.urls) ? b.urls : String(b.urls || '').split(/[\s,]+/)).map(x => String(x).trim()).filter(Boolean);
+      if (!urls.length) return json(res, 400, { error: 'informe ao menos um link' });
+      const paginas = await lerLinks(urls, { seguir: b.seguir !== false });
+      console.log(`[links] ${urls.length} link(s) -> ${paginas.filter(x => !x.erro).length} página(s) lidas`);
+      return json(res, 200, { paginas });
     }
     if (p === '/api/projects' && req.method === 'GET') {
       const out = [];
