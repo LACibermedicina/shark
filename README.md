@@ -26,6 +26,21 @@ shark/
 └─ .github/workflows/deploy.yml   ← publica na VPS a cada push na main
 ```
 
+## AURA BOARD
+
+**https://shark.m3d.pro/board.html** (mesma senha do SHARK)
+
+Torre de controle estratégica do ecossistema m3d.pro para o conselho e a auditoria pré-IPO acompanharem o portfólio de projetos. Tudo cabe numa tela só, sem rolagem:
+
+- **Indicadores:** KPIs com mini gráficos (capex, ROI médio, runway e IPO Readiness Score).
+- **Três visões:** gráfico de bolhas risco × retorno, prontidão para IPO por projeto e matriz de risco.
+- **Simulador de cenário:** variação de capex e atraso do cronograma, que recalculam os números na hora.
+- **Projetos:** cards com painel lateral de detalhe.
+- **Modos:** apresentação para a sala do conselho, com rotação automática dos projetos, e modo calmo, com menos movimento.
+- **Idiomas:** português, inglês, espanhol, italiano e chinês, com bandeiras discretas.
+
+Um arquivo só: `server/public/board.html`. Os dados são fictícios, de demonstração.
+
 ## Produção (VPS 159.223.22.82)
 
 O deploy segue o mesmo modelo do APPET:
