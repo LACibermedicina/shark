@@ -26,17 +26,16 @@ shark/
 └─ .github/workflows/deploy.yml   ← publica na VPS a cada push na main
 ```
 
-## AURA BOARD (v0.1.0-alpha)
+## AURA HUB (v0.2.0-alpha)
 
 **https://shark.m3d.pro/board.html** (mesma senha do SHARK)
 
-Torre de controle de portfólio do ecossistema m3d.pro. O board começa **vazio**: você cadastra os projetos, importa os que já foram analisados no SHARK ou carrega o exemplo.
+Hub de gestão do Grupo M3D, com as **empresas** do grupo e os **projetos de cada empresa**.
 
-- **Minicards:** cada projeto tem um avatar 3D animado, cuja expressão acompanha a saúde do projeto.
-- **Linha do tempo:** ao passar o mouse, mostra o estado de cada projeto naquele mês, ilustrado pelo avatar.
-- **Indicadores e simulador:** KPIs com mini gráficos, bolhas risco × retorno, prontidão IPO, matriz de risco e simulador de cenário.
-- **Idiomas:** português, inglês, espanhol, chinês, hindi e italiano. O conteúdo que você cadastra é traduzido pela IA configurada no `.env`.
-- **Gravação:** o portfólio fica em `server/data/board.json` e entra no backup diário.
+- **Tela inicial:** compacta e numa tela só. Mostra os indicadores do grupo, os cards das empresas, os aplicativos do ecossistema, a atenção do Conselho, os próximos marcos e uma linha do tempo por empresa.
+- **Board da empresa:** clicando numa empresa, abre o board dela, com KPIs, bolhas risco × retorno, prontidão IPO, matriz de risco, simulador, minicards com avatar 3D e linha do tempo interativa.
+- **Identidade:** logo e cores do Grupo M3D. Seis idiomas, com tradução por IA do conteúdo cadastrado.
+- **Gravação:** tudo fica em `server/data/board.json`, que entra no backup diário.
 
 Um arquivo só: `server/public/board.html`. O histórico de mudanças está no `CHANGELOG.md`.
 

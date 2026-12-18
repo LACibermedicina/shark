@@ -2,7 +2,28 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
-## AURA BOARD
+## AURA HUB (antes AURA BOARD)
+
+### [0.2.0-alpha] — 2026-12-18
+#### Adicionado
+- **Hub do grupo:** o app virou um ecossistema de gestão de **empresas** e dos **projetos dentro de cada empresa**. A tela inicial é compacta, cabe numa tela só e reúne:
+  - indicadores do grupo: empresas, projetos, capex, ROI médio, prontidão IPO, runway consolidado e alertas críticos;
+  - um card por empresa, com ícone facetado, prontidão, projetos, capex, ROI, barra de saúde e os avatares dos projetos;
+  - os aplicativos do ecossistema: estudo de mercado (SHARK), portfólio do grupo, prontidão IPO, matriz de risco, importar do SHARK, nova empresa, novo projeto e configurações;
+  - a lista de atenção do Conselho e os próximos marcos (6 meses);
+  - a linha do tempo do grupo, com uma faixa por empresa; ao passar o mouse, mostra os projetos da empresa naquele mês.
+- **Cadastro de empresas:** nome, setor, país ou região, descrição, caixa e queima mensal (usados no runway), ícone (10 opções) e cor. Excluir uma empresa pede confirmação e remove os projetos dela.
+- **Board por empresa:** a trilha "Hub › empresa" e um seletor de empresa (ou "Todas as empresas") filtram o board. Na visão consolidada, os projetos mostram o selo da empresa.
+- **Projetos ligados a uma empresa:** o formulário pede a empresa, e a importação do SHARK pergunta para qual empresa os projetos vão.
+- **Identidade visual da logo do Grupo M3D:** a logo aparece no cabeçalho, os verdes da logo viraram a paleta (`#78c0a8` → `#0c6c66`), e os ícones facetados de empresa e de aplicativo seguem o estilo origami da marca.
+- **Nome do grupo** editável nas configurações.
+
+#### Alterado
+- O modelo de dados passou para a versão 2: os projetos antigos sem empresa vão automaticamente para uma "Empresa principal".
+- O runway passou a ser calculado com o caixa e a queima de cada empresa, ou com a soma delas na visão do grupo.
+- A tecla Esc no board volta ao hub.
+
+### [0.1.0-alpha] — 2026-12-18
 
 ### [0.1.0-alpha] — 2026-12-18
 #### Adicionado
