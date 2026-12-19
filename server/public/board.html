@@ -793,6 +793,14 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 @media(max-width:1100px){.pfs{grid-template-columns:minmax(0,1fr)}.pfa{display:flex}}
 @media(max-width:900px){.pfg{grid-template-columns:1fr 1fr}.pfpf{grid-template-columns:1fr}}
 .pfm{text-align:start;background:none;border:0;border-inline-start:2px dashed var(--line);border-radius:0;min-height:0;padding:0 0 0 7px;display:block;cursor:pointer}.pfm b{color:var(--mute)!important}.pfm:hover b{color:var(--b4)!important}
+
+/* excluir discreto no canto superior oposto à lâmpada */
+.dic .bdx{position:absolute;inset-inline-start:-5px;top:-5px;width:20px;height:20px;min-height:0;padding:0;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.15);color:var(--mute);opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s,background .15s,color .15s;z-index:2;cursor:pointer}
+.dic .bdx svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.4}
+.dic:hover .bdx,.dic.sel .bdx,.dic:focus-within .bdx{opacity:1;transform:scale(1)}
+.dic .bdx:hover,.dic .bdx:focus-visible{background:var(--red);color:#fff}
+.dic.drag .bdx,.ghost .bdx{display:none}
+@media(hover:none){.dic .bdx{opacity:0}.dic.sel .bdx{opacity:1;transform:scale(1)}}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
@@ -802,7 +810,7 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 
 <script>
 {
-const VERSION='0.7.0-alpha';
+const VERSION='0.7.1-alpha';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1740,8 +1748,8 @@ function relOf(r,parent){
 /* ---------- área de trabalho ---------- */
 function iconHtml(r,i){
  const o=RF(r),d=dk(),cl=`${S.dsel==r?'sel':''} ${S.flash==r?'flash':''}`,st=`animation-delay:${Math.min(i,20)*22}ms`;
- if(r[0]=='p'){const c=calc(o);return `<div class="dic p ${cl}" data-ref="${esc(r)}" tabindex="0" role="button" aria-label="${esc(tx(o,'name'))}" style="--h:${(o.ava&&o.ava.hue)??160};${st}"><div class="ico">${avaSized(o,c.mood,54)}${o.kind=='idea'?`<span class="bdg">${ic('bulb')}</span>`:''}<i class="dot" style="background:${COL[c.st]}"></i></div><b>${esc(tx(o,'name'))}</b><small>${esc(o.kind=='idea'?d.kIdea:d.kProj)} · ${brl(c.cost)}</small></div>`}
- if(r[0]=='c'){const s=coStats(o),w=s.h.crit?'crit':s.h.att?'att':'ok';return `<div class="dic c ${cl}" data-ref="${esc(r)}" tabindex="0" role="button" aria-label="${esc(o.name)}" style="${st}"><div class="ico">${facet(o,66)}${s.n?`<i class="dot" style="background:${COL[w]}"></i>`:''}</div><b>${esc(o.name)}</b><small>${esc(d.kCo)} · ${s.n} ${esc(t().projN)}</small></div>`}
+ if(r[0]=='p'){const c=calc(o);return `<div class="dic p ${cl}" data-ref="${esc(r)}" tabindex="0" role="button" aria-label="${esc(tx(o,'name'))}" style="--h:${(o.ava&&o.ava.hue)??160};${st}"><div class="ico"><button type="button" class="bdx" data-dk="delq" data-r="${esc(r)}" aria-label="${esc(pfl().del)}" title="${esc(pfl().del)}">${ic('x')}</button>${avaSized(o,c.mood,54)}${o.kind=='idea'?`<span class="bdg">${ic('bulb')}</span>`:''}<i class="dot" style="background:${COL[c.st]}"></i></div><b>${esc(tx(o,'name'))}</b><small>${esc(o.kind=='idea'?d.kIdea:d.kProj)} · ${brl(c.cost)}</small></div>`}
+ if(r[0]=='c'){const s=coStats(o),w=s.h.crit?'crit':s.h.att?'att':'ok';return `<div class="dic c ${cl}" data-ref="${esc(r)}" tabindex="0" role="button" aria-label="${esc(o.name)}" style="${st}"><div class="ico"><button type="button" class="bdx" data-dk="delq" data-r="${esc(r)}" aria-label="${esc(pfl().del)}" title="${esc(pfl().del)}">${ic('x')}</button>${facet(o,66)}${s.n?`<i class="dot" style="background:${COL[w]}"></i>`:''}</div><b>${esc(o.name)}</b><small>${esc(d.kCo)} · ${s.n} ${esc(t().projN)}</small></div>`}
  const m=groupModel(o);return `<div class="dic g ${cl}" data-ref="${esc(r)}" tabindex="0" role="button" aria-label="${esc(o.name)}" style="${st}"><div class="ico">${o.items.slice(0,4).map(x=>`<span>${mini(x,20)}</span>`).join('')}${m.nd?`<span class="bdg n" title="${esc(d.conflicts)}">${m.nd}</span>`:''}</div><b>${esc(o.name)}</b><small>${o.items.length} ${esc(d.members.toLowerCase())} · ${brl(m.cap)}</small></div>`;
 }
 function renderMDock(){
@@ -1801,7 +1809,7 @@ function addToGroup(r,gid){
 }
 (function(){
  const box=$('#icons');
- box.addEventListener('pointerdown',e=>{const el=e.target.closest('.dic');if(!el||e.button)return;if(e.pointerType!='mouse'&&!e.target.closest('.ico'))return;DR={el,ref:el.dataset.ref,x:e.clientX,y:e.clientY,on:false}});
+ box.addEventListener('pointerdown',e=>{const el=e.target.closest('.dic');if(!el||e.button||e.target.closest('.bdx'))return;if(e.pointerType!='mouse'&&!e.target.closest('.ico'))return;DR={el,ref:el.dataset.ref,x:e.clientX,y:e.clientY,on:false}});
  addEventListener('pointermove',e=>{
   if(!DR)return;
   if(!DR.on){if(Math.hypot(e.clientX-DR.x,e.clientY-DR.y)<7)return;DR.on=true;hcHide();clearTimeout(qlT);S.qlPin=false;DR.el.classList.add('drag');S.ql=null;placeQL();const g=document.createElement('div');g.className='ghost';g.innerHTML=DR.el.querySelector('.ico').outerHTML;document.body.append(g);DR.g=g}
@@ -1815,7 +1823,7 @@ function addToGroup(r,gid){
   if(d0.tg)dropOn(d0.ref,d0.tg.dataset.ref);else if(d0.ins)moveTo(d0.ref,d0.ins.dataset.ref,d0.after);
   else{const over=document.elementFromPoint(e.clientX,e.clientY);if(over&&over.closest('#icons'))moveTo(d0.ref,null,false)}};
  addEventListener('pointerup',end);addEventListener('pointercancel',end);
- document.addEventListener('dblclick',e=>{const el=e.target.closest('#icons .dic');if(el)openRef(el.dataset.ref,false)});
+ document.addEventListener('dblclick',e=>{if(e.target.closest('.bdx'))return;const el=e.target.closest('#icons .dic');if(el)openRef(el.dataset.ref,false)});
  document.addEventListener('change',e=>{const s=e.target.closest('select[data-addg]');if(s){addToGroup(s.dataset.addg,s.value);return}
   const gn=e.target.closest('input.gname');if(gn){const g=D.groups.find(x=>x.id==gn.dataset.gid);if(g&&gn.value.trim()){g.name=gn.value.trim().slice(0,60);persist();renderWin()}}});
  $('#spIn').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();spotGo()}});
@@ -1873,6 +1881,7 @@ function deskClick(e){
 function deskAct(act,el){
  const r=S.path&&S.path[S.path.length-1],o=RF(r),d=dk();
  if(act=='open')return openRef(el.dataset.r,false);
+ if(act=='delq')return delDlg(el.dataset.r);
  if(act=='spot')return focusSpot();
  if(act=='demo')return demo();
  if(act=='import')return importDlg();
