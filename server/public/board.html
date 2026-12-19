@@ -651,6 +651,38 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 .hcard .hi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hcard b{display:block;font-size:12.5px;line-height:1.25}
 .hcard span{font-size:11.5px;color:var(--ink2);line-height:1.35}
+
+/* entrada inteligente */
+.pvw.sm>div{width:min(1040px,calc(100vw - 24px))}
+.ei{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--b1),var(--b4));flex:none}
+.ei svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}.ei.big{width:42px;height:42px;border-radius:12px}.ei.big svg{width:22px;height:22px}
+.ents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ent{border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:grid;gap:5px;align-content:start;background:#fafcfb;opacity:.7;transition:opacity .2s,border-color .2s,box-shadow .2s}
+.ent.on{opacity:1;background:#fff;border-color:#bfe3d6;box-shadow:0 4px 14px rgba(14,138,112,.08)}
+.ent .eh{display:flex;align-items:center;gap:7px}.ent .eh b{font-size:13px}.ent .sp{flex:1}
+.ent .sw{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);cursor:pointer}.ent .sw input{accent-color:var(--b3);width:15px;height:15px}
+.ent .en{font-weight:600;font-size:14px;line-height:1.25}
+.ent .ekv{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--mute)}.ent .ekv b{display:block;font-family:"Geist Mono",monospace;font-size:12px;color:var(--ink)}
+.ent .ec{color:var(--mute);font-size:11px}
+.ent .ok{display:flex;gap:4px;align-items:center;color:var(--emd);font-size:11px}.ent .ok svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4}
+.ent .ew{list-style:none;margin:0;padding:0;display:grid;gap:3px}.ent .ew li{font-size:11px;background:#fffbeb;border:1px solid #fde9b8;color:#78350f;border-radius:7px;padding:3px 7px}
+.elink{display:flex;flex-wrap:wrap;gap:3px;background:var(--line2);border-radius:8px;padding:2px}.elink button{flex:1 1 auto;white-space:normal;text-align:center;line-height:1.2;padding:3px 6px!important;border:0;background:none;min-height:24px;font-size:11px;border-radius:6px;color:var(--mute);padding:0 6px}
+.elink button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+.pvb2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+.fxs{display:grid;gap:5px}.fxh{display:grid;gap:2px}.fxh b{font-size:12px}.fxh small{font-size:11px;color:var(--mute)}
+.fx{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:7px;align-items:center;padding:5px 6px;border-radius:10px;border:1px solid var(--line2);background:#fff}
+.fx.low{background:#fffbeb;border-color:#fde9b8}
+.fx .fl{display:grid;gap:1px;min-width:0}.fx .fl select{border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--ink);padding:0;min-height:20px;max-width:100%}
+.fx .fl small{font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fx.low .fl small{color:var(--ambd)}
+.fx input,.fx textarea{border:1px solid var(--line);border-radius:8px;min-height:30px;padding:4px 8px;font:inherit;font-size:12.5px;color:var(--ink);background:#fff;width:100%;min-width:0;resize:vertical}
+.fx .tg{display:flex;gap:2px;align-items:center}
+.fx .tg button{min-width:26px;min-height:26px;padding:0 6px;border-radius:7px;font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);background:#fff}
+.fx .tg button[aria-pressed=true]{background:var(--b3);border-color:var(--b3);color:#fff}
+.fx .tg button{width:auto;flex:none}.fx .tg .al{font-weight:500;font-size:10.5px}.fx .tg .rm{border-color:transparent;background:none;padding:0;min-width:22px;opacity:.5}.fx .tg .rm:hover{opacity:1}
+.fx .tg svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
+.addf{justify-self:start;min-height:28px;font-size:12px}
+.pvf .pri[disabled]{opacity:.5;pointer-events:none}
+@media(max-width:900px){.ents{grid-template-columns:minmax(0,1fr)}.pvb2{grid-template-columns:minmax(0,1fr)}.fx{grid-template-columns:minmax(0,1fr) auto}.fx input,.fx textarea{grid-column:1/-1;grid-row:2}}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
@@ -660,7 +692,7 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 
 <script>
 {
-const VERSION='0.4.1-alpha';
+const VERSION='0.4.2-alpha';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1765,7 +1797,7 @@ function winP(p){
  const est=idea?` <em>${esc(d.est)}</em>`:'';
  const ph=[0,1,2,3].map(i=>({l:t().ph[i],s:c.s0+F[i]*dur,e:c.s0+F[i+1]*dur-1,c:i<cur?'#9fd6c3':i==cur?'var(--b3)':'#dfe7e3'}));
  const ms=(p.ms||[]).map((m,i)=>({m:mIdx(m.d),l:txM(p,i)})).filter(x=>x.m!=null);
- return `<div class="wc s12 idn">${avaSized(p,c.mood,60)}<div class="idt"><div class="tags"><span class="tag k">${esc(idea?d.kIdea:d.kProj)}</span><span class="tag">${esc(t().pillars[p.pil])}</span><span class="tag" style="color:${COL[c.st]};border-color:${COL[c.st]}55">${esc(t().st[c.st])}</span>${co?`<span class="tag">${facet(co,14)}${esc(co.name)}</span>`:''}${p.sector?`<span class="tag">${esc(p.sector)}${p.region?' · '+esc(p.region):''}</span>`:''}</div><p>${esc(tx(p,'sum')||'')}</p><small>${p.owner?esc(t().owner)+': '+esc(p.owner)+' · ':''}${esc(mLabel(c.s0))} → ${esc(mLabel(c.e0))}</small></div>${kts([[K.budget,brl(c.cost),idea?d.est:''],[K.spent,fmt(c.burn*100,0)+'%',brl(p.spent)],[K.roi,fmt(c.roiS,0)+'%'+est,'',c.roiS>=25?'good':''],[K.risk,Math.round(c.riskS),'',c.riskS>=72?'bad':c.riskS>=50?'mid':''],[K.ready,Math.round(c.readyS)+'<small style="display:inline">/100</small>'],[K.comp,Math.round(c.compS)+'%'],[t().pl.invest,brl(sumInv(L)),L.length+' '+t().pl.steps]])}</div>`
+ return `<div class="wc s12 idn">${avaSized(p,c.mood,60)}<div class="idt"><div class="tags"><span class="tag k">${esc(idea?d.kIdea:d.kProj)}</span><span class="tag">${esc(t().pillars[p.pil])}</span><span class="tag" style="color:${COL[c.st]};border-color:${COL[c.st]}55">${esc(t().st[c.st])}</span>${co?`<span class="tag">${facet(co,14)}${esc(co.name)}</span>`:''}${p.sector?`<span class="tag">${esc(p.sector)}${p.region?' · '+esc(p.region):''}</span>`:''}</div><p>${esc(tx(p,'sum')||'')}</p>${(p.notes||[]).length?`<div class="chips">${p.notes.slice(0,5).map(n=>`<span title="${esc(n.v)}">${esc(n.l?n.l+': ':'')}${esc(String(n.v).slice(0,48))}</span>`).join('')}</div>`:''}<small>${p.owner?esc(t().owner)+': '+esc(p.owner)+' · ':''}${esc(mLabel(c.s0))} → ${esc(mLabel(c.e0))}</small></div>${kts([[K.budget,brl(c.cost),idea?d.est:''],[K.spent,fmt(c.burn*100,0)+'%',brl(p.spent)],[K.roi,fmt(c.roiS,0)+'%'+est,'',c.roiS>=25?'good':''],[K.risk,Math.round(c.riskS),'',c.riskS>=72?'bad':c.riskS>=50?'mid':''],[K.ready,Math.round(c.readyS)+'<small style="display:inline">/100</small>'],[K.comp,Math.round(c.compS)+'%'],[t().pl.invest,brl(sumInv(L)),L.length+' '+t().pl.steps]])}</div>`
 
  +card('s5','coins',d.chBurn,`${cv('burn','b',{p:c})}<div class="lg"><span><i class="d"></i>${esc(d.planned)}</span><span><i></i>${esc(d.actual)}</span><span><i class="o"></i>${esc(t().today)}</span></div>`,brl(c.cost))
  +card('s4','flag',d.chTL,cv('gantt','t',{rows:ph,ms,msl:d.ms}),t().ph[clamp(cur,0,3)]||'')
@@ -1776,7 +1808,7 @@ function winP(p){
 function winC(c){
  const s=coStats(c),d=dk(),K=d.kpi,run=c.burn>0?c.cash/c.burn:null,L=[...stepsOfCompany(c),...D.projects.filter(p=>p.companyId==c.id).flatMap(stepsOfProject)],remain=s.L.reduce((a,p)=>a+Math.max(0,p.cost-p.spent),0);
  const pil=[1,2,3,4].map(i=>({l:t().pillars[i],v:s.L.filter(p=>p.pil==i).reduce((a,p)=>a+p.cost,0),c:PCOL[i]})).filter(x=>x.v>0);
- return `<div class="wc s12 idn">${facet(c,60)}<div class="idt"><div class="tags"><span class="tag k">${esc(d.kCo)}</span>${c.sector?`<span class="tag">${esc(c.sector)}</span>`:''}${c.region?`<span class="tag">${esc(c.region)}</span>`:''}</div><p>${esc(c.desc||'')}</p></div>${kts([[K.projects,s.n],[K.cap,s.n?brl(s.cap):'—'],[K.roi,s.n?fmt(s.roi,0)+'%':'—'],[K.ready,s.n?Math.round(s.ready)+'<small style="display:inline">/100</small>':'—'],[K.cash,brl(c.cash||0)],[K.run,run!=null?fmt(run,0)+' '+d.months:'—','',run!=null&&run<18?'mid':''],[t().pl.invest,brl(companyPlanTotal(c)),L.length+' '+t().pl.steps]])}</div>`
+ return `<div class="wc s12 idn">${facet(c,60)}<div class="idt"><div class="tags"><span class="tag k">${esc(d.kCo)}</span>${c.sector?`<span class="tag">${esc(c.sector)}</span>`:''}${c.region?`<span class="tag">${esc(c.region)}</span>`:''}</div><p>${esc(c.desc||'')}</p>${(c.notes||[]).length?`<div class="chips">${c.notes.slice(0,5).map(n=>`<span title="${esc(n.v)}">${esc(n.l?n.l+': ':'')}${esc(String(n.v).slice(0,48))}</span>`).join('')}</div>`:''}</div>${kts([[K.projects,s.n],[K.cap,s.n?brl(s.cap):'—'],[K.roi,s.n?fmt(s.roi,0)+'%':'—'],[K.ready,s.n?Math.round(s.ready)+'<small style="display:inline">/100</small>':'—'],[K.cash,brl(c.cash||0)],[K.run,run!=null?fmt(run,0)+' '+d.months:'—','',run!=null&&run<18?'mid':''],[t().pl.invest,brl(companyPlanTotal(c)),L.length+' '+t().pl.steps]])}</div>`
  +card('s4 lst','folder',d.chProj,`<ul class="wl2">${s.L.sort((a,b)=>b.cost-a.cost).map(p=>`<li data-ref="p:${esc(p.id)}">${avatar(p,p.mood)}<span style="min-width:0"><b>${esc(tx(p,'name'))}</b><small>${esc(t().pillars[p.pil])} · ${esc(t().st[p.st])}</small></span><span class="v">${brl(p.cost)}<small> · ${fmt(p.roiS,0)}%</small></span></li>`).join('')||`<li style="color:var(--mute)">—</li>`}</ul>`,s.n||'')
  +card('s4','layers',d.chPil,cv('donut','d',{parts:pil}))
  +card('s4','drop',d.chCash,`${cv('cash','c',{cash:+c.cash||0,burn:+c.burn||0,remain})}<div class="lg"><span><i></i>${esc(K.cash)}</span><span><i class="r"></i>${esc(d.withPlan)}</span></div>`,run!=null?fmt(run,0)+' '+d.months:'')
@@ -1850,67 +1882,138 @@ async function spotGo(){
  try{
   if(urls.length&&ST.kind=='server'){hint.textContent=d.reading;try{const r=await fetch('api/ler-links',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({urls,seguir:true})});if(r.ok)pages=((await r.json()).paginas||[]).filter(p=>!p.erro&&p.texto)}catch(e){}if(!pages.length)toast(d.linkFail)}
   hint.textContent=d.thinking;
-  const kind=S.spK||'auto',kindTxt={auto:'uma ideia, um projeto ou uma empresa (decida pelo texto)',idea:'uma IDEIA de negócio ainda não executada',project:'um PROJETO em execução ou planejado',company:'uma EMPRESA'}[kind];
+  const kind=S.spK||'auto';
   const refTxt=refs.map(x=>{const o=RF(x.r);return x.r[0]=='p'?{tipo:'projeto',nome:x.n,orcamento_mi:o.budget,roi:o.roi,risco:o.risk,inicio:o.start,fim:o.end,resumo:tx(o,'sum')}:{tipo:'empresa',nome:x.n,setor:o.sector,regiao:o.region,caixa_mi:o.cash,queima_mensal_mi:o.burn,projetos:coStats(o).n}});
   const site=pages.map(p=>`# ${p.titulo||p.url}\n${p.descricao||''}\n${String(p.texto).slice(0,3500)}`).join('\n\n').slice(0,9000);
-  const prompt=`Você é analista de mercado e de investimentos de um grupo que se prepara para IPO. A partir da ENTRADA, monte o PERFIL e um ESTUDO DE MERCADO enxuto de ${kindTxt}. Quando um valor não for informado, estime um valor plausível e coerente (dinheiro em milhões de reais) e liste em "faltando" o que precisa ser confirmado e como obter cada informação. Escreva todos os textos em ${LNAME[S.lang]}. Hoje é ${mStr(Math.floor(TODAY))}. pilar: 1 ${T.en.pillars[1]}, 2 ${T.en.pillars[2]}, 3 ${T.en.pillars[3]}, 4 ${T.en.pillars[4]}. risco, prontidao e conformidade de 0 a 100; risco_regulatorio 0 baixo, 1 médio, 2 alto. Para empresa, preencha caixa_mi e queima_mensal_mi. Responda SOMENTE com JSON válido:
-{"tipo":"ideia|projeto|empresa","nome":"","setor":"","regiao":"","resumo":"2 frases","tese":"1 frase","pilar":1,"orcamento_mi":0,"realizado_mi":0,"inicio":"AAAA-MM","fim":"AAAA-MM","roi":0,"risco":0,"prontidao":0,"conformidade":0,"risco_regulatorio":1,"responsavel":"","riscos":[{"texto":"","critico":false}],"marcos":[{"data":"AAAA-MM","texto":""}],"caixa_mi":0,"queima_mensal_mi":0,"estudo":{"mercado_alvo":"","tam_mi":0,"sam_mi":0,"som_mi":0,"crescimento_aa":0,"publico":"","concorrentes":[{"nome":"","diferencial":""}],"canais":[""],"proximos_passos":[""],"perguntas_investidor":[""]},"faltando":[{"campo":"","como_obter":""}]}
-
-ENTRADA:
-${txt}${site?`\n\nCONTEÚDO DO SITE:\n${site}`:''}${refTxt.length?`\n\nREFERÊNCIAS DO PORTFÓLIO (use como base de comparação de valores):\n${JSON.stringify(refTxt)}`:''}`;
-  let prof=null;try{const x=await askAI(prompt),m=x.match(/\{[\s\S]*\}/);prof=JSON.parse(m[0])}catch(e){}
-  if(!prof||typeof prof!='object'){prof={tipo:kind=='company'?'empresa':kind=='project'?'projeto':'ideia',nome:txt.replace(/https?:\/\/\S+/g,'').trim().split(/\s+/).slice(0,6).join(' ')||'Nova ideia',resumo:txt.slice(0,400)};toast(d.noAI)}
-  preview(prof,{txt,urls,refs,pages:pages.length});
+  const prompt=smartPrompt(txt,site,refTxt,kind);
+  let raw=null;try{const x=await askAI(prompt),m=x.match(/\{[\s\S]*\}/);raw=JSON.parse(m[0])}catch(e){}
+  if(!raw||typeof raw!='object'){raw=null;toast(d.noAI)}
+  preview(raw,{txt,urls,refs,pages:pages.length});
  }finally{sp.classList.remove('busy');hint.classList.remove('busy');hint.textContent=deskRefs().length>1?d.dragHint:''}
 }
-function preview(prof,ctx){
- const d=dk(),F=d.f,box=document.createElement('div');box.className='dlg pvw';
- let kind=/empresa|company/i.test(prof.tipo)?'company':/projeto|project/i.test(prof.tipo)?'project':'idea';
- if(S.spK&&S.spK!='auto')kind=S.spK;
- const st=prof.estudo||{},s0=Math.floor(TODAY),ini=ym(prof.inicio,mStr(s0+1)),fim=ym(prof.fim,mStr(s0+13));
- const mk=[[d.tam,+st.tam_mi||0],[d.sam,+st.sam_mi||0],[d.som,+st.som_mi||0]].filter(x=>x[1]>0),mx=Math.max(1,...mk.map(x=>x[1]));
+/* ---------- entrada inteligente: dados extraídos, classificados por destino e conferidos pelo usuário ---------- */
+const FKEYS=['nome','setor','regiao','resumo','tese','pilar','orcamento_mi','realizado_mi','inicio','fim','roi','risco','prontidao','conformidade','risco_regulatorio','responsavel','caixa_mi','queima_mensal_mi','nota'];
+const TGT=['empresa','projeto','ideia'];
+const NA={empresa:['pilar','orcamento_mi','realizado_mi','inicio','fim','roi','risco','prontidao','conformidade','risco_regulatorio'],projeto:['caixa_mi','queima_mensal_mi'],ideia:['caixa_mi','queima_mensal_mi']};
+const NUMF=['orcamento_mi','realizado_mi','roi','risco','prontidao','conformidade','risco_regulatorio','caixa_mi','queima_mensal_mi','pilar'];
+const SM={
+pt:{title:'Confira os dados interpretados',facts:'Dados encontrados',hint:'Cada dado foi classificado automaticamente. Toque em E (empresa), P (projeto) ou I (ideia) para corrigir; um dado pode valer para mais de um. Amarelo = conferir.',E:'E',P:'P',I:'I',all:'Todos',add:'Adicionar dado',k:{empresa:'Empresa',projeto:'Projeto',ideia:'Ideia'},create:'Criar',skip:'Não criar',link:'Vincular a {x}',asNew:'Criar como nova',orig:{texto:'texto',site:'site',referencia:'referência',estimado:'estimado'},wNA:'{f} não costuma valer para {k}.',wDup:'{f} tem dois valores em {k}; vale o primeiro.',wDates:'Término antes do início.',wIdeaSpent:'Ideia com valor já realizado: talvez seja um projeto.',wNoName:'Sem nome; será usado "{n}".',wLink:'Projeto e ideia serão ligados à empresa.',low:'conferir',none:'Nenhum dado classificado aqui.',make:'Criar {n} item(ns)',f:{nome:'Nome',setor:'Setor',regiao:'Região',resumo:'Resumo',tese:'Tese',pilar:'Pilar (1-4)',orcamento_mi:'Orçamento (R$ mi)',realizado_mi:'Realizado (R$ mi)',inicio:'Início (AAAA-MM)',fim:'Término (AAAA-MM)',roi:'ROI (%)',risco:'Risco (0-100)',prontidao:'Prontidão IPO (0-100)',conformidade:'Conformidade (%)',risco_regulatorio:'Risco regulatório (0-2)',responsavel:'Responsável',caixa_mi:'Caixa (R$ mi)',queima_mensal_mi:'Queima mensal (R$ mi)',nota:'Nota'}},
+en:{title:'Check the interpreted data',facts:'Data found',hint:'Each data point was classified automatically. Tap C (company), P (project) or I (idea) to fix it; one data point can apply to more than one. Yellow = check.',E:'C',P:'P',I:'I',all:'All',add:'Add data',k:{empresa:'Company',projeto:'Project',ideia:'Idea'},create:'Create',skip:'Skip',link:'Link to {x}',asNew:'Create as new',orig:{texto:'text',site:'website',referencia:'reference',estimado:'estimated'},wNA:'{f} does not usually apply to {k}.',wDup:'{f} has two values in {k}; the first one is used.',wDates:'End before start.',wIdeaSpent:'Idea with money already spent: maybe it is a project.',wNoName:'No name; "{n}" will be used.',wLink:'Project and idea will be linked to the company.',low:'check',none:'No data classified here.',make:'Create {n} item(s)',f:{nome:'Name',setor:'Sector',regiao:'Region',resumo:'Summary',tese:'Thesis',pilar:'Pillar (1-4)',orcamento_mi:'Budget (R$ m)',realizado_mi:'Spent (R$ m)',inicio:'Start (YYYY-MM)',fim:'End (YYYY-MM)',roi:'ROI (%)',risco:'Risk (0-100)',prontidao:'IPO readiness (0-100)',conformidade:'Compliance (%)',risco_regulatorio:'Regulatory risk (0-2)',responsavel:'Owner',caixa_mi:'Cash (R$ m)',queima_mensal_mi:'Monthly burn (R$ m)',nota:'Note'}},
+es:{title:'Revisa los datos interpretados',facts:'Datos encontrados',hint:'Cada dato se clasificó automáticamente. Toca E (empresa), P (proyecto) o I (idea) para corregir; un dato puede valer para más de uno. Amarillo = revisar.',E:'E',P:'P',I:'I',all:'Todos',add:'Agregar dato',k:{empresa:'Empresa',projeto:'Proyecto',ideia:'Idea'},create:'Crear',skip:'No crear',link:'Vincular a {x}',asNew:'Crear como nueva',orig:{texto:'texto',site:'sitio',referencia:'referencia',estimado:'estimado'},wNA:'{f} no suele aplicar a {k}.',wDup:'{f} tiene dos valores en {k}; vale el primero.',wDates:'Fin antes del inicio.',wIdeaSpent:'Idea con gasto ya ejecutado: quizá sea un proyecto.',wNoName:'Sin nombre; se usará "{n}".',wLink:'El proyecto y la idea quedarán vinculados a la empresa.',low:'revisar',none:'Ningún dato clasificado aquí.',make:'Crear {n} ítem(s)',f:{nome:'Nombre',setor:'Sector',regiao:'Región',resumo:'Resumen',tese:'Tesis',pilar:'Pilar (1-4)',orcamento_mi:'Presupuesto (R$ mi)',realizado_mi:'Ejecutado (R$ mi)',inicio:'Inicio (AAAA-MM)',fim:'Fin (AAAA-MM)',roi:'ROI (%)',risco:'Riesgo (0-100)',prontidao:'Preparación IPO (0-100)',conformidade:'Cumplimiento (%)',risco_regulatorio:'Riesgo regulatorio (0-2)',responsavel:'Responsable',caixa_mi:'Caja (R$ mi)',queima_mensal_mi:'Quema mensual (R$ mi)',nota:'Nota'}},
+zh:{title:'核对解析出的数据',facts:'找到的数据',hint:'每条数据已自动分类。点击 公(公司)、项(项目) 或 想(想法) 进行更正；一条数据可属于多个。黄色 = 需核对。',E:'公',P:'项',I:'想',all:'全部',add:'添加数据',k:{empresa:'公司',projeto:'项目',ideia:'想法'},create:'创建',skip:'不创建',link:'关联到 {x}',asNew:'作为新公司创建',orig:{texto:'文字',site:'网站',referencia:'参考',estimado:'估算'},wNA:'{f} 通常不适用于{k}。',wDup:'{k}中 {f} 有两个值；采用第一个。',wDates:'结束早于开始。',wIdeaSpent:'想法已有支出：可能是项目。',wNoName:'无名称；将使用“{n}”。',wLink:'项目和想法将关联到该公司。',low:'核对',none:'此处没有已分类的数据。',make:'创建 {n} 个条目',f:{nome:'名称',setor:'行业',regiao:'地区',resumo:'摘要',tese:'投资逻辑',pilar:'支柱 (1-4)',orcamento_mi:'预算（百万雷亚尔）',realizado_mi:'已支出（百万雷亚尔）',inicio:'开始 (YYYY-MM)',fim:'结束 (YYYY-MM)',roi:'ROI (%)',risco:'风险 (0-100)',prontidao:'IPO 就绪度 (0-100)',conformidade:'合规 (%)',risco_regulatorio:'监管风险 (0-2)',responsavel:'负责人',caixa_mi:'现金（百万雷亚尔）',queima_mensal_mi:'月消耗（百万雷亚尔）',nota:'备注'}},
+hi:{title:'व्याख्या किए गए डेटा की जाँच करें',facts:'मिला डेटा',hint:'हर डेटा अपने आप वर्गीकृत हुआ है। सुधारने के लिए कं (कंपनी), प (परियोजना) या वि (विचार) दबाएँ; एक डेटा कई पर लागू हो सकता है। पीला = जाँचें।',E:'कं',P:'प',I:'वि',all:'सभी',add:'डेटा जोड़ें',k:{empresa:'कंपनी',projeto:'परियोजना',ideia:'विचार'},create:'बनाएँ',skip:'न बनाएँ',link:'{x} से जोड़ें',asNew:'नई के रूप में बनाएँ',orig:{texto:'पाठ',site:'वेबसाइट',referencia:'संदर्भ',estimado:'अनुमानित'},wNA:'{f} आमतौर पर {k} पर लागू नहीं होता।',wDup:'{k} में {f} के दो मान; पहला लिया जाएगा।',wDates:'अंत आरंभ से पहले।',wIdeaSpent:'विचार पर पहले से ख़र्च: शायद यह परियोजना है।',wNoName:'नाम नहीं; "{n}" उपयोग होगा।',wLink:'परियोजना और विचार कंपनी से जुड़ेंगे।',low:'जाँचें',none:'यहाँ कोई डेटा वर्गीकृत नहीं।',make:'{n} आइटम बनाएँ',f:{nome:'नाम',setor:'क्षेत्र',regiao:'इलाका',resumo:'सारांश',tese:'निवेश तर्क',pilar:'स्तंभ (1-4)',orcamento_mi:'बजट (R$ मि.)',realizado_mi:'ख़र्च (R$ मि.)',inicio:'आरंभ (YYYY-MM)',fim:'अंत (YYYY-MM)',roi:'ROI (%)',risco:'जोखिम (0-100)',prontidao:'IPO तैयारी (0-100)',conformidade:'अनुपालन (%)',risco_regulatorio:'नियामक जोखिम (0-2)',responsavel:'ज़िम्मेदार',caixa_mi:'नकदी (R$ मि.)',queima_mensal_mi:'मासिक ख़र्च (R$ मि.)',nota:'नोट'}},
+it:{title:'Controlla i dati interpretati',facts:'Dati trovati',hint:'Ogni dato è stato classificato automaticamente. Tocca A (azienda), P (progetto) o I (idea) per correggere; un dato può valere per più di uno. Giallo = da controllare.',E:'A',P:'P',I:'I',all:'Tutti',add:'Aggiungi dato',k:{empresa:'Azienda',projeto:'Progetto',ideia:'Idea'},create:'Crea',skip:'Non creare',link:'Collega a {x}',asNew:'Crea come nuova',orig:{texto:'testo',site:'sito',referencia:'riferimento',estimado:'stimato'},wNA:'{f} di solito non vale per {k}.',wDup:'{f} ha due valori in {k}; vale il primo.',wDates:'Fine prima dell’inizio.',wIdeaSpent:'Idea con spesa già sostenuta: forse è un progetto.',wNoName:'Senza nome; sarà usato "{n}".',wLink:'Progetto e idea saranno collegati all’azienda.',low:'controlla',none:'Nessun dato classificato qui.',make:'Crea {n} elemento/i',f:{nome:'Nome',setor:'Settore',regiao:'Regione',resumo:'Sintesi',tese:'Tesi',pilar:'Pilastro (1-4)',orcamento_mi:'Budget (R$ mln)',realizado_mi:'Speso (R$ mln)',inicio:'Inizio (AAAA-MM)',fim:'Fine (AAAA-MM)',roi:'ROI (%)',risco:'Rischio (0-100)',prontidao:'Prontezza IPO (0-100)',conformidade:'Conformità (%)',risco_regulatorio:'Rischio normativo (0-2)',responsavel:'Responsabile',caixa_mi:'Cassa (R$ mln)',queima_mensal_mi:'Consumo mensile (R$ mln)',nota:'Nota'}}};
+const sm=()=>({...SM.en,...(SM[S.lang]||{})});
+const SMART_SCHEMA=`{"dados":[{"campo":"${FKEYS.join('|')}","rotulo":"rótulo curto (só para nota)","valor":"texto ou número","alvos":["empresa","projeto","ideia"],"origem":"texto|site|referencia|estimado","confianca":0.9}],"riscos":[{"texto":"","critico":false}],"marcos":[{"data":"AAAA-MM","texto":""}],"estudo":{"mercado_alvo":"","tam_mi":0,"sam_mi":0,"som_mi":0,"crescimento_aa":0,"publico":"","concorrentes":[{"nome":"","diferencial":""}],"canais":[""]},"faltando":[{"campo":"","como_obter":""}]}`;
+function smartPrompt(txt,site,refTxt,kind){
+ const hint={auto:'Decida pelo texto quais entidades existem: pode haver uma empresa, um projeto e/ou uma ideia ao mesmo tempo.',idea:'O usuário indicou que o foco é uma IDEIA.',project:'O usuário indicou que o foco é um PROJETO.',company:'O usuário indicou que o foco é uma EMPRESA.'}[kind];
+ return `Você é analista de dados de um grupo que se prepara para IPO. Extraia da ENTRADA todos os dados úteis e CLASSIFIQUE cada um pela entidade a que pertence: "empresa" (a organização: caixa, queima, setor, região), "projeto" (iniciativa em execução ou planejada: orçamento, datas, ROI, risco) ou "ideia" (oportunidade ainda não executada). Um dado pode valer para mais de uma entidade (ex.: setor e região valem para todas). ${hint}
+Regras: um dado "nome" para cada entidade identificada (alvos com só aquela entidade); dinheiro em milhões de reais; datas AAAA-MM; pilar 1 ${T.en.pillars[1]}, 2 ${T.en.pillars[2]}, 3 ${T.en.pillars[3]}, 4 ${T.en.pillars[4]}; risco, prontidao e conformidade de 0 a 100; risco_regulatorio 0, 1 ou 2. Quando faltar um número essencial (orçamento, datas, ROI, risco; caixa e queima para empresa), estime um valor plausível com origem "estimado" e confianca baixa. Use "nota" para fatos úteis que não cabem nos outros campos (clientes, equipe, tração, diferenciais), com um rótulo curto. Monte também um estudo de mercado enxuto e liste em "faltando" o que confirmar e como obter. Escreva os textos em ${LNAME[S.lang]}. Hoje é ${mStr(Math.floor(TODAY))}. Responda SOMENTE com JSON válido:
+${SMART_SCHEMA}
+
+ENTRADA:
+${txt}${site?`\n\nCONTEÚDO DO SITE:\n${site}`:''}${refTxt.length?`\n\nREFERÊNCIAS DO PORTFÓLIO (podem ser a empresa citada; use para comparar valores):\n${JSON.stringify(refTxt)}`:''}`;
+}
+// classificação de reserva quando a IA não define os alvos ou não está disponível
+function autoTargets(campo,kind,has){
+ const main=kind=='company'?'empresa':kind=='project'?'projeto':kind=='idea'?'ideia':(has.projeto?'projeto':has.ideia?'ideia':has.empresa?'empresa':'ideia');
+ if(campo=='caixa_mi'||campo=='queima_mensal_mi')return['empresa'];
+ if(['setor','regiao'].includes(campo))return TGT.filter(k=>has[k]).length?TGT.filter(k=>has[k]):[main];
+ if(NA.empresa.includes(campo))return[main=='empresa'?(has.projeto?'projeto':'ideia'):main];
+ return[main];
+}
+function normFacts(raw,kind,txt){
+ let F=(Array.isArray(raw&&raw.dados)?raw.dados:[]).map(x=>({campo:FKEYS.includes(x.campo)?x.campo:'nota',rotulo:String(x.rotulo||''),valor:x.valor==null?'':String(x.valor),alvos:(Array.isArray(x.alvos)?x.alvos:[x.alvos]).map(a=>String(a||'').toLowerCase()).map(a=>a.startsWith('emp')||a.startsWith('comp')?'empresa':a.startsWith('proj')?'projeto':a.startsWith('ide')?'ideia':a=='todos'||a=='all'?'*':'').filter(Boolean),origem:['texto','site','referencia','estimado'].includes(x.origem)?x.origem:'texto',conf:clamp(numv(x.confianca,.7),0,1)})).filter(x=>x.valor!=='');
+ if(!F.length&&raw&&typeof raw=='object'&&raw.nome){// formato antigo (perfil único)
+  const k=/empresa|company/i.test(raw.tipo)?'empresa':/projeto|project/i.test(raw.tipo)?'projeto':'ideia';
+  F=FKEYS.filter(f=>raw[f]!=null&&raw[f]!==''&&f!='nota').map(f=>({campo:f,rotulo:'',valor:String(raw[f]),alvos:[k],origem:'texto',conf:.7}));
+ }
+ if(!F.length){// sem IA: extrai o que der do texto
+  const nm=txt.replace(/https?:\/\/\S+/g,'').trim().split(/\s+/).slice(0,6).join(' ')||'Nova ideia',k=kind=='company'?'empresa':kind=='project'?'projeto':'ideia';
+  F.push({campo:'nome',rotulo:'',valor:nm,alvos:[k],origem:'texto',conf:.4},{campo:'resumo',rotulo:'',valor:txt.slice(0,400),alvos:[k],origem:'texto',conf:.6});
+  const m=txt.match(/R\$\s?([\d.,]+)\s?(bi|mi|milh|mil)?/i);if(m){let v=parseFloat(m[1].replace(/\./g,'').replace(',','.'));v=/bi/i.test(m[2]||'')?v*1000:/mil$/i.test(m[2]||'')?v/1000:/mi|milh/i.test(m[2]||'')?v:v/1e6;F.push({campo:k=='empresa'?'caixa_mi':'orcamento_mi',rotulo:'',valor:String(+v.toFixed(2)),alvos:[k],origem:'texto',conf:.5})}
+ }
+ const has={};F.forEach(x=>x.alvos.forEach(a=>{if(a!='*')has[a]=1}));
+ F.forEach(x=>{if(x.alvos.includes('*'))x.alvos=TGT.filter(k=>has[k]).length?TGT.filter(k=>has[k]):['ideia'];if(!x.alvos.length)x.alvos=autoTargets(x.campo,kind,has)});
+ return F;
+}
+function factsOf(F,k){const o={},dup=[];for(const x of F)if(x.alvos.includes(k)){if(x.campo=='nota')continue;if(o[x.campo]==null)o[x.campo]=x.valor;else if(String(o[x.campo]).trim()!=String(x.valor).trim())dup.push(x.campo)}return{o,dup,notes:F.filter(x=>x.campo=='nota'&&x.alvos.includes(k)).map(x=>({l:x.rotulo,v:x.valor})),n:F.filter(x=>x.alvos.includes(k)).length}}
+function preview(raw,ctx){
+ const d=dk(),q=sm(),box=document.createElement('div');box.className='dlg pvw sm';
+ const F=normFacts(raw,S.spK||'auto',ctx.txt),st=(raw&&raw.estudo)||{},miss=(raw&&raw.faltando)||[];
+ const on={},link={};TGT.forEach(k=>{const f=factsOf(F,k);on[k]=!!(f.o.nome||f.n>=2)});
+ const exist=nm=>D.companies.find(c=>c.name.trim().toLowerCase()==String(nm||'').trim().toLowerCase());
+ { const e=exist(factsOf(F,'empresa').o.nome);if(e)link.empresa=e.id; }
+ const icon={empresa:'building',projeto:'folder',ideia:'bulb'};
  const draw=()=>{
-  box.innerHTML=`<div><div class="pvh">${kind=='company'?facet({hue:hash(prof.nome||'x')%360,icon:coIcon(prof.setor)},52):avaSized({id:'pv',ava:{hue:hash(prof.nome||'x')%360,shape:hash(prof.nome||'x')%3},pil:+prof.pilar||1},'plan',52)}<div><h3>${esc(d.prevT)}</h3><small>${ctx.pages?`${ctx.pages} ${ctx.pages>1?'páginas':'página'} · `:''}${ctx.refs.length?esc(fill(d.ref,{x:ctx.refs.map(x=>x.n).join(', ')})):''}</small></div></div>
-  <div class="pvb"><div class="fm">
-   <label class="full">${esc(d.kind)}<span class="seg2">${[['idea',d.kIdea],['project',d.kProj],['company',d.kCo]].map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${kind==k}">${esc(l)}</button>`).join('')}</span></label>
-   <label class="full">${esc(F.name)}<input data-f="nome" value="${esc(prof.nome||'')}" maxlength="80"></label>
-   ${kind!='company'?`<label class="full">${esc(F.co)}<select data-f="co"><option value="">— ${esc(d.noCo)} —</option>${D.companies.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>`:''}
-   <label>${esc(F.sector)}<input data-f="setor" value="${esc(prof.setor||'')}"></label><label>${esc(F.region)}<input data-f="regiao" value="${esc(prof.regiao||'')}"></label>
-   ${kind=='company'?`<label>${esc(F.cash)}<input data-f="caixa" type="number" step="0.1" value="${numv(prof.caixa_mi,0)}"></label><label>${esc(F.burn)}<input data-f="queima" type="number" step="0.1" value="${numv(prof.queima_mensal_mi,0)}"></label>`
-   :`<label>${esc(F.budget)}<input data-f="orc" type="number" step="0.1" value="${numv(prof.orcamento_mi,0)}"></label><label>${esc(F.pil)}<select data-f="pil">${[1,2,3,4].map(i=>`<option value="${i}" ${(+prof.pilar||1)==i?'selected':''}>${esc(t().pillars[i])}</option>`).join('')}</select></label><label>${esc(F.start)}<input data-f="ini" type="month" value="${ini}"></label><label>${esc(F.end)}<input data-f="fim" type="month" value="${fim}"></label>`}
-   <label class="full">${esc(F.sum)}<textarea data-f="resumo">${esc(prof.resumo||'')}</textarea></label>
-  </div><div class="pvs"><h4>${esc(d.study)}${st.mercado_alvo?' · '+esc(st.mercado_alvo):''}</h4>
-   ${mk.length?`<div class="mk3">${mk.map(([l,v])=>`<div><span>${esc(l)}</span><i style="width:${Math.max(4,Math.sqrt(v/mx)*100)}%"></i><b>${brl(v)}</b></div>`).join('')}</div>`:''}
-   ${st.crescimento_aa?`<small>+${fmt(+st.crescimento_aa,0)}% ${esc(d.growth)}</small>`:''}
-   ${st.publico?`<small><b>${esc(d.audience)}:</b> ${esc(st.publico)}</small>`:''}
+  const ents=TGT.map(k=>{const f=factsOf(F,k),nm=f.o.nome||'',w=[];
+   F.forEach(x=>{if(x.alvos.includes(k)&&NA[k].includes(x.campo))w.push(fill(q.wNA,{f:q.f[x.campo],k:q.k[k]}))});
+   [...new Set(f.dup)].forEach(c=>w.push(fill(q.wDup,{f:q.f[c],k:q.k[k]})));
+   if(f.o.inicio&&f.o.fim&&ym(f.o.fim,'')<ym(f.o.inicio,''))w.push(q.wDates);
+   if(k=='ideia'&&numv(f.o.realizado_mi,0)>0)w.push(q.wIdeaSpent);
+   if(on[k]&&!nm)w.push(fill(q.wNoName,{n:q.k[k]+' · '+(factsOf(F,TGT.find(x=>factsOf(F,x).o.nome)||'ideia').o.nome||d.newItem)}));
+   const e=k=='empresa'?exist(nm):null;
+   const kv=[['orcamento_mi',brl],['caixa_mi',brl],['roi',v=>fmt(numv(v,0),0)+'%'],['inicio',v=>v],['fim',v=>v]].filter(([c])=>f.o[c]!=null&&!NA[k].includes(c)).slice(0,4);
+   return `<div class="ent ${on[k]?'on':''}"><div class="eh"><span class="ei">${ic(icon[k])}</span><b>${esc(q.k[k])}</b><span class="sp"></span><label class="sw"><input type="checkbox" data-on="${k}" ${on[k]?'checked':''}><span>${esc(on[k]?q.create:q.skip)}</span></label></div>
+    ${f.n?`<div class="en">${esc(nm||'—')}</div>${kv.length?`<div class="ekv">${kv.map(([c,fn])=>`<span>${esc(q.f[c].replace(/ \(.*\)/,''))}<b>${esc(fn(f.o[c]))}</b></span>`).join('')}</div>`:''}<small class="ec">${f.n} ${esc(q.facts.toLowerCase())}${f.notes.length?' · '+f.notes.length+' '+esc(q.f.nota.toLowerCase()):''}</small>`:`<small class="ec">${esc(q.none)}</small>`}
+    ${e&&on[k]?`<div class="elink"><button type="button" data-link="1" aria-pressed="${link.empresa==e.id}">${esc(fill(q.link,{x:e.name}))}</button><button type="button" data-link="0" aria-pressed="${link.empresa!=e.id}">${esc(q.asNew)}</button></div>`:''}
+    ${k!='empresa'&&on[k]&&on.empresa?`<small class="ok">${ic('check')}${esc(q.wLink)}</small>`:''}
+    ${w.length&&on[k]?`<ul class="ew">${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}).join('');
+  const rows=F.map((x,i)=>`<div class="fx ${x.conf<.55||x.origem=='estimado'?'low':''}" data-i="${i}"><span class="fl"><select data-c="${i}" aria-label="campo">${FKEYS.map(c=>`<option value="${c}" ${c==x.campo?'selected':''}>${esc(q.f[c])}</option>`).join('')}</select><small>${esc(q.orig[x.origem]||x.origem)}${x.conf<.55||x.origem=='estimado'?' · '+esc(q.low):''}${x.campo=='nota'&&x.rotulo?' · '+esc(x.rotulo):''}</small></span>${x.campo=='resumo'||x.campo=='tese'||String(x.valor).length>60?`<textarea data-v="${i}" rows="2">${esc(x.valor)}</textarea>`:`<input data-v="${i}" value="${esc(x.valor)}">`}<span class="tg">${TGT.map((k,j)=>`<button type="button" data-t="${i}" data-k="${k}" aria-pressed="${x.alvos.includes(k)}" title="${esc(q.k[k])}">${esc([q.E,q.P,q.I][j])}</button>`).join('')}<button type="button" class="al" data-t="${i}" data-k="*" title="${esc(q.all)}">${esc(q.all)}</button><button type="button" class="rm" data-rm="${i}" aria-label="x">${ic('x')}</button></span></div>`).join('');
+  const nCreate=TGT.filter(k=>on[k]&&!(k=='empresa'&&link.empresa)).length;
+  box.innerHTML=`<div><div class="pvh"><span class="ei big">${ic('spark')}</span><div><h3>${esc(q.title)}</h3><small>${ctx.pages?`${ctx.pages} ${esc(q.orig.site)} · `:''}${ctx.refs.length?esc(fill(d.ref,{x:ctx.refs.map(x=>x.n).join(', ')}))+' · ':''}${F.length} ${esc(q.facts.toLowerCase())}</small></div></div>
+  <div class="ents">${ents}</div>
+  <div class="pvb2"><div class="fxs"><div class="fxh"><b>${esc(q.facts)}</b><small>${esc(q.hint)}</small></div>${rows}<button type="button" class="addf" data-add>${ic('plus')}${esc(q.add)}</button></div>
+  <div class="pvs"><h4>${esc(d.study)}${st.mercado_alvo?' · '+esc(st.mercado_alvo):''}</h4>${(()=>{const mk=[[d.tam,+st.tam_mi||0],[d.sam,+st.sam_mi||0],[d.som,+st.som_mi||0]].filter(x=>x[1]>0),mx=Math.max(1,...mk.map(x=>x[1]));return mk.length?`<div class="mk3">${mk.map(([l,v])=>`<div><span>${esc(l)}</span><i style="width:${Math.max(4,Math.sqrt(v/mx)*100)}%"></i><b>${brl(v)}</b></div>`).join('')}</div>`:''})()}
    ${(st.concorrentes||[]).length?`<div><h4>${esc(d.rivals)}</h4><div class="chips">${st.concorrentes.slice(0,6).map(x=>`<span title="${esc(x.diferencial||'')}">${esc(x.nome||'')}</span>`).join('')}</div></div>`:''}
    ${(st.canais||[]).length?`<div><h4>${esc(d.channels)}</h4><div class="chips">${st.canais.slice(0,6).map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
-   ${(prof.faltando||[]).length?`<div><h4>${esc(d.missing)}</h4><ul class="miss">${prof.faltando.slice(0,6).map(m=>`<li><b>${esc(m.campo||'')}</b> — ${esc(m.como_obter||'')}</li>`).join('')}</ul></div>`:''}
-  </div></div>
-  <div class="pvf"><button data-x>${esc(d.cancel)}</button><button class="pri" data-ok>${ic('check')}${esc(d.create)}</button></div></div>`;
+   ${miss.length?`<div><h4>${esc(d.missing)}</h4><ul class="miss">${miss.slice(0,6).map(m=>`<li><b>${esc(m.campo||'')}</b> — ${esc(m.como_obter||'')}</li>`).join('')}</ul></div>`:''}</div></div>
+  <div class="pvf"><button data-x>${esc(d.cancel)}</button><button class="pri" data-ok ${TGT.some(k=>on[k])?'':'disabled'}>${ic('check')}${esc(fill(q.make,{n:nCreate||(TGT.some(k=>on[k])?1:0)}))}</button></div></div>`;
  };
- const read=()=>{box.querySelectorAll('[data-f]').forEach(el=>{prof['_'+el.dataset.f]=el.value})};
- draw();document.body.append(box);setTimeout(()=>{const n=box.querySelector('[data-f=nome]');n&&n.focus()},30);
+ const sync=()=>{box.querySelectorAll('[data-v]').forEach(el=>{F[+el.dataset.v].valor=el.value})};
+ draw();document.body.append(box);
+ box.addEventListener('change',e=>{const c=e.target.closest('[data-c]');if(c){sync();F[+c.dataset.c].campo=c.value;draw();return}
+  const o=e.target.closest('[data-on]');if(o){sync();on[o.dataset.on]=o.checked;draw();return}
+  if(e.target.closest('[data-v]')){sync();draw()}});
  box.addEventListener('click',e=>{
   if(e.target===box||e.target.closest('[data-x]')){box.remove();return}
-  const kb=e.target.closest('[data-k]');if(kb){read();kind=kb.dataset.k;['nome','setor','regiao','resumo'].forEach(k=>{if(prof['_'+k]!=null)prof[k=='nome'?'nome':k]=prof['_'+k]});draw();return}
-  if(e.target.closest('[data-ok]')){read();create(kind,prof,ctx);box.remove();$('#spIn').value=''}
+  const tb=e.target.closest('[data-t]');if(tb){sync();const x=F[+tb.dataset.t],k=tb.dataset.k;if(k=='*')x.alvos=TGT.filter(t=>on[t]).length>1?TGT.filter(t=>on[t]):[...TGT];else{x.alvos=x.alvos.includes(k)?x.alvos.filter(a=>a!=k):[...x.alvos,k];if(!x.alvos.length)x.alvos=[k]}
+   TGT.forEach(t=>{if(F.some(f=>f.alvos.includes(t)&&f.campo=='nome'))on[t]=on[t]||true});draw();return}
+  const rm=e.target.closest('[data-rm]');if(rm){sync();F.splice(+rm.dataset.rm,1);draw();return}
+  if(e.target.closest('[data-add]')){sync();F.push({campo:'nota',rotulo:'',valor:'',alvos:[TGT.find(k=>on[k])||'ideia'],origem:'texto',conf:1});draw();const l=box.querySelectorAll('.fx [data-v]');l[l.length-1]&&l[l.length-1].focus();return}
+  const lk=e.target.closest('[data-link]');if(lk){const e0=exist(factsOf(F,'empresa').o.nome);link.empresa=lk.dataset.link=='1'&&e0?e0.id:null;draw();return}
+  if(e.target.closest('[data-ok]')){sync();createAll(F,on,link,raw||{},ctx);box.remove();$('#spIn').value=''}
  });
 }
-function create(kind,prof,ctx){
- const d=dk(),g=k=>prof['_'+k]!=null?prof['_'+k]:'',name=(g('nome')||prof.nome||d.newItem).trim().slice(0,80),h=hash(name),src={txt:ctx.txt.slice(0,2000),urls:ctx.urls};
- if(kind=='company'){
-  const c={id:'co-'+uid(),name,sector:g('setor'),region:g('regiao'),desc:g('resumo'),icon:coIcon(g('setor')),hue:h%360,cash:numv(g('caixa'),0),burn:numv(g('queima'),0),study:prof.estudo||null,missing:prof.faltando||[],src};
-  D.companies.push(c);S.flash='c:'+c.id;persist();renderAll();toast(fill(d.created,{x:name}));return;
+function createAll(F,on,link,raw,ctx){
+ const d=dk(),q=sm(),src={txt:ctx.txt.slice(0,2000),urls:ctx.urls},made=[];let coId=null;
+ const fallbackName=()=>{for(const k of TGT){const n=factsOf(F,k).o.nome;if(n)return n}return d.newItem};
+ const study=raw.estudo||null,miss=raw.faltando||[];
+ const facts=k=>F.filter(x=>x.alvos.includes(k)).map(x=>({campo:x.campo,rotulo:x.rotulo,valor:x.valor,origem:x.origem}));
+ if(on.empresa){
+  if(link.empresa&&coOf(link.empresa)){coId=link.empresa;const c=coOf(coId),f=factsOf(F,'empresa').o;// completa campos vazios da empresa existente
+   if(!c.sector&&f.setor)c.sector=f.setor;if(!c.region&&f.regiao)c.region=f.regiao;if(!c.desc&&f.resumo)c.desc=f.resumo;if(!(+c.cash)&&f.caixa_mi)c.cash=numv(f.caixa_mi,0);if(!(+c.burn)&&f.queima_mensal_mi)c.burn=numv(f.queima_mensal_mi,0);c.facts=[...(c.facts||[]),...facts('empresa')]}
+  else{const f=factsOf(F,'empresa'),o=f.o,name=String(o.nome||fallbackName()).trim().slice(0,80);
+   const c={id:'co-'+uid(),name,sector:o.setor||'',region:o.regiao||'',desc:o.resumo||'',icon:coIcon(o.setor),hue:hash(name)%360,cash:numv(o.caixa_mi,0),burn:numv(o.queima_mensal_mi,0),study:on.projeto||on.ideia?null:study,missing:on.projeto||on.ideia?[]:miss,notes:f.notes,facts:facts('empresa'),src};
+   D.companies.push(c);coId=c.id;made.push('c:'+c.id)}
  }
- const co=g('co')||null,s=ym(g('ini'),mStr(Math.floor(TODAY)+1)),e=ym(g('fim'),mStr(Math.floor(TODAY)+13)),roi=numv(prof.roi,18);
- const p={id:'p-'+uid(),kind:kind=='idea'?'idea':'project',companyId:co,name,pil:clamp(+g('pil')||+prof.pilar||1,1,4),budget:numv(g('orc'),0),spent:Math.max(0,numv(prof.realizado_mi,0)),roi,ret:roi,risk:clamp(numv(prof.risco,50),0,100),ready:clamp(numv(prof.prontidao,kind=='idea'?35:60),0,100),comp:clamp(numv(prof.conformidade,70),0,100),reg:clamp(Math.round(numv(prof.risco_regulatorio,1)),0,2),vpl:'',pay:'',phase:kind=='idea'?0:null,owner:String(prof.responsavel||''),
-  sum:g('resumo'),th:String(prof.tese||''),rk:(prof.riscos||[]).slice(0,5).map(r=>({c:!!r.critico,x:String(r.texto||'')})).filter(r=>r.x),ms:(prof.marcos||[]).filter(m=>/^\d{4}-\d{2}/.test(m.data||'')).slice(0,6).map(m=>({d:String(m.data).slice(0,7),x:String(m.texto||'')})),
-  start:s<=e?s:e,end:s<=e?e:s,sector:g('setor'),region:g('regiao'),study:prof.estudo||null,missing:prof.faltando||[],src,ava:{hue:h%360,shape:h%3},lang:S.lang,tr:{}};
- D.projects.push(p);persist();
- if(co){toast(fill(d.createdIn,{x:name,c:coOf(co).name}));openRef('p:'+p.id,false)}else{S.flash='p:'+p.id;renderAll();toast(fill(d.created,{x:name}))}
+ for(const k of ['projeto','ideia']){
+  if(!on[k])continue;const f=factsOf(F,k),o=f.o,name=String(o.nome||fallbackName()).trim().slice(0,80),h=hash(name+k),s0=Math.floor(TODAY);
+  let s=ym(o.inicio,mStr(s0+(k=='ideia'?2:0))),e=ym(o.fim,mStr(s0+(k=='ideia'?14:12)));if(e<s)[s,e]=[e,s];
+  const roi=numv(o.roi,k=='ideia'?25:18);
+  const p={id:'p-'+uid(),kind:k=='ideia'?'idea':'project',companyId:coId||null,name,pil:clamp(Math.round(numv(o.pilar,1)),1,4),budget:Math.max(0,numv(o.orcamento_mi,0)),spent:Math.max(0,numv(o.realizado_mi,0)),roi,ret:roi,risk:clamp(numv(o.risco,50),0,100),ready:clamp(numv(o.prontidao,k=='ideia'?35:60),0,100),comp:clamp(numv(o.conformidade,70),0,100),reg:clamp(Math.round(numv(o.risco_regulatorio,1)),0,2),vpl:'',pay:'',phase:k=='ideia'?0:null,owner:String(o.responsavel||''),
+   sum:String(o.resumo||''),th:String(o.tese||''),rk:(raw.riscos||[]).slice(0,5).map(r=>({c:!!r.critico,x:String(r.texto||'')})).filter(r=>r.x),ms:(raw.marcos||[]).filter(m=>/^\d{4}-\d{2}/.test(m.data||'')).slice(0,6).map(m=>({d:String(m.data).slice(0,7),x:String(m.texto||'')})),
+   start:s,end:e,sector:o.setor||'',region:o.regiao||'',study,missing:miss,notes:f.notes,facts:facts(k),src,ava:{hue:h%360,shape:h%3},lang:S.lang,tr:{}};
+  D.projects.push(p);made.push('p:'+p.id);
+ }
+ persist();
+ if(!made.length&&coId){openRef('c:'+coId,false);return}
+ const top=made.find(r=>r[0]=='c')||made[0];
+ if(made.length==1&&top[0]=='p'&&coId){toast(fill(d.createdIn,{x:nameOf(top),c:coOf(coId).name}));openRef(top,false)}
+ else{S.flash=top;renderAll();const ps=made.filter(r=>r[0]=='p').map(nameOf).join(', ');toast(coId&&ps?(made.includes('c:'+coId)?fill(d.created,{x:coOf(coId).name})+' · ':'')+fill(d.createdIn,{x:ps,c:coOf(coId).name}):made.map(nameOf).map(x=>fill(d.created,{x})).join(' · '))}
  translateAll();
 }
+
 /* ---------- análise final do grupo por IA ---------- */
 async function groupAI(g){
  const m=groupModel(g),d=dk();toast(d.analyzing);
