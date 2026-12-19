@@ -86,7 +86,7 @@ pre,.scroll{overflow-x:auto}
   </div>
  </div>
  <div class="wrap">
-  <div class="libh"><h2>Seus projetos</h2><span class="muted" id="libCount"></span></div>
+  <div class="libh"><h2>Seus projetos</h2><span class="muted" id="libCount"></span><label class="btn-imp" style="margin-left:auto;cursor:pointer;border:1.5px solid currentColor;border-radius:12px;padding:6px 12px;font-weight:600">Importar arquivo .shark<input type="file" id="impShark" accept=".shark,.json,application/json" hidden></label></div>
   <div class="grid" id="lib"></div>
  </div>
 </section>
@@ -441,7 +441,7 @@ const MODE={kind:'none',cfg:null,sample:null};
 const ready=(async()=>{
  try{if(/^https?:$/.test(location.protocol)){const r=await fetch('api/config',{cache:'no-store'});if(r.ok&&(r.headers.get('content-type')||'').includes('json')){MODE.kind='server';MODE.cfg=await r.json();return}}}catch(e){}
  try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s){MODE.kind='claude';MODE.sample=s}}}catch(e){}
-})().then(()=>{renderAiBadge();initStore()});
+})().then(()=>{renderAiBadge();initStore().then(()=>{const id=new URLSearchParams(location.search).get('abrir');if(id&&P[id])openP(id)})});
 function renderAiBadge(){
  const b=$('#aiBadge');
  if(MODE.kind=='server'){const c=MODE.cfg;b.className='badge '+(c.ready?'ok':'no');$('#aiT').textContent=c.ready?`IA: ${c.provider} · ${c.model}`:'IA: .env incompleto'}
@@ -544,6 +544,10 @@ function renderLib(){
   <div class="row"><button class="go" data-open="${esc(p.id)}">Abrir</button><button data-dup="${esc(p.id)}">Duplicar</button><button data-del="${esc(p.id)}">${confirmDel==p.id?'Confirmar exclusão':'Excluir'}</button></div></article>`}).join('')
  :'<div class="emptyLib">Nenhum projeto ainda. Comece descrevendo sua ideia ou veja o exemplo.</div>';
 }
+// arquivo .shark exportado pelo hub SHARK: entra como projeto do estudo
+$('#impShark').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),src=j.format=='shark'&&j.estudo?j.estudo:j.nome||j.perfil?j:null;if(!src)throw 0;const p=Object.assign(blank(),src);p.id=p.id||uid();p.created=p.created||Date.now();persist(p);renderLib();openP(p.id)}
+ catch(err){alert('Arquivo .shark inválido.')}});
 $('#lib').addEventListener('click',e=>{
  const o=e.target.closest('[data-open]'),d=e.target.closest('[data-dup]'),x=e.target.closest('[data-del]');
  if(o)openP(o.dataset.open);

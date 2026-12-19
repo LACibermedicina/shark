@@ -216,7 +216,7 @@ body.board .bm span{display:inline!important}body.board .bm{width:auto;padding:0
 @media (max-width:560px){.gk{grid-template-columns:1fr 1fr}.dock{grid-template-columns:repeat(4,minmax(0,1fr))}.crumb select{max-width:150px}.lt i{display:none}}
 </style>
 <div id="pgDesk" class="pg" hidden>
- <div class="spot" id="spot"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><textarea id="spIn" rows="1" aria-label="prompt"></textarea><button type="button" class="ib" id="spAt" data-hc="attach" aria-label="anexar"><svg class="i" viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button><input type="file" id="spFile" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.csv,.tsv,.txt,.md,.json,.html,.htm,.xml"><button type="button" class="web" id="spW" data-hc="web" hidden aria-pressed="true">🔎 web</button><div class="spk" id="spK" role="group"></div><button class="pri" id="spGo"></button></div>
+ <div class="spot" id="spot"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><textarea id="spIn" rows="1" aria-label="prompt"></textarea><button type="button" class="ib" id="spAt" data-hc="attach" aria-label="anexar"><svg class="i" viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button><input type="file" id="spFile" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.csv,.tsv,.txt,.md,.json,.html,.htm,.xml,.shark"><button type="button" class="web" id="spW" data-hc="web" hidden aria-pressed="true">🔎 web</button><div class="spk" id="spK" role="group"></div><button class="pri" id="spGo"></button></div>
  <div class="spf" id="spF"></div>
  <div class="dhint" id="dHint" role="status"></div>
  <div class="icons" id="icons"></div>
@@ -759,6 +759,13 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
  #pgDesk{padding-bottom:70px}
 }
 @media(max-width:400px){.mdock{gap:4px}.mdock>button,.mdock>a{width:36px;height:36px}.mdock .sep{margin:0 1px}}
+
+.exd>div{width:min(560px,calc(100vw - 24px));display:grid;gap:12px}
+.exd h3{margin:0}
+.exo{display:grid;gap:8px}
+.exo button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-align:start;padding:11px 12px;border-radius:12px;min-height:0;background:#fff;border:1px solid var(--line)}
+.exo button:hover{border-color:#9fd6c3;background:#f6fbf9}
+.exo b{display:block;font-size:13.5px}.exo small{display:block;font-size:11.5px;color:var(--mute);line-height:1.35;font-weight:400}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
@@ -768,7 +775,7 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 
 <script>
 {
-const VERSION='0.5.1-alpha';
+const VERSION='0.6.0-alpha';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1857,6 +1864,7 @@ function deskAct(act,el){
  if(act=='ungroup'){D.groups=D.groups.filter(g=>g!==o);persist();S.path.pop();if(!S.path.length)S.page='desk';renderAll();return}
  if(act=='analyze')return groupAI(o);
  if(act=='enrich')return enrich(r);
+ if(act=='export')return exportDlg(r);
  if(act=='dcat'){S.dcat=el.dataset.c;renderWin();return}
 }
 /* ---------- janela de detalhe (uma tela, cards com gráficos) ---------- */
@@ -1910,7 +1918,7 @@ function renderWin(){
  const cr=crumbs(),r=S.path[S.path.length-1],o=RF(r),k=r[0];WD={};
  const bc=`<button data-dk="bc" data-i="-1" class="root" data-hc="desk"><img alt="" src="${$('.mlogo').src}"><span><b>SHARK</b></span></button>`+cr.map((c,i)=>{const rel=relOf(c.r,i?cr[i-1].r:null),cur=i==cr.length-1;return `<span class="sep" aria-hidden="true">›</span><button data-dk="bc" data-i="${i}" class="${cur?'cur':''} ${c.v?'inh':''}" ${cur?'aria-current="page"':''}>${mini(c.r,26)}<span><b>${esc(nameOf(c.r))}</b><small>${esc(kindOf(c.r))}${rel?' · '+esc(rel):''}</small></span></button>`}).join('');
  const gsel=k!='g'?`<select class="gsel" data-addg="${esc(r)}" aria-label="${esc(d.addTo)}"><option value="">${esc(d.addTo)}…</option>${(D.groups||[]).filter(g=>!g.items.includes(r)).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}<option value="__new">+ ${esc(d.newGroup)}</option></select>`:'';
- const acts=k=='g'?`<button data-dk="ungroup">${ic('x')}${esc(d.ungroup)}</button>`:`${gsel}${k=='c'?`<button data-dk="board">${ic('layers')}${esc(d.board)}</button>`:''}<button data-dk="enrich" data-hc="enrich">${ic('spark')}${esc(smc().enrich)}</button><button data-dk="plan">${ic('bulb')}${esc(d.plan)}</button><button data-dk="edit">${ic('edit')}${esc(d.edit)}</button>`;
+ const exb=`<button data-dk="export" class="pri">${ic('import')}${esc(exl().exp)}</button>`;const acts=k=='g'?`<button data-dk="ungroup">${ic('x')}${esc(d.ungroup)}</button>${exb}`:`${gsel}${k=='c'?`<button data-dk="board">${ic('layers')}${esc(d.board)}</button>`:''}<button data-dk="enrich" data-hc="enrich">${ic('spark')}${esc(smc().enrich)}</button><button data-dk="plan">${ic('bulb')}${esc(d.plan)}</button><button data-dk="edit">${ic('edit')}${esc(d.edit)}</button>${exb}`;
  $('#win').innerHTML=`<div class="wbar"><div class="tl3"><button class="r" data-dk="close" data-hc="close" aria-label="${esc(d.back)}"></button><button class="y" data-dk="min" data-hc="min" aria-label="${esc(d.desk)}"></button><button class="g" data-dk="max" data-hc="max" aria-label="Zoom"></button></div><div class="wt">${k=='g'?`<input class="gname" data-gid="${esc(o.id)}" value="${esc(o.name)}" aria-label="${esc(d.rename)}" maxlength="60">`:`<h2>${esc(nameOf(r))}</h2>`}</div><div class="wact">${acts}</div></div><nav class="bc" aria-label="breadcrumb">${bc}</nav><div class="wgrid" data-ctx="${esc(r)}">${k=='p'?winP(o):k=='c'?winC(o):winG(o)}</div>`;
  const b=$('#win .bc .cur');if(b)b.scrollIntoView({block:'nearest',inline:'end'});
  requestAnimationFrame(drawCharts);
@@ -2007,7 +2015,7 @@ async function docText(file){
 let SPF=[];// documentos anexados: {name,size,text,err}
 function renderFiles(){const q=smc();$('#spF').innerHTML=SPF.map((f,i)=>`<span class="fch ${f.err?'err':f.text==null?'ld':''}" title="${esc(f.err||'')}">${ic('import')}<b>${esc(f.name)}</b><small>${f.err?esc(q.docFail):f.text==null?esc(q.docReading):(f.text||'').length<1000?(f.text||'').length+' c':fmt((f.text||'').length/1000,0)+'k'}</small><button type="button" data-rmf="${i}" aria-label="x">${ic('x')}</button></span>`).join('')}
 async function addFiles(list){
- for(const file of [...list].slice(0,6)){if(SPF.some(f=>f.name==file.name&&f.size==file.size))continue;const f={name:file.name,size:file.size,text:null};SPF.push(f);renderFiles();
+ for(const file of [...list].slice(0,6)){if(/\.(shark|json)$/i.test(file.name)){try{const j=JSON.parse(await file.text());if(j&&j.format=='shark'){importShark(j);continue}}catch(e){}}if(SPF.some(f=>f.name==file.name&&f.size==file.size))continue;const f={name:file.name,size:file.size,text:null};SPF.push(f);renderFiles();
   try{f.text=String(await docText(file)).replace(/[ \t]+/g,' ').trim().slice(0,60000);if(!f.text)throw new Error('vazio')}catch(e){f.err=e.message||'erro';f.text=''}renderFiles()}
 }
 (function(){
@@ -2349,6 +2357,151 @@ function glShow(el){
 let glT=null;
 document.addEventListener('pointerover',e=>{if(e.pointerType!='mouse'||DR)return;const el=e.target.closest('[data-gl]');if(el){clearTimeout(glT);glT=setTimeout(()=>{ensureGL();glShow(el)},260)}});
 document.addEventListener('pointerout',e=>{if(e.pointerType!='mouse')return;const el=e.target.closest('[data-gl]');if(el&&!el.contains(e.relatedTarget)){clearTimeout(glT);$('#hcard').hidden=true;$('#hcard').classList.remove('gl')}});
+
+/* ---------- exportação: PDF (resumo do business plan ou dossiê completo) e arquivo .shark ---------- */
+const EXL={
+pt:{exp:'Exportar',title:'Exportar {x}',bp:'Resumo do business plan',bpD:'PDF de poucas páginas para investidores: oportunidade, mercado, números, plano e investimento.',full:'Dossiê completo',fullD:'PDF com todos os elementos ligados ao item: dados por categoria e fonte, empresa, projetos, grupos, conflitos, plano detalhado e fontes.',sh:'Arquivo SHARK (.shark)',shD:'Abre no estudo de mercado SHARK (botão "Importar arquivo .shark") ou em outro hub, com todos os dados relacionados.',open:'Abrir no estudo de mercado',openD:'Cria o projeto no estudo SHARK desta instalação, já com perfil e dossiê, e abre em nova aba.',gen:'Gerando arquivo…',done:'Arquivo pronto: {x}',fail:'Não foi possível gerar o arquivo',imported:'{n} item(ns) importado(s) do arquivo SHARK',
+ sec:{exec:'Sumário executivo',opp:'Oportunidade e mercado',model:'Produto, clientes e tração',kpi:'Indicadores',plan:'Plano de ação e investimento',uses:'Uso dos recursos',risks:'Riscos',ms:'Marcos',miss:'O que falta confirmar',facts:'Dados por categoria',related:'Itens relacionados',groups:'Grupos',conf:'Conflitos e ajustes',src:'Fontes',an:'Análise do grupo',members:'Itens do grupo',projects:'Projetos da empresa',thesis:'Tese de investimento'},
+ col:{step:'Passo',due:'Prazo',prio:'Prioridade',inv:'Investimento',item:'Dado',val:'Valor',orig:'Origem',use:'Uso',share:'Parte',name:'Nome',kind:'Tipo',cap:'Capex',roi:'ROI',risk:'Risco',status:'Situação',desc:'Para quê'},
+ gen2:'Gerado pelo SHARK em {d}',page:'{n}/{t}',conf:'Confidencial. Estimativas calculadas a partir dos dados cadastrados; valide com o financeiro antes de decidir.',none:'Sem dados cadastrados.',period:'Período',company:'Empresa'},
+en:{exp:'Export',title:'Export {x}',bp:'Business plan summary',bpD:'A few-page PDF for investors: opportunity, market, figures, plan and investment.',full:'Complete dossier',fullD:'PDF with every element linked to the item: data by category and source, company, projects, groups, conflicts, detailed plan and sources.',sh:'SHARK file (.shark)',shD:'Opens in the SHARK market study ("Import .shark file") or in another hub, with all related data.',open:'Open in the market study',openD:'Creates the project in this installation\'s SHARK study, with profile and dossier, and opens it in a new tab.',gen:'Building file…',done:'File ready: {x}',fail:'Could not build the file',imported:'{n} item(s) imported from the SHARK file',
+ sec:{exec:'Executive summary',opp:'Opportunity and market',model:'Product, customers and traction',kpi:'Key figures',plan:'Action plan and investment',uses:'Use of funds',risks:'Risks',ms:'Milestones',miss:'What to confirm',facts:'Data by category',related:'Related items',groups:'Groups',conf:'Conflicts and adjustments',src:'Sources',an:'Group analysis',members:'Group items',projects:'Company projects',thesis:'Investment thesis'},
+ col:{step:'Step',due:'Due',prio:'Priority',inv:'Investment',item:'Data',val:'Value',orig:'Origin',use:'Use',share:'Share',name:'Name',kind:'Type',cap:'Capex',roi:'ROI',risk:'Risk',status:'Status',desc:'Purpose'},
+ gen2:'Generated by SHARK on {d}',page:'{n}/{t}',conf:'Confidential. Estimates computed from the data entered; validate with finance before deciding.',none:'No data entered.',period:'Period',company:'Company'},
+es:{exp:'Exportar',title:'Exportar {x}',bp:'Resumen del business plan',bpD:'PDF de pocas páginas para inversores: oportunidad, mercado, cifras, plan e inversión.',full:'Dossier completo',fullD:'PDF con todos los elementos vinculados al ítem: datos por categoría y fuente, empresa, proyectos, grupos, conflictos, plan detallado y fuentes.',sh:'Archivo SHARK (.shark)',shD:'Se abre en el estudio de mercado SHARK ("Importar archivo .shark") o en otro hub, con todos los datos relacionados.',open:'Abrir en el estudio de mercado',openD:'Crea el proyecto en el estudio SHARK de esta instalación, con perfil y dossier, y lo abre en otra pestaña.',gen:'Generando archivo…',done:'Archivo listo: {x}',fail:'No fue posible generar el archivo',imported:'{n} ítem(s) importado(s) del archivo SHARK',
+ sec:{exec:'Resumen ejecutivo',opp:'Oportunidad y mercado',model:'Producto, clientes y tracción',kpi:'Indicadores',plan:'Plan de acción e inversión',uses:'Uso de los recursos',risks:'Riesgos',ms:'Hitos',miss:'Qué falta confirmar',facts:'Datos por categoría',related:'Ítems relacionados',groups:'Grupos',conf:'Conflictos y ajustes',src:'Fuentes',an:'Análisis del grupo',members:'Ítems del grupo',projects:'Proyectos de la empresa',thesis:'Tesis de inversión'},
+ col:{step:'Paso',due:'Plazo',prio:'Prioridad',inv:'Inversión',item:'Dato',val:'Valor',orig:'Origen',use:'Uso',share:'Parte',name:'Nombre',kind:'Tipo',cap:'Capex',roi:'ROI',risk:'Riesgo',status:'Situación',desc:'Para qué'},
+ gen2:'Generado por SHARK el {d}',page:'{n}/{t}',conf:'Confidencial. Estimaciones calculadas con los datos registrados; valida con finanzas antes de decidir.',none:'Sin datos registrados.',period:'Período',company:'Empresa'},
+it:{exp:'Esporta',title:'Esporta {x}',bp:'Sintesi del business plan',bpD:'PDF di poche pagine per investitori: opportunità, mercato, numeri, piano e investimento.',full:'Dossier completo',fullD:'PDF con tutti gli elementi collegati: dati per categoria e fonte, azienda, progetti, gruppi, conflitti, piano dettagliato e fonti.',sh:'File SHARK (.shark)',shD:'Si apre nello studio di mercato SHARK ("Importa file .shark") o in un altro hub, con tutti i dati collegati.',open:'Apri nello studio di mercato',openD:'Crea il progetto nello studio SHARK di questa installazione, con profilo e dossier, e lo apre in una nuova scheda.',gen:'Creazione del file…',done:'File pronto: {x}',fail:'Impossibile creare il file',imported:'{n} elemento/i importato/i dal file SHARK',
+ sec:{exec:'Sintesi',opp:'Opportunità e mercato',model:'Prodotto, clienti e trazione',kpi:'Indicatori',plan:'Piano d’azione e investimento',uses:'Uso delle risorse',risks:'Rischi',ms:'Traguardi',miss:'Da confermare',facts:'Dati per categoria',related:'Elementi collegati',groups:'Gruppi',conf:'Conflitti e correzioni',src:'Fonti',an:'Analisi del gruppo',members:'Elementi del gruppo',projects:'Progetti dell’azienda',thesis:'Tesi di investimento'},
+ col:{step:'Passo',due:'Entro',prio:'Priorità',inv:'Investimento',item:'Dato',val:'Valore',orig:'Origine',use:'Uso',share:'Quota',name:'Nome',kind:'Tipo',cap:'Capex',roi:'ROI',risk:'Rischio',status:'Stato',desc:'A cosa serve'},
+ gen2:'Generato da SHARK il {d}',page:'{n}/{t}',conf:'Riservato. Stime calcolate dai dati inseriti; verifica con la finanza prima di decidere.',none:'Nessun dato inserito.',period:'Periodo',company:'Azienda'}};
+const exl=()=>({...EXL.en,...(EXL[S.lang]||{})});
+const PDF_LATIN=['pt','en','es','it'];// as fontes padrão do PDF não têm chinês nem devanágari: nesses idiomas o PDF sai em inglês
+const safeName=s=>String(s||'SHARK').normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,80)||'SHARK';
+async function saveFile(name,blob){
+ try{if(window.claude&&claude.use){const dl=await claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});return true}}}catch(e){if(e&&e.code&&!/unavail|not_granted/.test(e.code))throw e}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true;
+}
+function related(r){
+ const o=RF(r),cos=new Set(),ps=new Set(),gs=new Set();
+ const addP=p=>{ps.add(p.id);if(p.companyId&&coOf(p.companyId))cos.add(p.companyId)};
+ if(r[0]=='p'){addP(o)}else if(r[0]=='c'){cos.add(o.id);D.projects.filter(p=>p.companyId==o.id).forEach(addP)}
+ else{gs.add(o.id);o.items.forEach(x=>{const y=RF(x);if(!y)return;if(x[0]=='c'){cos.add(y.id);D.projects.filter(p=>p.companyId==y.id).forEach(addP)}else if(x[0]=='p')addP(y)})}
+ (D.groups||[]).forEach(g=>{if(g.items.some(x=>x==r||(x[0]=='c'&&cos.has(x.slice(2)))||(x[0]=='p'&&ps.has(x.slice(2)))))gs.add(g.id)});
+ return{companies:D.companies.filter(c=>cos.has(c.id)),projects:D.projects.filter(p=>ps.has(p.id)),groups:(D.groups||[]).filter(g=>gs.has(g.id))};
+}
+function factsText(o){const q=sm(),q2=smc(),G={};(o.facts||[]).forEach(f=>{const c=f.categoria||CAT0[f.campo]||'outros';(G[c]=G[c]||[]).push(f)});return CATS.filter(c=>G[c]).map(c=>`${q2.cat[c]}:\n`+G[c].map(f=>`- ${f.rotulo||q.f[f.campo]||f.campo}: ${f.valor}${f.fonte?` (${f.fonte})`:''}`).join('\n')).join('\n\n')}
+// projeto no formato do estudo de mercado SHARK
+function toEstudo(r){
+ const o=RF(r),k=r[0],rel=related(r),q=sm();
+ const P=k=='p'?o:null,co=k=='c'?o:P&&coOf(P.companyId),st=o.study||(P&&co&&co.study)||{};
+ const notes=(o.notes||[]).map(n=>`${n.l?n.l+': ':''}${n.v}`);
+ const name=k=='p'?(o.name||''):o.name;
+ const budget=k=='p'?+o.budget||0:k=='c'?coStats(o).cap:groupModel(o).cap;
+ const nf=c=>(o.facts||[]).filter(f=>(f.categoria||CAT0[f.campo])==c).map(f=>`${f.rotulo?f.rotulo+': ':''}${f.valor}`).join('; ');
+ const prompt=[k=='p'?o.sum:k=='c'?o.desc:fill(dk().ctxT,(()=>{const m=groupModel(o);return{n:m.mem.length,p:m.P.length,cap:brl(m.cap),roi:fmt(m.roi,0),risk:Math.round(m.risk),c:m.nd,a:m.na}})()),o.th?`Tese: ${o.th}`:'',notes.length?notes.join('\n'):'',k=='g'?o.items.map(x=>`- ${kindOf(x)}: ${nameOf(x)}`).join('\n'):'',k=='c'?rel.projects.map(p=>`- ${p.kind=='idea'?'Ideia':'Projeto'}: ${p.name} — ${p.sum||''}`).join('\n'):''].filter(Boolean).join('\n\n');
+ const dossie=[factsText(o),(o.rk||[]).length?'Riscos:\n'+(o.rk||[]).map(x=>`- ${x.x}`).join('\n'):'',(o.ms||[]).length?'Marcos:\n'+(o.ms||[]).map(m=>`- ${m.d}: ${m.x}`).join('\n'):'',st.mercado_alvo||st.tam_mi?`Mercado: ${st.mercado_alvo||''} · TAM R$ ${st.tam_mi||0} mi · SAM R$ ${st.sam_mi||0} mi · SOM R$ ${st.som_mi||0} mi`:''].filter(Boolean).join('\n\n');
+ const now=Date.now();
+ return{id:'hub-'+(o.id||uid()),created:now,updated:now,nome:name,prompt:prompt.slice(0,6000),alvo:o.region||(co&&co.region)||st.mercado_alvo||'',
+  perfil:{nome:name,resumo:(k=='p'?o.sum:o.desc||'').slice(0,240),setor:o.sector||(co&&co.sector)||'',estagio:k=='p'?(o.kind=='idea'?'Ideia':+o.spent>0?'Primeiras vendas':'Protótipo/MVP'):'Tração',publico:st.publico||nf('clientes'),alvo:o.region||(co&&co.region)||st.mercado_alvo||'',escopo:'',diferencial:nf('concorrencia')||nf('produto'),modelo:nf('financas'),receita:'',investimento:budget?'R$ '+Math.round(budget*1e6).toLocaleString('pt-BR'):'',participacao:'',objetivos:(o.ms||[]).map(m=>m.x).join('; ')},
+  faltantes:[],alertas:(o.rk||[]).map(x=>x.x).slice(0,6),completude:0,perguntas:'',out:{},struct:null,chat:[],links:((o.src&&o.src.urls)||[]).join('\n'),seguir:true,auto:true,fontes:[],dossie:dossie.slice(0,8000)};
+}
+function sharkFile(r){const rel=related(r);return{format:'shark',version:1,app:'SHARK · Smart Hub for Analyzing Repertoire & Key-sets',exported:new Date().toISOString(),root:r,lang:S.lang,estudo:toEstudo(r),hub:JSON.parse(JSON.stringify(rel))}}
+function importShark(j){
+ const h=j&&j.hub;if(!h)return 0;let n=0;
+ for(const c of h.companies||[]){const i=D.companies.findIndex(x=>x.id==c.id);if(i<0)D.companies.push(c);else D.companies[i]={...D.companies[i],...c};n++}
+ for(const p of h.projects||[]){const i=D.projects.findIndex(x=>x.id==p.id);if(i<0)D.projects.push(p);else D.projects[i]={...D.projects[i],...p};n++}
+ for(const g of h.groups||[]){const i=(D.groups||[]).findIndex(x=>x.id==g.id);if(i<0)D.groups.push(g);else D.groups[i]=g}
+ persist();S.flash=j.root||null;renderAll();toast(fill(exl().imported,{n}));return n;
+}
+/* PDF */
+async function buildPdf(r,full){
+ await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+ const L0=S.lang;if(!PDF_LATIN.includes(L0))S.lang='en';
+ try{
+ const E=exl(),q=sm(),q2=smc(),d=dk(),o=RF(r),k=r[0],{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'}),W=595,H=842,M=46,CW=W-2*M;let y=M;
+ const C={ink:[10,38,32],mu:[107,122,116],b4:[12,108,102],b3:[30,132,120],b1:[120,192,168],li:[227,230,225],bg:[243,248,246],am:[180,83,9],rd:[185,28,28]};
+ const cl=s=>String(s==null?'':s).replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/→/g,'->').replace(/×/g,'x').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[^\x00-\xFF€…•]/g,'');
+ const need=h=>{if(y+h>H-M-18){doc.addPage();y=M}};
+ const txt=(s,{sz=10,st='normal',c=C.ink,gap=5,x=M,w=CW,lh=1.32}={})=>{s=cl(s);if(!s)return;doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...c);const L=doc.splitTextToSize(s,w);for(const ln of L){need(sz*lh);doc.text(ln,x,y+sz);y+=sz*lh}y+=gap};
+ const h1=s=>{need(40);y+=6;doc.setFillColor(...C.b3);doc.rect(M,y+2,4,16,'F');txt(s,{sz:14,st:'bold',x:M+12,gap:6})};
+ const h2=s=>{need(26);txt(s,{sz:11,st:'bold',c:C.b4,gap:3})};
+ const table=(head,body,opt={})=>{if(!body.length)return;doc.autoTable({startY:y,head:[head.map(cl)],body:body.map(rw=>rw.map(cl)),theme:'grid',styles:{fontSize:8.6,cellPadding:4,textColor:C.ink,lineColor:C.li,lineWidth:.5,overflow:'linebreak'},headStyles:{fillColor:C.b4,textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[249,251,250]},margin:{left:M,right:M},...opt});y=doc.lastAutoTable.finalY+12};
+ const kbox=list=>{const n=list.length,cols=Math.min(4,n),bw=(CW-(cols-1)*8)/cols;for(let i=0;i<n;i++){const col=i%cols;if(col==0){need(52);if(i)y+=52}const x=M+col*(bw+8);doc.setFillColor(...C.bg);doc.setDrawColor(...C.li);doc.roundedRect(x,y,bw,44,6,6,'FD');doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...C.mu);doc.text(cl(list[i][0]),x+8,y+14);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...C.ink);doc.text(cl(list[i][1]),x+8,y+33)}y+=58};
+ const bars=(list,fmtv=brl)=>{const mx=Math.max(...list.map(x=>x[1]),.0001),lw=130;for(const [l,v,c] of list){need(18);doc.setFont('helvetica','normal');doc.setFontSize(8.6);doc.setTextColor(...C.ink);doc.text(cl(l).slice(0,30),M,y+10);const bw=Math.max(2,v/mx*(CW-lw-80));doc.setFillColor(...(c||C.b3));doc.roundedRect(M+lw,y+2,bw,10,3,3,'F');doc.setFont('helvetica','bold');doc.text(cl(fmtv(v)),M+lw+bw+6,y+10);y+=17}y+=6};
+ const stack=U=>{const tot=U.reduce((a,u)=>a+u.v,0)||1;need(34);let x=M;for(const u of U){const w=u.v/tot*CW;const hx=(catColor(u.cat||u.label)||'#1e8478').match(/^#?([0-9a-f]{6})$/i);doc.setFillColor(...(hx?[parseInt(hx[1].slice(0,2),16),parseInt(hx[1].slice(2,4),16),parseInt(hx[1].slice(4),16)]:C.b3));doc.rect(x,y,w,10,'F');x+=w}y+=16};
+ const steps=L=>table([E.col.step,E.col.due,E.col.prio,E.col.inv],L.map(s=>[s.title+(s.strategy?`\n${s.strategy}`:''),mLabel(s.to,{month:'short',year:'numeric'}),t().pl.prio[s.prio]||s.prio,s.inv>0?brl(s.inv):t().pl.noCost]),{columnStyles:{0:{cellWidth:CW*.58},3:{halign:'right'}}});
+ const usesT=L=>{const U=aggUses(L),tot=U.reduce((a,u)=>a+u.v,0)||1;if(!U.length)return;h2(E.sec.uses);stack(U);table([E.col.use,E.col.desc,E.col.inv,E.col.share],U.map(u=>{const k0=(tpl().cat||{})[u.cat]||[u.label,''];return[u.label,k0[1]||'',brl(u.v),fmt(u.v/tot*100,0)+'%']}),{columnStyles:{2:{halign:'right'},3:{halign:'right'}}})};
+ const notesBy=(ob,cats)=>(ob.facts||[]).filter(f=>cats.includes(f.categoria||CAT0[f.campo])&&f.campo=='nota').map(f=>`${f.rotulo?f.rotulo+': ':''}${f.valor}`);
+ const studyBlock=st=>{if(!st||!(st.tam_mi||st.mercado_alvo||(st.concorrentes||[]).length))return false;if(st.mercado_alvo)txt(`${d.study}: ${st.mercado_alvo}`,{st:'bold'});const mk=[[d.tam,+st.tam_mi||0],[d.sam,+st.sam_mi||0],[d.som,+st.som_mi||0]].filter(x=>x[1]>0);if(mk.length)bars(mk.map((x,i)=>[x[0],x[1],[C.b1,C.b3,C.b4][i]]));if(st.crescimento_aa)txt(`+${fmt(+st.crescimento_aa,0)}% ${d.growth}`,{c:C.mu,sz:9});if(st.publico)txt(`${d.audience}: ${st.publico}`);if((st.concorrentes||[]).length)txt(`${d.rivals}: ${st.concorrentes.map(x=>x.nome+(x.diferencial?` (${x.diferencial})`:'')).join('; ')}`);if((st.canais||[]).length)txt(`${d.channels}: ${st.canais.join(', ')}`);return true};
+ const nameR=x=>{const y0=RF(x);return x[0]=='p'?tx(y0,'name'):y0.name};
+ // capa
+ const logo=$('.mlogo').src;try{doc.addImage(logo,'PNG',M,y,62,50)}catch(e){}
+ doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...C.b4);doc.text('SHARK',M+72,y+18);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...C.mu);doc.text(cl('Smart Hub for Analyzing Repertoire & Key-sets'),M+72,y+30);y+=70;
+ txt(full?E.full:E.bp,{sz:10,st:'bold',c:C.b3,gap:2});txt(nameR(r),{sz:24,st:'bold',gap:4,lh:1.15});
+ const co=k=='p'?coOf(o.companyId):null;txt([kindOf(r),co&&`${E.company}: ${co.name}`,o.sector,o.region].filter(Boolean).join(' · '),{c:C.mu,gap:10});
+ const L=k=='p'?stepsOfProject(o):k=='c'?[...stepsOfCompany(o),...D.projects.filter(p=>p.companyId==o.id).flatMap(stepsOfProject)]:groupModel(o).steps;
+ // sumário executivo e indicadores
+ if(k=='p'){const c=calc(o);
+  kbox([[d.kpi.budget,brl(c.cost)],[d.kpi.roi,fmt(c.roiS,0)+'%'],[d.kpi.risk,Math.round(c.riskS)+'/100'],[t().pl.invest,brl(sumInv(L))]]);
+  h1(E.sec.exec);txt(tx(o,'sum')||`${kindOf(r)} · ${t().pillars[o.pil]} · ${brl(c.cost)} · ROI ${fmt(c.roiS,0)}%`);if(o.th||tx(o,'th')){h2(E.sec.thesis);txt(tx(o,'th'))}
+  txt(`${E.period}: ${mLabel(c.s0)} - ${mLabel(c.e0)} · ${t().pillars[o.pil]} · ${t().st[c.st]}${o.owner?` · ${t().owner}: ${o.owner}`:''}`,{c:C.mu,sz:9});
+  h1(E.sec.opp);if(!studyBlock(o.study||(co&&co.study)))txt(E.none,{c:C.mu});
+  const md=notesBy(o,['produto','clientes','tracao','financas','equipe','parcerias']);if(md.length){h1(E.sec.model);md.slice(0,full?60:12).forEach(x=>txt('• '+x,{gap:2}));y+=4}
+  h1(E.sec.kpi);table([d.kpi.budget,d.kpi.spent,d.kpi.roi,d.kpi.risk,d.kpi.ready,d.kpi.comp],[[brl(c.cost),fmt(c.burn*100,0)+'% ('+brl(o.spent)+')',fmt(c.roiS,0)+'%',Math.round(c.riskS)+'',Math.round(c.readyS)+'/100',Math.round(c.compS)+'%']]);
+  bars([[d.kpi.budget,c.cost],[d.kpi.spent,+o.spent||0,C.b1]]);
+ }else if(k=='c'){const s=coStats(o),run=o.burn>0?o.cash/o.burn:null;
+  kbox([[d.kpi.cap,brl(s.cap)],[d.kpi.roi,fmt(s.roi,0)+'%'],[d.kpi.cash,brl(o.cash||0)],[d.kpi.run,run!=null?fmt(run,0)+' '+d.months:'-']]);
+  h1(E.sec.exec);txt(o.desc||`${s.n} ${t().projN} · ${d.kpi.cap} ${brl(s.cap)} · ROI ${fmt(s.roi,0)}% · ${d.kpi.ready} ${Math.round(s.ready)}/100 · ${s.h.ok} ${t().st.ok.toLowerCase()}, ${s.h.att} ${t().st.att.toLowerCase()}, ${s.h.crit} ${t().st.crit.toLowerCase()}`);
+  h1(E.sec.projects);table([E.col.name,E.col.kind,d.f.pil.replace(/ \(.*\)/,''),E.col.cap,E.col.roi,E.col.risk,E.col.status],s.L.map(p=>[tx(p,'name'),p.kind=='idea'?d.kIdea:d.kProj,t().pillars[p.pil],brl(p.cost),fmt(p.roiS,0)+'%',Math.round(p.riskS)+'',t().st[p.st]]));
+  if(s.L.length)bars(s.L.sort((a,b)=>b.cost-a.cost).slice(0,10).map(p=>[tx(p,'name'),p.cost,COL[p.st]=='#ef4444'?C.rd:COL[p.st]=='#f59e0b'?C.am:C.b3]));
+  h1(E.sec.opp);if(!studyBlock(o.study))txt(E.none,{c:C.mu});
+  const md=notesBy(o,['produto','clientes','tracao','financas','equipe','parcerias']);if(md.length){h1(E.sec.model);md.slice(0,full?60:12).forEach(x=>txt('• '+x,{gap:2}));y+=4}
+ }else{const m=groupModel(o);
+  kbox([[d.kpi.merged,brl(m.cap)],[d.kpi.roi,fmt(m.roi,0)+'%'],[d.kpi.remain,brl(m.remain)],[t().pl.invest,brl(m.inv)]]);
+  h1(E.sec.exec);txt(fill(d.ctxT,{n:m.mem.length,p:m.P.length,cap:brl(m.cap),roi:fmt(m.roi,0),risk:Math.round(m.risk),c:m.nd,a:m.na}));
+  if(o.analysis){h2(E.sec.an);txt(`${(d.decision||{})[o.analysis.decisao]||''} · ${o.analysis.resumo||''}`);(o.analysis.sinergias||[]).forEach(x=>txt('• '+x,{gap:2}));if(o.analysis.recomendacao)txt(o.analysis.recomendacao,{st:'bold'})}
+  h1(E.sec.members);table([E.col.name,E.col.kind,E.col.cap,E.col.roi],m.byMember.map(x=>[nameR(x.r),kindOf(x.r),brl(x.cost),fmt(x.roi,0)+'%']));bars(m.byMember.map(x=>[nameR(x.r),x.cost]));
+  h1(E.sec.conf);if(m.conf.length)m.conf.forEach(c=>txt(`${c.a?'['+d.auto+']':'['+d.decide+']'} ${c.txt}`,{gap:2,c:c.a?C.mu:C.am}));else txt(d.noConf,{c:C.mu});
+ }
+ // plano e investimento
+ h1(E.sec.plan);if(L.length){steps(full?L:L.slice(0,8));usesT(L)}else txt(E.none,{c:C.mu});
+ if(k=='p'){if((o.rk||[]).length){h1(E.sec.risks);(o.rk||[]).forEach((x,i)=>txt(`${x.c?'[!] ':'• '}${txR(o,i)}`,{gap:2,c:x.c?C.rd:C.ink}))}
+  if((o.ms||[]).length){h1(E.sec.ms);table([E.col.due,E.col.step],(o.ms||[]).map((m,i)=>[mLabel(mIdx(m.d)),txM(o,i)]))}}
+ if((o.missing||[]).length){h1(E.sec.miss);o.missing.slice(0,full?20:6).forEach(m=>txt(`• ${m.campo||''}: ${m.como_obter||''}`,{gap:2}))}
+ // dossiê completo
+ if(full){
+  const fx=(ob,label)=>{const F=ob.facts||[];if(!F.length)return;h1(label?`${E.sec.facts} · ${label}`:E.sec.facts);const G={};F.forEach(f=>{const c=f.categoria||CAT0[f.campo]||'outros';(G[c]=G[c]||[]).push(f)});for(const c of CATS.filter(c=>G[c])){h2(`${q2.cat[c]} (${G[c].length})`);table([E.col.item,E.col.val,E.col.orig],G[c].map(f=>[f.rotulo||q.f[f.campo]||f.campo,String(f.valor).slice(0,400),[q2.orig[f.origem]||f.origem,f.fonte].filter(Boolean).join(' · ')]),{columnStyles:{0:{cellWidth:CW*.26},2:{cellWidth:CW*.22}}})}};
+  fx(o);
+  const rel=related(r);
+  const others=[...rel.companies.filter(c=>!(k=='c'&&c.id==o.id)).map(c=>'c:'+c.id),...rel.projects.filter(p=>!(k=='p'&&p.id==o.id)).map(p=>'p:'+p.id)];
+  if(others.length){h1(E.sec.related);for(const x of others){const y0=RF(x);h2(`${kindOf(x)}: ${nameR(x)}`);if(x[0]=='p'){const c=calc(y0);txt(`${tx(y0,'sum')||''}`);txt(`${brl(c.cost)} · ROI ${fmt(c.roiS,0)}% · ${d.kpi.risk} ${Math.round(c.riskS)} · ${t().st[c.st]} · ${mLabel(c.s0)} - ${mLabel(c.e0)}`,{c:C.mu,sz:9});steps(stepsOfProject(y0))}else{const s=coStats(y0);txt(y0.desc||'');txt(`${d.kpi.cap} ${brl(s.cap)} · ROI ${fmt(s.roi,0)}% · ${d.kpi.cash} ${brl(y0.cash||0)}`,{c:C.mu,sz:9})}if((y0.facts||[]).length)fx(y0,nameR(x))}}
+  const gs=rel.groups.filter(g=>!(k=='g'&&g.id==o.id));if(gs.length){h1(E.sec.groups);for(const g of gs){const m=groupModel(g);h2(g.name);txt(fill(d.ctxT,{n:m.mem.length,p:m.P.length,cap:brl(m.cap),roi:fmt(m.roi,0),risk:Math.round(m.risk),c:m.nd,a:m.na}),{sz:9});m.conf.forEach(c=>txt(`${c.a?'['+d.auto+']':'['+d.decide+']'} ${c.txt}`,{gap:1,sz:9,c:c.a?C.mu:C.am}))}}
+  const srcs=[...new Set([...((o.src&&o.src.urls)||[]),...rel.projects.flatMap(p=>(p.src&&p.src.urls)||[]),...rel.companies.flatMap(c=>(c.src&&c.src.urls)||[])])],docs=[...new Set([...((o.src&&o.src.docs)||[]),...rel.projects.flatMap(p=>(p.src&&p.src.docs)||[])])];
+  if(srcs.length||docs.length){h1(E.sec.src);srcs.forEach(u=>txt('• '+u,{gap:1,c:C.b4}));docs.forEach(n=>txt('• '+n,{gap:1}))}
+ }
+ // rodapé
+ const tot=doc.getNumberOfPages(),today=new Date().toLocaleDateString(loc());
+ for(let i=1;i<=tot;i++){doc.setPage(i);doc.setDrawColor(...C.li);doc.line(M,H-34,W-M,H-34);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...C.mu);doc.text(cl(fill(E.gen2,{d:today})+' · '+E.conf),M,H-22,{maxWidth:CW-40});doc.text(fill(E.page,{n:i,t:tot}),W-M,H-22,{align:'right'})}
+ return doc.output('blob');
+ }finally{S.lang=L0}
+}
+async function doExport(r,kind){
+ const E=exl(),o=RF(r);if(!o)return;const base=safeName('SHARK '+nameOf(r));
+ try{
+  if(kind=='bp'||kind=='full'){toast(E.gen);const b=await buildPdf(r,kind=='full');const fn=`${base} - ${safeName(kind=='full'?E.full:E.bp)}.pdf`;await saveFile(fn,b);toast(fill(E.done,{x:fn}))}
+  else if(kind=='shark'){const fn=`${base}.shark`;await saveFile(fn,new Blob([JSON.stringify(sharkFile(r),null,1)],{type:'application/json'}));toast(fill(E.done,{x:fn}))}
+  else if(kind=='open'){const p=toEstudo(r);const w=window.open('about:blank','_blank');const res=await fetch('api/projects/'+encodeURIComponent(p.id),{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(p)});if(!res.ok)throw new Error('http');if(w)w.location='estudo.html?abrir='+encodeURIComponent(p.id);else location.href='estudo.html?abrir='+encodeURIComponent(p.id)}
+ }catch(e){toast(E.fail+(e&&e.message&&e.message!='http'?': '+e.message:''))}
+}
+function exportDlg(r){
+ const E=exl(),box=document.createElement('div');box.className='dlg exd';
+ const opts=[['bp','present',E.bp,E.bpD],['full','layers',E.full,E.fullD],['shark','import',E.sh,E.shD],...(ST.kind=='server'?[['open','target',E.open,E.openD]]:[])];
+ box.innerHTML=`<div><h3>${esc(fill(E.title,{x:nameOf(r)}))}</h3><div class="exo">${opts.map(([k,i,tl,ds])=>`<button type="button" data-ex="${k}"><span class="ei">${ic(i)}</span><span><b>${esc(tl)}</b><small>${esc(ds)}</small></span></button>`).join('')}</div>${PDF_LATIN.includes(S.lang)?'':`<p class="note" style="margin:0;text-align:start">PDF: English labels.</p>`}<div class="pvf"><button data-x>${esc(dk().cancel)}</button></div></div>`;
+ document.body.append(box);
+ box.addEventListener('click',e=>{if(e.target===box||e.target.closest('[data-x]')){box.remove();return}const b=e.target.closest('[data-ex]');if(b){box.remove();doExport(r,b.dataset.ex)}});
+}
 
 /* ---------- análise final do grupo por IA ---------- */
 async function groupAI(g){
