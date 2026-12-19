@@ -216,7 +216,8 @@ body.board .bm span{display:inline!important}body.board .bm{width:auto;padding:0
 @media (max-width:560px){.gk{grid-template-columns:1fr 1fr}.dock{grid-template-columns:repeat(4,minmax(0,1fr))}.crumb select{max-width:150px}.lt i{display:none}}
 </style>
 <div id="pgDesk" class="pg" hidden>
- <div class="spot" id="spot"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><textarea id="spIn" rows="1" aria-label="prompt"></textarea><div class="spk" id="spK" role="group"></div><button class="pri" id="spGo"></button></div>
+ <div class="spot" id="spot"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><textarea id="spIn" rows="1" aria-label="prompt"></textarea><button type="button" class="ib" id="spAt" data-hc="attach" aria-label="anexar"><svg class="i" viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button><input type="file" id="spFile" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.csv,.tsv,.txt,.md,.json,.html,.htm,.xml"><button type="button" class="web" id="spW" data-hc="web" hidden aria-pressed="true">🔎 web</button><div class="spk" id="spK" role="group"></div><button class="pri" id="spGo"></button></div>
+ <div class="spf" id="spF"></div>
  <div class="dhint" id="dHint" role="status"></div>
  <div class="icons" id="icons"></div>
  <nav class="mdock" id="mdock"></nav>
@@ -442,7 +443,7 @@ body.board .bprog{display:block}
 
 /* ---------- área de trabalho estilo macOS ---------- */
 body.pgd{background:radial-gradient(1100px 680px at 12% -12%,#d9f1e6 0,transparent 60%),radial-gradient(900px 600px at 112% 6%,#e3eefa 0,transparent 55%),radial-gradient(700px 500px at 60% 120%,#e8f5ee 0,transparent 60%),#f2f8f5}
-#pgDesk{grid-template-rows:auto auto minmax(0,1fr) auto!important;position:relative;gap:6px}
+#pgDesk{grid-template-rows:auto auto auto minmax(0,1fr) auto!important;position:relative;gap:6px}
 #pgWin{grid-template-rows:minmax(0,1fr)!important}
 body.wmax .top{display:none}
 .spot{display:flex;align-items:center;gap:8px;max-width:820px;width:100%;margin:4px auto 0;background:rgba(255,255,255,.8);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(12,108,102,.14);border-radius:16px;padding:7px 7px 7px 14px;box-shadow:0 10px 30px rgba(10,38,32,.08);transition:box-shadow .2s,border-color .2s}
@@ -630,7 +631,7 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 .miss{list-style:none;margin:0;padding:0;display:grid;gap:4px}.miss li{font-size:12px;background:#fffbeb;border:1px solid #fde9b8;border-radius:8px;padding:5px 8px;color:#78350f}.miss li b{color:#92400e}
 .pvf{display:flex;justify-content:flex-end;gap:8px}
 @media(max-width:900px){
- #pgDesk{grid-template-rows:auto auto auto auto!important}
+ #pgDesk{grid-template-rows:auto auto auto auto auto!important}
  .spot{flex-wrap:wrap}.spot textarea{flex-basis:calc(100% - 30px)}.spk{order:3}.spot .pri{order:4;margin-inline-start:auto}
  .icons{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));overflow:visible}
  .dic .ico,.dic .ico>.fac{width:58px;height:58px}.dic.p .ico>svg{width:46px;height:46px}
@@ -683,6 +684,68 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 .addf{justify-self:start;min-height:28px;font-size:12px}
 .pvf .pri[disabled]{opacity:.5;pointer-events:none}
 @media(max-width:900px){.ents{grid-template-columns:minmax(0,1fr)}.pvb2{grid-template-columns:minmax(0,1fr)}.fx{grid-template-columns:minmax(0,1fr) auto}.fx input,.fx textarea{grid-column:1/-1;grid-row:2}}
+
+/* análise autodescritiva */
+.spot .ib{width:32px;min-height:32px;padding:0;justify-content:center;border-radius:9px;flex:none}
+.spot .ib svg{width:16px;height:16px}
+.spot .web{min-height:28px;font-size:11.5px;border-radius:999px;padding:0 9px;flex:none;color:var(--mute)}
+.spot .web[aria-pressed=true]{background:var(--indl);border-color:#bfe3d6;color:var(--b4);font-weight:600}
+.spot .web[hidden]{display:none}
+.spot.drop{border-color:var(--b2);box-shadow:0 0 0 4px rgba(14,138,112,.15),0 10px 30px rgba(10,38,32,.08)}
+.spf{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:820px;margin:0 auto;width:100%}
+.spf:empty{display:none}
+.fch{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:11.5px;max-width:280px}
+.fch svg{width:13px;height:13px;color:var(--b3);fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.fch b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fch small{color:var(--mute);white-space:nowrap}
+.fch.ld small{color:var(--b4)}.fch.err{border-color:#fecaca;background:#fef2f2}.fch.err small{color:var(--redd)}
+.fch button{width:20px;height:20px;min-height:0;padding:0;border:0;background:none;justify-content:center;opacity:.5}.fch button:hover{opacity:1}
+.srcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.srcs span{font-size:11px;color:var(--mute);background:var(--line2);border-radius:999px;padding:1px 8px}.srcs b{color:var(--ink)}
+.und{background:linear-gradient(135deg,#f1f8f5,#fff);border:1px solid #cfe7dd;border-radius:12px;padding:9px 12px;display:grid;gap:3px}
+.und b{font-size:11px;color:var(--b4);text-transform:uppercase;letter-spacing:.05em}.und p{margin:0;font-size:13px;color:var(--ink2);line-height:1.45}
+.covw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.covl{font-size:11px;color:var(--mute);white-space:nowrap}.covl b{color:var(--ink)}
+.cov{display:flex;flex-wrap:wrap;gap:4px}
+.cov span{font-size:10.5px;border-radius:999px;padding:1px 8px;border:1px dashed var(--line);color:#a3aea9}
+.cov span.y{border-style:solid;border-color:color-mix(in srgb,var(--cc) 45%,#fff);background:color-mix(in srgb,var(--cc) 12%,#fff);color:color-mix(in srgb,var(--cc) 75%,#000)}
+.cov span b{font-weight:700}
+.ent.upd{border-color:var(--b2);box-shadow:0 0 0 3px rgba(14,138,112,.12)}
+.fg{display:grid;gap:4px}
+.fgh{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;margin-top:6px}
+.fgh i{width:9px;height:9px;border-radius:3px;background:var(--cc)}.fgh small{color:var(--mute);font-weight:500}
+.fx .om{display:flex;gap:5px;align-items:center;min-width:0}
+.fx .cs{border:0;border-radius:999px;font:inherit;font-size:10px;padding:0 4px;min-height:16px;background:color-mix(in srgb,var(--cc) 14%,#fff);color:color-mix(in srgb,var(--cc) 75%,#000);max-width:96px;flex:none}
+.fx .rl{min-height:22px!important;font-size:11.5px!important;padding:1px 6px!important}
+.lowf{margin-top:2px}
+.asks{display:grid;gap:6px;background:#fff;border:1px solid #cfe7dd;border-radius:10px;padding:9px}
+.asks ol{margin:0;padding-inline-start:18px;display:grid;gap:3px;font-size:12px;color:var(--ink2)}
+.asks textarea{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px;min-height:60px;resize:vertical}
+.asks button{justify-self:end;min-height:28px;font-size:12px}
+.wsrc{margin:0;padding-inline-start:16px;display:grid;gap:2px;font-size:11.5px}.wsrc a{color:var(--b4)}
+.dcats{display:flex;flex-wrap:wrap;gap:4px}
+.dcats button{min-height:22px;font-size:10.5px;border-radius:999px;padding:0 8px;gap:4px;border:1px solid color-mix(in srgb,var(--cc) 35%,#fff);background:#fff;color:color-mix(in srgb,var(--cc) 70%,#000)}
+.dcats button b{font-weight:700}
+.dcats button[aria-pressed=true]{background:color-mix(in srgb,var(--cc) 16%,#fff);border-color:var(--cc)}
+.dl{list-style:none;margin:0;padding:0;display:grid;gap:4px;overflow:auto;min-height:0}
+.dl li{display:grid;gap:0;font-size:12px;padding:3px 0;border-bottom:1px solid var(--line2)}
+.dl li span{color:var(--mute);font-size:10.5px}.dl li b{font-weight:500;color:var(--ink)}.dl li small{font-size:10px;color:var(--ambd)}
+
+.hcard.gl{max-width:330px}
+.gld{display:grid;gap:4px}.gld p{margin:0;font-size:11.5px;color:var(--ink2);line-height:1.38}
+.gld em{font-style:normal;font-weight:700;color:var(--mute);font-size:10px;text-transform:uppercase;letter-spacing:.04em;margin-inline-end:4px}
+.gld .gi{background:#f1f8f5;border-radius:7px;padding:4px 6px}.gld .gi em{color:var(--b4)}
+.gld .gs{background:#fffbeb;border-radius:7px;padding:4px 6px}.gld .gs em{color:var(--ambd)}
+[data-gl]{cursor:help}
+.bse{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--indl);color:var(--b4);justify-self:start}
+.bse.referencia{background:#e0ecfb;color:#1d4ed8}
+.refs{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.refs>b{font-size:11px;color:var(--mute);margin-inline-end:2px}
+.rf{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px 2px 3px}
+.rf i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--indl);color:var(--b4)}.rf i svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2}
+.rf small{color:var(--mute);font-size:10px}.rf.base{border-color:#9fd6c3}.rf.nao{opacity:.6;border-style:dashed}
+.vals{display:grid;gap:4px}.vals>b{font-size:11px;color:var(--mute)}
+.vl{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:12px;border-radius:8px;padding:4px 8px}
+.vl.ok{background:#ecfdf5;color:#065f46}.vl.dv{background:#fffbeb;color:#78350f}
+.vl>span{font-weight:700}.vl em{font-style:normal;font-weight:600}.vl button{min-height:24px;font-size:11px}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
@@ -692,7 +755,7 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 
 <script>
 {
-const VERSION='0.4.2-alpha';
+const VERSION='0.5.0-alpha';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -916,10 +979,11 @@ const aiReady=(async()=>{
  try{if(/^https?:$/.test(location.protocol)){const r=await fetch('api/config',{cache:'no-store'});if(r.ok&&(r.headers.get('content-type')||'').includes('json')){const c=await r.json();if(c.ready){AI={kind:'server'};return}}}}catch(e){}
  try{if(window.claude&&claude.use){const s=await claude.use('sample');if(s)AI={kind:'claude',s}}}catch(e){}
 })();
-async function askAI(prompt){
- await aiReady;if(!AI)throw new Error('noai');
- if(AI.kind=='server'){const r=await fetch('api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tier:'fast',messages:[{role:'user',content:prompt}]})});if(!r.ok)throw new Error('http');const x=await r.text();if(x.includes('\u0000ERR:'))throw new Error('ai');return x}
- const r=await AI.s(prompt,{modelTier:'quick',cache:true});return r.text;
+async function askAI(prompt,o={}){
+ await aiReady;if(!AI)throw new Error('noai');askAI.src=[];
+ if(AI.kind=='server'){const r=await fetch('api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tier:o.deep||o.tier=='default'?'complex':'fast',messages:[{role:'user',content:prompt}]})});if(!r.ok)throw new Error('http');const x=await r.text();if(x.includes('\u0000ERR:'))throw new Error('ai');return x}
+ const opt={modelTier:o.deep?'complex':o.tier||'quick',cache:!o.web};if(o.web){try{const L=AI.s.limits?await AI.s.limits():null;if(L&&L.webSearch)opt.webSearch=true}catch(e){}}
+ const r=await AI.s(prompt,opt);askAI.src=(r.sources||[]).filter(x=>/^https:\/\//.test(x.url||''));return r.text;
 }
 let trBusy=false;
 async function translateAll(){
@@ -1347,7 +1411,7 @@ async function genPlanAI(kind,ent){
  const nivel={p:'o projeto',c:'a empresa, olhando o conjunto dos projetos e o caixa',g:'o grupo, alocando capital entre as empresas'}[kind];
  const prompt=`Você é um conselheiro de estratégia e finanças corporativas preparando uma empresa para IPO. Para ${nivel}, proponha de 3 a 5 próximos passos, em ordem de prioridade, com o investimento necessário em milhões de reais (R$ mi) e o uso detalhado dos recursos de cada passo (a soma dos usos deve igualar o investimento; use 0 quando o passo não exigir dinheiro novo). Seja específico ao contexto e realista nos valores, proporcionais aos orçamentos e ao caixa informados. Escreva os textos em ${LNAME[S.lang]}. Responda SOMENTE com JSON válido:\n{"passos":[{"titulo":"curto","estrategia":"1-2 frases","porque":"dados que justificam","meta":"indicador e alvo","prioridade":"alta|media|baixa","inicio_meses":0,"fim_meses":3,"investimento":0.0,"usos":[{"categoria":"curta","valor":0.0,"descricao":"para que serve"}]}]}\n\n${who}`;
  try{
-  const x=await askAI(prompt),m=x.match(/\{[\s\S]*\}/);if(!m)throw 0;const j=JSON.parse(m[0]),now=Math.floor(TODAY);
+  const x=await askAI(prompt,{tier:'default'}),m=x.match(/\{[\s\S]*\}/);if(!m)throw 0;const j=JSON.parse(m[0]),now=Math.floor(TODAY);
   const steps=(j.passos||[]).slice(0,6).map((q,i)=>({key:'ai'+i,prio:['alta','media','baixa'].includes(q.prioridade)?q.prioridade:'media',from:now+(+q.inicio_meses||0),to:now+Math.max(+q.fim_meses||0,(+q.inicio_meses||0)+1),inv:Math.max(0,+q.investimento||0),title:String(q.titulo||''),strategy:String(q.estrategia||''),why:String(q.porque||''),kpi:String(q.meta||''),uses:(q.usos||[]).map(u=>({cat:null,label:String(u.categoria||''),desc:String(u.descricao||''),v:Math.max(0,+u.valor||0)}))}));
   if(!steps.length)throw 0;
   ent.plan={at:Date.now(),lang:S.lang,steps};ent.ps={};persist();renderAll();
@@ -1656,12 +1720,12 @@ function qlHtml(r){
  else{const m=groupModel(o);sub=`${d.kGroup} · ${o.items.map(nameOf).join(', ')}`;kp=[[K.items,o.items.length],[K.merged,brl(m.cap)],[K.roi,fmt(m.roi,0)+'%'],[K.conf,m.nd]];txt=fill(d.ctxT,{n:m.mem.length,p:m.P.length,cap:brl(m.cap),roi:fmt(m.roi,0),risk:Math.round(m.risk),c:m.nd,a:m.na});
   extra=m.P.length?`<div class="hbar">${['ok','att','crit'].map(k=>`<i style="flex-grow:${m.h[k]};background:${COL[k]}"></i>`).join('')}</div>`:''}
  const gs=r[0]!='g'?`<select class="gsel" data-addg="${esc(r)}" aria-label="${esc(d.addTo)}"><option value="">${esc(d.addTo)}…</option>${(D.groups||[]).filter(g=>!g.items.includes(r)).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}<option value="__new">+ ${esc(d.newGroup)}</option></select>`:'';
- return `<div class="qh">${mini(r,46)}<div style="min-width:0"><b>${esc(nameOf(r))}</b><small>${esc(sub)}</small></div></div><div class="qk">${kp.map(([l,v])=>`<div><span>${esc(l)}</span><b>${v}</b></div>`).join('')}</div>${txt?`<p>${esc(txt)}</p>`:''}${extra}<div class="qa"><button class="pri" data-dk="open" data-r="${esc(r)}">${ic('send')}${esc(d.open)}</button>${gs}</div>`;
+ return `<div class="qh">${mini(r,46)}<div style="min-width:0"><b>${esc(nameOf(r))}</b><small>${esc(sub)}</small></div></div><div class="qk">${kp.map(([l,v])=>`<div ${KTM()[l]?`data-gl="${KTM()[l]}"`:''}><span>${esc(l)}</span><b>${v}</b></div>`).join('')}</div>${txt?`<p>${esc(txt)}</p>`:''}${extra}<div class="qa"><button class="pri" data-dk="open" data-r="${esc(r)}">${ic('send')}${esc(d.open)}</button>${gs}</div>`;
 }
 function placeQL(){
  const q=$('#ql');if(!S.ql||S.page!='desk'){q.hidden=true;return}
  const el=$(`#icons .dic[data-ref="${CSS.escape(S.ql)}"]`);if(!el){q.hidden=true;return}
- q.innerHTML=qlHtml(S.ql);q.hidden=false;
+ q.innerHTML=qlHtml(S.ql);q.dataset.ctx=S.ql;q.hidden=false;
  const P=$('#pgDesk').getBoundingClientRect(),R0=el.getBoundingClientRect(),w=320;
  let x=R0.right-P.left+8;if(x+w>P.width)x=R0.left-P.left-w-8;if(x<0)x=Math.max(0,Math.min(P.width-w,R0.left-P.left));
  const h=q.offsetHeight;let y=R0.top-P.top;if(y+h>P.height-70)y=Math.max(0,P.height-70-h);
@@ -1719,7 +1783,7 @@ let hcT=null,qlT=null;
 function hcShow(el){
  const k=el.dataset.hc,x=hcd()[k];if(!x)return;if(el.title)el.removeAttribute('title');const c=$('#hcard');
  c.innerHTML=`<span class="hi">${el.querySelector('svg')&&!el.classList.contains('root')?el.querySelector('svg').outerHTML:ic('spark')}</span><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`;
- c.hidden=false;const r=el.getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight;
+ c.classList.remove('gl');c.hidden=false;const r=el.getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight;
  let x0=r.left+r.width/2-w/2;x0=Math.max(8,Math.min(innerWidth-w-8,x0));
  let y0=r.top-h-12;if(y0<8)y0=r.bottom+10;
  c.style.left=x0+'px';c.style.top=y0+'px';
@@ -1779,16 +1843,19 @@ function deskAct(act,el){
  if(act=='rm'){const x=el.dataset.r;o.items=o.items.filter(y=>y!=x);toast(fill(d.removed,{x:nameOf(x)}));if(!o.items.length){D.groups=D.groups.filter(g=>g!==o);S.path.pop();if(!S.path.length)S.page='desk'}persist();renderAll();return}
  if(act=='ungroup'){D.groups=D.groups.filter(g=>g!==o);persist();S.path.pop();if(!S.path.length)S.page='desk';renderAll();return}
  if(act=='analyze')return groupAI(o);
+ if(act=='enrich')return enrich(r);
+ if(act=='dcat'){S.dcat=el.dataset.c;renderWin();return}
 }
 /* ---------- janela de detalhe (uma tela, cards com gráficos) ---------- */
 let WD={};
-const kts=L=>`<div class="kts">${L.map(([l,v,sub,cl])=>`<div class="kt ${cl||''}"><span>${esc(l)}</span><b>${v}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`).join('')}</div>`;
+const KTM=()=>{const K=dk().kpi;return{[K.budget]:'budget',[K.spent]:'spent',[K.roi]:'roi',[K.risk]:'risk',[K.ready]:'ready',[K.comp]:'comp',[t().pl.invest]:'invest',[K.cap]:'cap',[K.run]:'run',[K.cash]:'cash',[K.projects]:'projects',[K.items]:'items',[K.merged]:'merged',[K.remain]:'remain',[K.conf]:'conf'}};
+const kts=L=>{const M=KTM();return `<div class="kts">${L.map(([l,v,sub,cl])=>`<div class="kt ${cl||''}" ${M[l]?`data-gl="${M[l]}"`:''}><span>${esc(l)}</span><b>${v}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`).join('')}</div>`};
 const card=(cls,icon,title,body,hv)=>`<div class="wc ${cls}"><h3>${icon?ic(icon):''}${esc(title)}${hv?`<span class="hv">${hv}</span>`:''}</h3>${body}</div>`;
 const cv=(type,key,data)=>{WD[key]=data;return `<div class="cv" data-ch="${type}" data-k="${key}"></div>`};
 function planCard(cls,L){const U=aggUses(L);return card(cls,'bulb',t().pl.plan,`${U.length?usesBar(U):''}<ol class="pm">${L.slice(0,5).map(s=>`<li><i class="${s.prio}"></i><span><b>${esc(s.title)}</b><small>${esc(s.kpi||s.why||'')}</small></span><em>${s.inv>0?brl(s.inv):'—'}</em></li>`).join('')||`<li style="color:var(--mute)">${esc(t().pl.none)}</li>`}</ol>`,brl(sumInv(L)))}
 function studyCard(cls,o,key){
  const d=dk(),st=o.study;
- if(!st)return card(cls,'target',d.thesis,`<p class="txt">${esc((o.th!=null?tx(o,'th'):'')||o.desc||'—')}</p>`);
+ if(!st)return card(cls,'target',d.thesis,`<p class="txt">${esc((o.th!=null?tx(o,'th'):'')||o.desc||(o.sum!=null?tx(o,'sum'):'')||'—')}</p>`);
  return card(cls,'target',d.study,`${cv('mkt',key,{tam:+st.tam_mi||0,sam:+st.sam_mi||0,som:+st.som_mi||0,g:+st.crescimento_aa||0})}${(st.concorrentes||[]).length?`<div class="chips">${st.concorrentes.slice(0,5).map(x=>`<span title="${esc(x.diferencial||'')}">${esc(x.nome||'')}</span>`).join('')}</div>`:''}${(st.canais||[]).length?`<small style="color:var(--mute)">${esc(d.channels)}: ${esc(st.canais.slice(0,4).join(' · '))}</small>`:''}${(o.missing||[]).length?`<details><summary>${esc(d.missing)} (${o.missing.length})</summary><ul>${o.missing.slice(0,6).map(m=>`<li><b>${esc(m.campo||'')}</b> — ${esc(m.como_obter||'')}</li>`).join('')}</ul></details>`:''}`,st.mercado_alvo?esc(String(st.mercado_alvo).slice(0,28)):'');
 }
 const ganttRows=L=>L.map(p=>({l:tx(p,'name'),s:p.s0,e:p.e0,c:COL[p.st],ms:(p.ms||[]).map(m=>mIdx(m.d)).filter(x=>x!=null)}));
@@ -1803,7 +1870,7 @@ function winP(p){
  +card('s4','flag',d.chTL,cv('gantt','t',{rows:ph,ms,msl:d.ms}),t().ph[clamp(cur,0,3)]||'')
  +card('s3','target',d.chRadar,cv('radar','r',{ax:[[d.ax.roi,clamp(c.roiS*2,0,100)],[d.ax.safe,100-c.riskS],[d.ax.ready,c.readyS],[d.ax.comp,c.compS],[d.ax.ret,clamp((c.retS||0)*2,0,100)]]}))
  +planCard('s5',L)+studyCard('s4',p,'m')
- +card('s3','alert',d.chRisks,`<ul class="rk">${(p.rk||[]).map((x,i)=>`<li class="${x.c?'c':''}"><i></i><span>${esc(txR(p,i))}</span></li>`).join('')||`<li style="color:var(--mute)">—</li>`}</ul>`,(p.rk||[]).length||'');
+ +(dossierCard('s3',p,true)||card('s3','alert',d.chRisks,`<ul class="rk">${(p.rk||[]).map((x,i)=>`<li class="${x.c?'c':''}"><i></i><span>${esc(txR(p,i))}</span></li>`).join('')||`<li style="color:var(--mute)">—</li>`}</ul>`,(p.rk||[]).length||''));
 }
 function winC(c){
  const s=coStats(c),d=dk(),K=d.kpi,run=c.burn>0?c.cash/c.burn:null,L=[...stepsOfCompany(c),...D.projects.filter(p=>p.companyId==c.id).flatMap(stepsOfProject)],remain=s.L.reduce((a,p)=>a+Math.max(0,p.cost-p.spent),0);
@@ -1812,8 +1879,7 @@ function winC(c){
  +card('s4 lst','folder',d.chProj,`<ul class="wl2">${s.L.sort((a,b)=>b.cost-a.cost).map(p=>`<li data-ref="p:${esc(p.id)}">${avatar(p,p.mood)}<span style="min-width:0"><b>${esc(tx(p,'name'))}</b><small>${esc(t().pillars[p.pil])} · ${esc(t().st[p.st])}</small></span><span class="v">${brl(p.cost)}<small> · ${fmt(p.roiS,0)}%</small></span></li>`).join('')||`<li style="color:var(--mute)">—</li>`}</ul>`,s.n||'')
  +card('s4','layers',d.chPil,cv('donut','d',{parts:pil}))
  +card('s4','drop',d.chCash,`${cv('cash','c',{cash:+c.cash||0,burn:+c.burn||0,remain})}<div class="lg"><span><i></i>${esc(K.cash)}</span><span><i class="r"></i>${esc(d.withPlan)}</span></div>`,run!=null?fmt(run,0)+' '+d.months:'')
- +card(c.study?'s5':'s6','flag',d.chTL,cv('gantt','t',{rows:ganttRows(s.L),msl:d.ms}))
- +planCard(c.study?'s4':'s6',L)+(c.study?studyCard('s3',c,'m'):'');
+ +(()=>{const dc=dossierCard('s3',c,false),n=(dc?1:0)+(c.study?1:0),w=n==2?['s3','s3']:n==1?['s5','s4']:['s6','s6'];return card(w[0],'flag',d.chTL,cv('gantt','t',{rows:ganttRows(s.L),msl:d.ms}))+planCard(w[1],L)+(c.study?studyCard('s3',c,'m'):'')+(dc||'')})();
 }
 function winG(g){
  const m=groupModel(g),d=dk(),K=d.kpi,a=g.analysis;
@@ -1831,8 +1897,8 @@ function renderWin(){
  const cr=crumbs(),r=S.path[S.path.length-1],o=RF(r),k=r[0];WD={};
  const bc=`<button data-dk="bc" data-i="-1" class="root" data-hc="desk"><img alt="" src="${$('.mlogo').src}"><span><b>SHARK</b></span></button>`+cr.map((c,i)=>{const rel=relOf(c.r,i?cr[i-1].r:null),cur=i==cr.length-1;return `<span class="sep" aria-hidden="true">›</span><button data-dk="bc" data-i="${i}" class="${cur?'cur':''} ${c.v?'inh':''}" ${cur?'aria-current="page"':''}>${mini(c.r,26)}<span><b>${esc(nameOf(c.r))}</b><small>${esc(kindOf(c.r))}${rel?' · '+esc(rel):''}</small></span></button>`}).join('');
  const gsel=k!='g'?`<select class="gsel" data-addg="${esc(r)}" aria-label="${esc(d.addTo)}"><option value="">${esc(d.addTo)}…</option>${(D.groups||[]).filter(g=>!g.items.includes(r)).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}<option value="__new">+ ${esc(d.newGroup)}</option></select>`:'';
- const acts=k=='g'?`<button data-dk="ungroup">${ic('x')}${esc(d.ungroup)}</button>`:`${gsel}${k=='c'?`<button data-dk="board">${ic('layers')}${esc(d.board)}</button>`:''}<button data-dk="plan">${ic('bulb')}${esc(d.plan)}</button><button data-dk="edit">${ic('edit')}${esc(d.edit)}</button>`;
- $('#win').innerHTML=`<div class="wbar"><div class="tl3"><button class="r" data-dk="close" data-hc="close" aria-label="${esc(d.back)}"></button><button class="y" data-dk="min" data-hc="min" aria-label="${esc(d.desk)}"></button><button class="g" data-dk="max" data-hc="max" aria-label="Zoom"></button></div><div class="wt">${k=='g'?`<input class="gname" data-gid="${esc(o.id)}" value="${esc(o.name)}" aria-label="${esc(d.rename)}" maxlength="60">`:`<h2>${esc(nameOf(r))}</h2>`}</div><div class="wact">${acts}</div></div><nav class="bc" aria-label="breadcrumb">${bc}</nav><div class="wgrid">${k=='p'?winP(o):k=='c'?winC(o):winG(o)}</div>`;
+ const acts=k=='g'?`<button data-dk="ungroup">${ic('x')}${esc(d.ungroup)}</button>`:`${gsel}${k=='c'?`<button data-dk="board">${ic('layers')}${esc(d.board)}</button>`:''}<button data-dk="enrich" data-hc="enrich">${ic('spark')}${esc(smc().enrich)}</button><button data-dk="plan">${ic('bulb')}${esc(d.plan)}</button><button data-dk="edit">${ic('edit')}${esc(d.edit)}</button>`;
+ $('#win').innerHTML=`<div class="wbar"><div class="tl3"><button class="r" data-dk="close" data-hc="close" aria-label="${esc(d.back)}"></button><button class="y" data-dk="min" data-hc="min" aria-label="${esc(d.desk)}"></button><button class="g" data-dk="max" data-hc="max" aria-label="Zoom"></button></div><div class="wt">${k=='g'?`<input class="gname" data-gid="${esc(o.id)}" value="${esc(o.name)}" aria-label="${esc(d.rename)}" maxlength="60">`:`<h2>${esc(nameOf(r))}</h2>`}</div><div class="wact">${acts}</div></div><nav class="bc" aria-label="breadcrumb">${bc}</nav><div class="wgrid" data-ctx="${esc(r)}">${k=='p'?winP(o):k=='c'?winC(o):winG(o)}</div>`;
  const b=$('#win .bc .cur');if(b)b.scrollIntoView({block:'nearest',inline:'end'});
  requestAnimationFrame(drawCharts);
 }
@@ -1865,37 +1931,21 @@ const CH={
   const z=burn>0?cash/burn:null;
   return `<svg width="${w}" height="${h}"><line x1="${L}" x2="${w-8}" y1="${Y(0)}" y2="${Y(0)}" class="c-zero"/>${svgT(L-5,Y(mx)+8,brl(mx),'c-tx','end')}${svgT(L-5,Y(0)+3,'0','c-tx','end')}<polyline points="${pa}" class="c-act"/><polyline points="${pb}" fill="none" stroke="var(--red)" stroke-dasharray="4 3" stroke-width="1.6"/>${z!=null&&z<=M?`<circle cx="${X(z)}" cy="${Y(0)}" r="4" fill="var(--red)"/>`:''}${svgT(L,h-4,mLabel(Math.floor(TODAY),{month:'short',year:'2-digit'}))}${svgT(w-8,h-4,mLabel(Math.floor(TODAY)+M,{month:'short',year:'2-digit'}),'c-tx','end')}</svg>`},
  mkt(w,h,{tam,sam,som,g}){const d=dk(),L=[[d.tam,tam],[d.sam,sam],[d.som,som]].filter(x=>x[1]>0);if(!L.length)return '';const mx=Math.max(...L.map(x=>x[1])),lab=Math.min(110,w*.34),rh=Math.min(24,(h-(g?14:0))/L.length),bw=w-lab-64;let o=`<svg width="${w}" height="${h}">`;
-  L.forEach(([l,v],i)=>{const y=i*rh,bwv=Math.max(4,Math.sqrt(v/mx)*bw);o+=`${svgT(0,y+rh/2+3,cut(l,Math.floor(lab/6.2)),'c-tb')}<rect x="${lab}" y="${y+rh*.2}" width="${bwv}" height="${rh*.6}" rx="5" fill="url(#mg)" opacity="${1-i*.18}"/>${svgT(lab+bwv+5,y+rh/2+3,brl(v),'c-num')}`});
+  L.forEach(([l,v],i)=>{const y=i*rh,bwv=Math.max(4,Math.sqrt(v/mx)*bw);o+=`<g data-gl="${['tam','sam','som'][[d.tam,d.sam,d.som].indexOf(l)]}">${svgT(0,y+rh/2+3,cut(l,Math.floor(lab/6.2)),'c-tb')}</g><rect x="${lab}" y="${y+rh*.2}" width="${bwv}" height="${rh*.6}" rx="5" fill="url(#mg)" opacity="${1-i*.18}"/>${svgT(lab+bwv+5,y+rh/2+3,brl(v),'c-num')}`});
   if(g)o+=svgT(0,L.length*rh+12,`+${fmt(g,0)}% ${d.growth}`,'c-tx');return o+`<defs><linearGradient id="mg"><stop offset="0" stop-color="#78c0a8"/><stop offset="1" stop-color="#1e8478"/></linearGradient></defs></svg>`}
 };
 /* ---------- criação por prompt: perfil + estudo de mercado ---------- */
 const numv=(v,d)=>{const n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:d};
 const ym=(v,d)=>/^\d{4}-\d{2}/.test(String(v||''))?String(v).slice(0,7):d;
 function coIcon(s){s=String(s||'').toLowerCase();return /tec|soft|ia\b|digital|tech|dados|saas/.test(s)?'chip':/saúde|saude|health|med|clín/.test(s)?'heart':/varejo|retail|comércio|commerce|loja/.test(s)?'cart':/log|transp|distrib/.test(s)?'truck':/energ|verde|agro|esg|sustent|ambient/.test(s)?'leaf':/indúst|indust|manuf|fábr/.test(s)?'factory':'building'}
-async function spotGo(){
- const d=dk(),txt=$('#spIn').value.trim();if(!txt){focusSpot();return}
- const sp=$('#spot'),hint=$('#dHint');if(sp.classList.contains('busy'))return;
- const urls=[...new Set((txt.match(/https?:\/\/[^\s)>"']+|\bwww\.[^\s)>"']+|\b[a-z0-9-]+\.(?:com|com\.br|io|ai|app|org|net|pro|co|br)(?:\/[^\s)>"']*)?/gi)||[]).map(u=>/^https?:/i.test(u)?u:'https://'+u))].slice(0,3);
- const low=txt.toLowerCase(),refs=[...D.projects.map(p=>({r:'p:'+p.id,n:tx(p,'name')})),...D.companies.map(c=>({r:'c:'+c.id,n:c.name}))].filter(x=>x.n&&x.n.length>3&&low.includes(x.n.toLowerCase())).slice(0,3);
- sp.classList.add('busy');hint.classList.add('busy');
- let pages=[];
- try{
-  if(urls.length&&ST.kind=='server'){hint.textContent=d.reading;try{const r=await fetch('api/ler-links',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({urls,seguir:true})});if(r.ok)pages=((await r.json()).paginas||[]).filter(p=>!p.erro&&p.texto)}catch(e){}if(!pages.length)toast(d.linkFail)}
-  hint.textContent=d.thinking;
-  const kind=S.spK||'auto';
-  const refTxt=refs.map(x=>{const o=RF(x.r);return x.r[0]=='p'?{tipo:'projeto',nome:x.n,orcamento_mi:o.budget,roi:o.roi,risco:o.risk,inicio:o.start,fim:o.end,resumo:tx(o,'sum')}:{tipo:'empresa',nome:x.n,setor:o.sector,regiao:o.region,caixa_mi:o.cash,queima_mensal_mi:o.burn,projetos:coStats(o).n}});
-  const site=pages.map(p=>`# ${p.titulo||p.url}\n${p.descricao||''}\n${String(p.texto).slice(0,3500)}`).join('\n\n').slice(0,9000);
-  const prompt=smartPrompt(txt,site,refTxt,kind);
-  let raw=null;try{const x=await askAI(prompt),m=x.match(/\{[\s\S]*\}/);raw=JSON.parse(m[0])}catch(e){}
-  if(!raw||typeof raw!='object'){raw=null;toast(d.noAI)}
-  preview(raw,{txt,urls,refs,pages:pages.length});
- }finally{sp.classList.remove('busy');hint.classList.remove('busy');hint.textContent=deskRefs().length>1?d.dragHint:''}
-}
-/* ---------- entrada inteligente: dados extraídos, classificados por destino e conferidos pelo usuário ---------- */
+/* ---------- análise autodescritiva: todas as fontes, máximo de dados, categorias e destinos ---------- */
 const FKEYS=['nome','setor','regiao','resumo','tese','pilar','orcamento_mi','realizado_mi','inicio','fim','roi','risco','prontidao','conformidade','risco_regulatorio','responsavel','caixa_mi','queima_mensal_mi','nota'];
 const TGT=['empresa','projeto','ideia'];
 const NA={empresa:['pilar','orcamento_mi','realizado_mi','inicio','fim','roi','risco','prontidao','conformidade','risco_regulatorio'],projeto:['caixa_mi','queima_mensal_mi'],ideia:['caixa_mi','queima_mensal_mi']};
-const NUMF=['orcamento_mi','realizado_mi','roi','risco','prontidao','conformidade','risco_regulatorio','caixa_mi','queima_mensal_mi','pilar'];
+const CATS=['identidade','mercado','produto','clientes','financas','tracao','equipe','concorrencia','regulatorio','tecnologia','parcerias','riscos','marcos','esg','operacao','outros'];
+const CATC={identidade:'#0e8a70',mercado:'#3d8fd1',produto:'#6366f1',clientes:'#e8799a',financas:'#c0841a',tracao:'#10b981',equipe:'#48a89c',concorrencia:'#8a6fd6',regulatorio:'#b45309',tecnologia:'#38bdf8',parcerias:'#7cc36a',riscos:'#ef4444',marcos:'#0c6c66',esg:'#78c0a8',operacao:'#f2a65a',outros:'#9aa7a1'};
+const CAT0={nome:'identidade',setor:'identidade',regiao:'identidade',resumo:'identidade',tese:'identidade',pilar:'identidade',responsavel:'equipe',orcamento_mi:'financas',realizado_mi:'financas',roi:'financas',caixa_mi:'financas',queima_mensal_mi:'financas',prontidao:'financas',inicio:'marcos',fim:'marcos',risco:'riscos',risco_regulatorio:'regulatorio',conformidade:'regulatorio',nota:'outros'};
+const ORIG=['texto','site','documento','web','referencia','inferido','estimado'];
 const SM={
 pt:{title:'Confira os dados interpretados',facts:'Dados encontrados',hint:'Cada dado foi classificado automaticamente. Toque em E (empresa), P (projeto) ou I (ideia) para corrigir; um dado pode valer para mais de um. Amarelo = conferir.',E:'E',P:'P',I:'I',all:'Todos',add:'Adicionar dado',k:{empresa:'Empresa',projeto:'Projeto',ideia:'Ideia'},create:'Criar',skip:'Não criar',link:'Vincular a {x}',asNew:'Criar como nova',orig:{texto:'texto',site:'site',referencia:'referência',estimado:'estimado'},wNA:'{f} não costuma valer para {k}.',wDup:'{f} tem dois valores em {k}; vale o primeiro.',wDates:'Término antes do início.',wIdeaSpent:'Ideia com valor já realizado: talvez seja um projeto.',wNoName:'Sem nome; será usado "{n}".',wLink:'Projeto e ideia serão ligados à empresa.',low:'conferir',none:'Nenhum dado classificado aqui.',make:'Criar {n} item(ns)',f:{nome:'Nome',setor:'Setor',regiao:'Região',resumo:'Resumo',tese:'Tese',pilar:'Pilar (1-4)',orcamento_mi:'Orçamento (R$ mi)',realizado_mi:'Realizado (R$ mi)',inicio:'Início (AAAA-MM)',fim:'Término (AAAA-MM)',roi:'ROI (%)',risco:'Risco (0-100)',prontidao:'Prontidão IPO (0-100)',conformidade:'Conformidade (%)',risco_regulatorio:'Risco regulatório (0-2)',responsavel:'Responsável',caixa_mi:'Caixa (R$ mi)',queima_mensal_mi:'Queima mensal (R$ mi)',nota:'Nota'}},
 en:{title:'Check the interpreted data',facts:'Data found',hint:'Each data point was classified automatically. Tap C (company), P (project) or I (idea) to fix it; one data point can apply to more than one. Yellow = check.',E:'C',P:'P',I:'I',all:'All',add:'Add data',k:{empresa:'Company',projeto:'Project',ideia:'Idea'},create:'Create',skip:'Skip',link:'Link to {x}',asNew:'Create as new',orig:{texto:'text',site:'website',referencia:'reference',estimado:'estimated'},wNA:'{f} does not usually apply to {k}.',wDup:'{f} has two values in {k}; the first one is used.',wDates:'End before start.',wIdeaSpent:'Idea with money already spent: maybe it is a project.',wNoName:'No name; "{n}" will be used.',wLink:'Project and idea will be linked to the company.',low:'check',none:'No data classified here.',make:'Create {n} item(s)',f:{nome:'Name',setor:'Sector',regiao:'Region',resumo:'Summary',tese:'Thesis',pilar:'Pillar (1-4)',orcamento_mi:'Budget (R$ m)',realizado_mi:'Spent (R$ m)',inicio:'Start (YYYY-MM)',fim:'End (YYYY-MM)',roi:'ROI (%)',risco:'Risk (0-100)',prontidao:'IPO readiness (0-100)',conformidade:'Compliance (%)',risco_regulatorio:'Regulatory risk (0-2)',responsavel:'Owner',caixa_mi:'Cash (R$ m)',queima_mensal_mi:'Monthly burn (R$ m)',nota:'Note'}},
@@ -1903,18 +1953,89 @@ es:{title:'Revisa los datos interpretados',facts:'Datos encontrados',hint:'Cada 
 zh:{title:'核对解析出的数据',facts:'找到的数据',hint:'每条数据已自动分类。点击 公(公司)、项(项目) 或 想(想法) 进行更正；一条数据可属于多个。黄色 = 需核对。',E:'公',P:'项',I:'想',all:'全部',add:'添加数据',k:{empresa:'公司',projeto:'项目',ideia:'想法'},create:'创建',skip:'不创建',link:'关联到 {x}',asNew:'作为新公司创建',orig:{texto:'文字',site:'网站',referencia:'参考',estimado:'估算'},wNA:'{f} 通常不适用于{k}。',wDup:'{k}中 {f} 有两个值；采用第一个。',wDates:'结束早于开始。',wIdeaSpent:'想法已有支出：可能是项目。',wNoName:'无名称；将使用“{n}”。',wLink:'项目和想法将关联到该公司。',low:'核对',none:'此处没有已分类的数据。',make:'创建 {n} 个条目',f:{nome:'名称',setor:'行业',regiao:'地区',resumo:'摘要',tese:'投资逻辑',pilar:'支柱 (1-4)',orcamento_mi:'预算（百万雷亚尔）',realizado_mi:'已支出（百万雷亚尔）',inicio:'开始 (YYYY-MM)',fim:'结束 (YYYY-MM)',roi:'ROI (%)',risco:'风险 (0-100)',prontidao:'IPO 就绪度 (0-100)',conformidade:'合规 (%)',risco_regulatorio:'监管风险 (0-2)',responsavel:'负责人',caixa_mi:'现金（百万雷亚尔）',queima_mensal_mi:'月消耗（百万雷亚尔）',nota:'备注'}},
 hi:{title:'व्याख्या किए गए डेटा की जाँच करें',facts:'मिला डेटा',hint:'हर डेटा अपने आप वर्गीकृत हुआ है। सुधारने के लिए कं (कंपनी), प (परियोजना) या वि (विचार) दबाएँ; एक डेटा कई पर लागू हो सकता है। पीला = जाँचें।',E:'कं',P:'प',I:'वि',all:'सभी',add:'डेटा जोड़ें',k:{empresa:'कंपनी',projeto:'परियोजना',ideia:'विचार'},create:'बनाएँ',skip:'न बनाएँ',link:'{x} से जोड़ें',asNew:'नई के रूप में बनाएँ',orig:{texto:'पाठ',site:'वेबसाइट',referencia:'संदर्भ',estimado:'अनुमानित'},wNA:'{f} आमतौर पर {k} पर लागू नहीं होता।',wDup:'{k} में {f} के दो मान; पहला लिया जाएगा।',wDates:'अंत आरंभ से पहले।',wIdeaSpent:'विचार पर पहले से ख़र्च: शायद यह परियोजना है।',wNoName:'नाम नहीं; "{n}" उपयोग होगा।',wLink:'परियोजना और विचार कंपनी से जुड़ेंगे।',low:'जाँचें',none:'यहाँ कोई डेटा वर्गीकृत नहीं।',make:'{n} आइटम बनाएँ',f:{nome:'नाम',setor:'क्षेत्र',regiao:'इलाका',resumo:'सारांश',tese:'निवेश तर्क',pilar:'स्तंभ (1-4)',orcamento_mi:'बजट (R$ मि.)',realizado_mi:'ख़र्च (R$ मि.)',inicio:'आरंभ (YYYY-MM)',fim:'अंत (YYYY-MM)',roi:'ROI (%)',risco:'जोखिम (0-100)',prontidao:'IPO तैयारी (0-100)',conformidade:'अनुपालन (%)',risco_regulatorio:'नियामक जोखिम (0-2)',responsavel:'ज़िम्मेदार',caixa_mi:'नकदी (R$ मि.)',queima_mensal_mi:'मासिक ख़र्च (R$ मि.)',nota:'नोट'}},
 it:{title:'Controlla i dati interpretati',facts:'Dati trovati',hint:'Ogni dato è stato classificato automaticamente. Tocca A (azienda), P (progetto) o I (idea) per correggere; un dato può valere per più di uno. Giallo = da controllare.',E:'A',P:'P',I:'I',all:'Tutti',add:'Aggiungi dato',k:{empresa:'Azienda',projeto:'Progetto',ideia:'Idea'},create:'Crea',skip:'Non creare',link:'Collega a {x}',asNew:'Crea come nuova',orig:{texto:'testo',site:'sito',referencia:'riferimento',estimado:'stimato'},wNA:'{f} di solito non vale per {k}.',wDup:'{f} ha due valori in {k}; vale il primo.',wDates:'Fine prima dell’inizio.',wIdeaSpent:'Idea con spesa già sostenuta: forse è un progetto.',wNoName:'Senza nome; sarà usato "{n}".',wLink:'Progetto e idea saranno collegati all’azienda.',low:'controlla',none:'Nessun dato classificato qui.',make:'Crea {n} elemento/i',f:{nome:'Nome',setor:'Settore',regiao:'Regione',resumo:'Sintesi',tese:'Tesi',pilar:'Pilastro (1-4)',orcamento_mi:'Budget (R$ mln)',realizado_mi:'Speso (R$ mln)',inicio:'Inizio (AAAA-MM)',fim:'Fine (AAAA-MM)',roi:'ROI (%)',risco:'Rischio (0-100)',prontidao:'Prontezza IPO (0-100)',conformidade:'Conformità (%)',risco_regulatorio:'Rischio normativo (0-2)',responsavel:'Responsabile',caixa_mi:'Cassa (R$ mln)',queima_mensal_mi:'Consumo mensile (R$ mln)',nota:'Nota'}}};
-const sm=()=>({...SM.en,...(SM[S.lang]||{})});
-const SMART_SCHEMA=`{"dados":[{"campo":"${FKEYS.join('|')}","rotulo":"rótulo curto (só para nota)","valor":"texto ou número","alvos":["empresa","projeto","ideia"],"origem":"texto|site|referencia|estimado","confianca":0.9}],"riscos":[{"texto":"","critico":false}],"marcos":[{"data":"AAAA-MM","texto":""}],"estudo":{"mercado_alvo":"","tam_mi":0,"sam_mi":0,"som_mi":0,"crescimento_aa":0,"publico":"","concorrentes":[{"nome":"","diferencial":""}],"canais":[""]},"faltando":[{"campo":"","como_obter":""}]}`;
-function smartPrompt(txt,site,refTxt,kind){
- const hint={auto:'Decida pelo texto quais entidades existem: pode haver uma empresa, um projeto e/ou uma ideia ao mesmo tempo.',idea:'O usuário indicou que o foco é uma IDEIA.',project:'O usuário indicou que o foco é um PROJETO.',company:'O usuário indicou que o foco é uma EMPRESA.'}[kind];
- return `Você é analista de dados de um grupo que se prepara para IPO. Extraia da ENTRADA todos os dados úteis e CLASSIFIQUE cada um pela entidade a que pertence: "empresa" (a organização: caixa, queima, setor, região), "projeto" (iniciativa em execução ou planejada: orçamento, datas, ROI, risco) ou "ideia" (oportunidade ainda não executada). Um dado pode valer para mais de uma entidade (ex.: setor e região valem para todas). ${hint}
-Regras: um dado "nome" para cada entidade identificada (alvos com só aquela entidade); dinheiro em milhões de reais; datas AAAA-MM; pilar 1 ${T.en.pillars[1]}, 2 ${T.en.pillars[2]}, 3 ${T.en.pillars[3]}, 4 ${T.en.pillars[4]}; risco, prontidao e conformidade de 0 a 100; risco_regulatorio 0, 1 ou 2. Quando faltar um número essencial (orçamento, datas, ROI, risco; caixa e queima para empresa), estime um valor plausível com origem "estimado" e confianca baixa. Use "nota" para fatos úteis que não cabem nos outros campos (clientes, equipe, tração, diferenciais), com um rótulo curto. Monte também um estudo de mercado enxuto e liste em "faltando" o que confirmar e como obter. Escreva os textos em ${LNAME[S.lang]}. Hoje é ${mStr(Math.floor(TODAY))}. Responda SOMENTE com JSON válido:
-${SMART_SCHEMA}
+const SMC={
+pt:{hcEnrich:['Enriquecer com IA','Reanalisa o item com os dados atuais, os textos e sites de origem e o conhecimento público, e mostra o que mudar antes de aplicar.'],hcAttach:['Anexar documentos','PDF, Word, PowerPoint, Excel, CSV ou texto. Também dá para arrastar ou colar arquivos na caixa. A leitura acontece no seu navegador.'],hcWeb:['Pesquisar na web','Busca dados públicos sobre empresas, sites e mercados citados. Só o texto digitado é usado na busca; documentos e dados do portfólio ficam de fora.'],docReading:'lendo…',docFail:'não consegui ler',searching:'Pesquisando na web…',update:'Atualizar',apply:'Aplicar ao item',updated:'{x} atualizado com a nova análise',enrichT:'Enriquecer: {x}',enrich:'Enriquecer',understood:'O que a IA entendeu',coverage:'Cobertura',onlyLow:'Mostrar só o que conferir ({n})',questions:'Perguntas para completar',answerPh:'Responda aqui (pode ser em tópicos) e reanalise…',reanalyze:'Responder e reanalisar',dossier:'Dossiê',s:{texto:'texto',sites:'sites',docs:'documentos',web:'web',refs:'referências',known:'dados do item'},orig:{texto:'texto',site:'site',documento:'documento',web:'web',referencia:'referência',inferido:'inferido',estimado:'estimado'},cat:{identidade:'Identidade',mercado:'Mercado',produto:'Produto',clientes:'Clientes',financas:'Finanças',tracao:'Tração',equipe:'Equipe',concorrencia:'Concorrência',regulatorio:'Regulatório',tecnologia:'Tecnologia',parcerias:'Parcerias',riscos:'Riscos',marcos:'Marcos',esg:'ESG',operacao:'Operação',outros:'Outros'}},
+en:{hcEnrich:['Enrich with AI','Re-analyzes the item with its current data, source texts and websites and public knowledge, and shows what would change before applying.'],hcAttach:['Attach documents','PDF, Word, PowerPoint, Excel, CSV or text. You can also drag or paste files into the box. Reading happens in your browser.'],hcWeb:['Search the web','Looks up public data on the companies, websites and markets mentioned. Only the typed text is used for searching; documents and portfolio data stay out.'],docReading:'reading…',docFail:'could not read',searching:'Searching the web…',update:'Update',apply:'Apply to item',updated:'{x} updated with the new analysis',enrichT:'Enrich: {x}',enrich:'Enrich',understood:'What the AI understood',coverage:'Coverage',onlyLow:'Show only what to check ({n})',questions:'Questions to complete',answerPh:'Answer here (bullet points are fine) and re-analyze…',reanalyze:'Answer and re-analyze',dossier:'Dossier',s:{texto:'text',sites:'websites',docs:'documents',web:'web',refs:'references',known:'item data'},orig:{texto:'text',site:'website',documento:'document',web:'web',referencia:'reference',inferido:'inferred',estimado:'estimated'},cat:{identidade:'Identity',mercado:'Market',produto:'Product',clientes:'Customers',financas:'Finance',tracao:'Traction',equipe:'Team',concorrencia:'Competition',regulatorio:'Regulatory',tecnologia:'Technology',parcerias:'Partnerships',riscos:'Risks',marcos:'Milestones',esg:'ESG',operacao:'Operations',outros:'Other'}},
+es:{hcEnrich:['Enriquecer con IA','Reanaliza el ítem con sus datos actuales, textos y sitios de origen y conocimiento público, y muestra qué cambiaría antes de aplicar.'],hcAttach:['Adjuntar documentos','PDF, Word, PowerPoint, Excel, CSV o texto. También puedes arrastrar o pegar archivos en la caja. La lectura ocurre en tu navegador.'],hcWeb:['Buscar en la web','Busca datos públicos de las empresas, sitios y mercados citados. Solo se usa el texto escrito; los documentos y datos del portafolio quedan fuera.'],docReading:'leyendo…',docFail:'no pude leer',searching:'Buscando en la web…',update:'Actualizar',apply:'Aplicar al ítem',updated:'{x} actualizado con el nuevo análisis',enrichT:'Enriquecer: {x}',enrich:'Enriquecer',understood:'Lo que entendió la IA',coverage:'Cobertura',onlyLow:'Mostrar solo lo que revisar ({n})',questions:'Preguntas para completar',answerPh:'Responde aquí (puede ser en puntos) y reanaliza…',reanalyze:'Responder y reanalizar',dossier:'Dossier',s:{texto:'texto',sites:'sitios',docs:'documentos',web:'web',refs:'referencias',known:'datos del ítem'},orig:{texto:'texto',site:'sitio',documento:'documento',web:'web',referencia:'referencia',inferido:'inferido',estimado:'estimado'},cat:{identidade:'Identidad',mercado:'Mercado',produto:'Producto',clientes:'Clientes',financas:'Finanzas',tracao:'Tracción',equipe:'Equipo',concorrencia:'Competencia',regulatorio:'Regulatorio',tecnologia:'Tecnología',parcerias:'Alianzas',riscos:'Riesgos',marcos:'Hitos',esg:'ESG',operacao:'Operación',outros:'Otros'}},
+zh:{hcEnrich:['用 AI 充实','结合当前数据、来源文字与网站及公开信息重新分析条目，并在应用前显示变化。'],hcAttach:['附加文档','PDF、Word、PowerPoint、Excel、CSV 或文本，也可拖放或粘贴到框中。在你的浏览器内读取。'],hcWeb:['网络搜索','搜索所提公司、网站和市场的公开数据。只使用输入的文字，不包含文档和组合数据。'],docReading:'读取中…',docFail:'无法读取',searching:'正在网络搜索…',update:'更新',apply:'应用到条目',updated:'{x} 已按新分析更新',enrichT:'充实：{x}',enrich:'充实',understood:'AI 的理解',coverage:'覆盖度',onlyLow:'只显示需核对的（{n}）',questions:'补充问题',answerPh:'在此回答（可用要点）并重新分析…',reanalyze:'回答并重新分析',dossier:'档案',s:{texto:'文字',sites:'网站',docs:'文档',web:'网络',refs:'参考',known:'条目数据'},orig:{texto:'文字',site:'网站',documento:'文档',web:'网络',referencia:'参考',inferido:'推断',estimado:'估算'},cat:{identidade:'身份',mercado:'市场',produto:'产品',clientes:'客户',financas:'财务',tracao:'增长',equipe:'团队',concorrencia:'竞争',regulatorio:'监管',tecnologia:'技术',parcerias:'合作',riscos:'风险',marcos:'里程碑',esg:'ESG',operacao:'运营',outros:'其他'}},
+hi:{hcEnrich:['AI से समृद्ध करें','मौजूदा डेटा, स्रोत पाठ, साइटों और सार्वजनिक जानकारी से आइटम का पुनः विश्लेषण करता है और लागू करने से पहले बदलाव दिखाता है।'],hcAttach:['दस्तावेज़ जोड़ें','PDF, Word, PowerPoint, Excel, CSV या पाठ। फ़ाइलें बॉक्स में खींचें या चिपकाएँ भी। पढ़ाई आपके ब्राउज़र में होती है।'],hcWeb:['वेब पर खोजें','उल्लिखित कंपनियों, साइटों और बाज़ारों का सार्वजनिक डेटा खोजता है। केवल लिखा पाठ उपयोग होता है; दस्तावेज़ और पोर्टफ़ोलियो डेटा बाहर रहते हैं।'],docReading:'पढ़ रहा है…',docFail:'पढ़ नहीं सका',searching:'वेब पर खोज…',update:'अपडेट करें',apply:'आइटम पर लागू करें',updated:'{x} नए विश्लेषण से अपडेट हुआ',enrichT:'समृद्ध करें: {x}',enrich:'समृद्ध करें',understood:'AI ने क्या समझा',coverage:'कवरेज',onlyLow:'केवल जाँचने योग्य दिखाएँ ({n})',questions:'पूरक प्रश्न',answerPh:'यहाँ उत्तर दें (बिंदुओं में भी) और फिर विश्लेषण करें…',reanalyze:'उत्तर देकर पुनः विश्लेषण',dossier:'डोज़ियर',s:{texto:'पाठ',sites:'साइटें',docs:'दस्तावेज़',web:'वेब',refs:'संदर्भ',known:'आइटम डेटा'},orig:{texto:'पाठ',site:'साइट',documento:'दस्तावेज़',web:'वेब',referencia:'संदर्भ',inferido:'अनुमित',estimado:'अनुमानित'},cat:{identidade:'पहचान',mercado:'बाज़ार',produto:'उत्पाद',clientes:'ग्राहक',financas:'वित्त',tracao:'प्रगति',equipe:'टीम',concorrencia:'प्रतिस्पर्धा',regulatorio:'नियामक',tecnologia:'तकनीक',parcerias:'साझेदारी',riscos:'जोखिम',marcos:'पड़ाव',esg:'ESG',operacao:'संचालन',outros:'अन्य'}},
+it:{hcEnrich:['Arricchisci con IA','Rianalizza l’elemento con i dati attuali, testi e siti d’origine e conoscenze pubbliche, e mostra cosa cambierebbe prima di applicare.'],hcAttach:['Allega documenti','PDF, Word, PowerPoint, Excel, CSV o testo. Puoi anche trascinare o incollare i file nella casella. La lettura avviene nel tuo browser.'],hcWeb:['Cerca sul web','Cerca dati pubblici su aziende, siti e mercati citati. Per la ricerca si usa solo il testo digitato; documenti e dati del portafoglio restano fuori.'],docReading:'lettura…',docFail:'impossibile leggere',searching:'Ricerca sul web…',update:'Aggiorna',apply:'Applica all’elemento',updated:'{x} aggiornato con la nuova analisi',enrichT:'Arricchisci: {x}',enrich:'Arricchisci',understood:'Cosa ha capito l’IA',coverage:'Copertura',onlyLow:'Mostra solo da controllare ({n})',questions:'Domande per completare',answerPh:'Rispondi qui (anche a punti) e rianalizza…',reanalyze:'Rispondi e rianalizza',dossier:'Dossier',s:{texto:'testo',sites:'siti',docs:'documenti',web:'web',refs:'riferimenti',known:'dati dell’elemento'},orig:{texto:'testo',site:'sito',documento:'documento',web:'web',referencia:'riferimento',inferido:'dedotto',estimado:'stimato'},cat:{identidade:'Identità',mercado:'Mercato',produto:'Prodotto',clientes:'Clienti',financas:'Finanza',tracao:'Trazione',equipe:'Team',concorrencia:'Concorrenza',regulatorio:'Normativa',tecnologia:'Tecnologia',parcerias:'Partnership',riscos:'Rischi',marcos:'Traguardi',esg:'ESG',operacao:'Operazioni',outros:'Altro'}}};
 
-ENTRADA:
-${txt}${site?`\n\nCONTEÚDO DO SITE:\n${site}`:''}${refTxt.length?`\n\nREFERÊNCIAS DO PORTFÓLIO (podem ser a empresa citada; use para comparar valores):\n${JSON.stringify(refTxt)}`:''}`;
+
+const sm=()=>({...SM.en,...(SM[S.lang]||{})});
+for(const l in SMC){Object.assign(HC[l]=HC[l]||{},{attach:SMC[l].hcAttach,web:SMC[l].hcWeb})}
+const smc=()=>({...SMC.en,...(SMC[S.lang]||{})});
+const isLow=x=>x.conf<.55||x.origem=='estimado'||x.origem=='inferido';
+/* leitura de documentos no navegador */
+const LIBS={};
+const loadJs=src=>LIBS[src]||(LIBS[src]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete LIBS[src];ko(new Error('lib'))};document.head.append(s)}));
+const xmlDec=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+async function docText(file){
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(['txt','md','csv','tsv','json','xml'].includes(ext)||(file.type||'').startsWith('text/')&&ext!='html'&&ext!='htm')return await file.text();
+ if(ext=='html'||ext=='htm')return new DOMParser().parseFromString(await file.text(),'text/html').body.textContent||'';
+ if(ext=='pdf'){
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let out='';
+  for(let i=1;i<=Math.min(doc.numPages,60)&&out.length<60000;i++){const c=await(await doc.getPage(i)).getTextContent();out+=c.items.map(x=>x.str).join(' ')+'\n'}return out;
+ }
+ if(['docx','pptx','xlsx'].includes(ext)){
+  await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');const z=await window.JSZip.loadAsync(await file.arrayBuffer()),names=Object.keys(z.files),rd=async f=>z.file(f)?await z.file(f).async('string'):'';
+  const para=x=>xmlDec(x.replace(/<\/(w:p|a:p)>/g,'\n').replace(/<w:tab\/>/g,' ').replace(/<[^>]+>/g,'')).replace(/\n{3,}/g,'\n\n');
+  if(ext=='docx')return para(await rd('word/document.xml'));
+  if(ext=='pptx'){const sl=names.filter(f=>/^ppt\/slides\/slide\d+\.xml$/.test(f)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);let out='';for(const [i,f] of sl.entries())out+=`[slide ${i+1}] `+para(await rd(f)).replace(/\n+/g,' · ')+'\n';return out}
+  const ss=[...(await rd('xl/sharedStrings.xml')).matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>xmlDec(m[1].replace(/<[^>]+>/g,'')));
+  let out='';for(const f of names.filter(f=>/^xl\/worksheets\/sheet\d+\.xml$/.test(f)).slice(0,6)){const x=await rd(f);out+=`[${f.split('/').pop()}]\n`;
+   for(const r of [...x.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)].slice(0,400)){out+=[...r[1].matchAll(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)].map(c=>{const v=(c[2]||'').match(/<v>([\s\S]*?)<\/v>/),is=(c[2]||'').match(/<t[^>]*>([\s\S]*?)<\/t>/);return /t="s"/.test(c[1])&&v?ss[+v[1]]||'':is?xmlDec(is[1]):v?v[1]:''}).filter(Boolean).join(' | ')+'\n'}}
+  return out;
+ }
+ throw new Error('tipo');
 }
-// classificação de reserva quando a IA não define os alvos ou não está disponível
+let SPF=[];// documentos anexados: {name,size,text,err}
+function renderFiles(){const q=smc();$('#spF').innerHTML=SPF.map((f,i)=>`<span class="fch ${f.err?'err':f.text==null?'ld':''}" title="${esc(f.err||'')}">${ic('import')}<b>${esc(f.name)}</b><small>${f.err?esc(q.docFail):f.text==null?esc(q.docReading):(f.text||'').length<1000?(f.text||'').length+' c':fmt((f.text||'').length/1000,0)+'k'}</small><button type="button" data-rmf="${i}" aria-label="x">${ic('x')}</button></span>`).join('')}
+async function addFiles(list){
+ for(const file of [...list].slice(0,6)){if(SPF.some(f=>f.name==file.name&&f.size==file.size))continue;const f={name:file.name,size:file.size,text:null};SPF.push(f);renderFiles();
+  try{f.text=String(await docText(file)).replace(/[ \t]+/g,' ').trim().slice(0,60000);if(!f.text)throw new Error('vazio')}catch(e){f.err=e.message||'erro';f.text=''}renderFiles()}
+}
+(function(){
+ const sp=$('#spot');
+ $('#spAt').addEventListener('click',()=>$('#spFile').click());
+ $('#spFile').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+ sp.addEventListener('dragover',e=>{e.preventDefault();sp.classList.add('drop')});
+ sp.addEventListener('dragleave',()=>sp.classList.remove('drop'));
+ sp.addEventListener('drop',e=>{e.preventDefault();sp.classList.remove('drop');if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+ $('#spIn').addEventListener('paste',e=>{if(e.clipboardData&&e.clipboardData.files.length){e.preventDefault();addFiles(e.clipboardData.files)}});
+ $('#spF').addEventListener('click',e=>{const b=e.target.closest('[data-rmf]');if(b){SPF.splice(+b.dataset.rmf,1);renderFiles()}});
+ $('#spW').addEventListener('click',()=>{S.web=!S.web;$('#spW').setAttribute('aria-pressed',S.web)});
+ aiReady.then(async()=>{try{if(AI&&AI.kind=='claude'&&AI.s.limits){const L=await AI.s.limits();if(L&&L.webSearch){S.webOk=true;if(S.web==null)S.web=true;$('#spW').hidden=false;$('#spW').setAttribute('aria-pressed',S.web)}}}catch(e){}});
+})();
+/* JSON tolerante: recupera os dados mesmo se a resposta vier cortada */
+function jsonLoose(x){
+ const m=String(x||'').match(/\{[\s\S]*/);if(!m)return null;const s=m[0];
+ try{return JSON.parse(s.slice(0,s.lastIndexOf('}')+1))}catch(e){}
+ const out={dados:[]},i=s.indexOf('"dados"');if(i<0)return null;
+ try{const pre=JSON.parse(s.slice(0,i).trim()+'"_":0}');Object.assign(out,pre);out.dados=[]}catch(e){}let k=s.indexOf('[',i)+1,depth=0,st=-1,str=false,esc0=false;
+ for(;k<s.length;k++){const ch=s[k];if(str){if(esc0)esc0=false;else if(ch=='\\')esc0=true;else if(ch=='"')str=false;continue}if(ch=='"'){str=true;continue}
+  if(ch=='{'){if(depth==0)st=k;depth++}else if(ch=='}'){depth--;if(depth==0&&st>=0){try{out.dados.push(JSON.parse(s.slice(st,k+1)))}catch(e){}st=-1}}else if(ch==']'&&depth==0)break}
+ const bs=s.match(/"base"\s*:\s*"(\w+)"/);if(bs)out.base=bs[1];
+ const en=s.match(/"entendimento"\s*:\s*"((?:[^"\\]|\\.)*)"/);if(en)try{out.entendimento=JSON.parse('"'+en[1]+'"')}catch(e){}
+ return out.dados.length?out:null;
+}
+const SCHEMA=`{"entendimento":"3-5 frases","base":"descricao|referencia|mista","referencias":[{"tipo":"site|documento|projeto|empresa|marca|outro","nome":"","uso":"base|validacao|complemento","resumo":"o que essa referência traz"}],"validacao":[{"campo":"","usuario":"valor dito pelo usuário","referencia":"valor encontrado","fonte":"","status":"confirmado|divergente"}],"perguntas":["pergunta objetiva"],"dados":[{"campo":"${FKEYS.join('|')}","categoria":"${CATS.join('|')}","rotulo":"rótulo curto","valor":"texto ou número","alvos":["empresa","projeto","ideia"],"origem":"${ORIG.join('|')}","fonte":"nome do site, documento ou referência","confianca":0.9}],"riscos":[{"texto":"","critico":false}],"marcos":[{"data":"AAAA-MM","texto":""}],"estudo":{"mercado_alvo":"","tam_mi":0,"sam_mi":0,"som_mi":0,"crescimento_aa":0,"publico":"","concorrentes":[{"nome":"","diferencial":""}],"canais":[""]},"faltando":[{"campo":"","como_obter":""}]}`;
+function analysisPrompt(a,kind,webTxt){
+ const userDesc=(a.txt||'').replace(/https?:\/\/\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|com\.br|io|ai|app|org|net|pro|co|br)\S*/gi,'').replace(/\s+/g,' ').trim(),refOnly=userDesc.length<40&&(a.urls.length||a.docs.length||(a.refs||[]).length);
+ const hint={auto:'Decida pelas fontes quais entidades existem: pode haver uma empresa, um projeto e/ou uma ideia ao mesmo tempo.',idea:'O foco indicado pelo usuário é uma IDEIA.',project:'O foco indicado pelo usuário é um PROJETO.',company:'O foco indicado pelo usuário é uma EMPRESA.'}[kind]||'';
+ const docs=a.docs.filter(d=>d.text).map(d=>`### DOCUMENTO: ${d.name}\n${d.text.slice(0,Math.floor(26000/Math.max(1,a.docs.length)))}`).join('\n\n');
+ const site=a.pages.map(p=>`### SITE${p.interna?' (página interna)':''}: ${p.titulo||p.url} (${p.url})\n${p.descricao||''}\n${String(p.texto).slice(0,6000)}`).join('\n\n').slice(0,22000);
+ return `Você é analista de dados e de investimentos de um grupo que se prepara para IPO. Faça uma ANÁLISE AUTODESCRITIVA: leia TODAS as fontes abaixo (texto do usuário, sites, documentos, pesquisa na web, dados já conhecidos e referências do portfólio) e extraia o MÁXIMO de dados úteis, explícitos e implícitos. Deduções razoáveis entram com origem "inferido"; números essenciais ausentes entram estimados com origem "estimado" e confiança baixa. Quando as fontes permitirem, traga de 20 a 60 dados.
+Para cada dado: campo (use "nota" para tudo que não for um dos campos fixos, com um rótulo curto e claro), categoria, valor, alvos (a quem pertence: "empresa" = a organização, com caixa, queima, equipe e setor; "projeto" = iniciativa em execução ou planejada, com orçamento, datas, ROI e risco; "ideia" = oportunidade ainda não executada; um dado pode valer para mais de um, como setor e região), origem, fonte (nome do site, documento ou referência de onde veio) e confiança de 0 a 1. ${hint}
+REFERÊNCIAS: identifique cada referência (site, documento, projeto ou empresa do portfólio, marca ou empresa citada) e extraia dela o máximo de informação; se um site ou documento tiver itens descritivos (produtos, serviços, módulos, planos, funcionalidades), trate esse conteúdo como a descrição do projeto ou das ideias. PRIORIDADE: ${refOnly?'a entrada do usuário é só referência: tome a(s) referência(s) como base da descrição (base "referencia").':'o usuário escreveu uma descrição: ela tem prioridade (base "descricao" ou "mista"); use as referências para validar e completar, registre em "validacao" o que confirma e o que diverge, e nos dados mantenha o valor do usuário, a menos que a referência prove erro evidente.'} Unifique tudo num único perfil coerente.
+Regras: um dado "nome" para cada entidade identificada; dinheiro em milhões de reais; datas AAAA-MM; pilar 1 ${T.en.pillars[1]}, 2 ${T.en.pillars[2]}, 3 ${T.en.pillars[3]}, 4 ${T.en.pillars[4]}; risco, prontidao e conformidade de 0 a 100; risco_regulatorio 0, 1 ou 2. Não invente fontes. Em "entendimento", descreva o que você entendeu: quem é, o que faz, para quem, estágio, números-chave e lacunas. Em "perguntas", até 6 perguntas objetivas que mais melhorariam a análise. Monte um estudo de mercado enxuto e liste em "faltando" o que confirmar e como obter. Escreva os textos em ${LNAME[S.lang]}. Hoje é ${mStr(Math.floor(TODAY))}. Responda SOMENTE com JSON válido:
+${SCHEMA}
+
+## TEXTO DO USUÁRIO
+${a.txt||'(vazio)'}${a.known?`\n\n## DADOS JÁ CONHECIDOS DO ITEM (mantenha, corrija ou complete)\n${a.known}`:''}${site?`\n\n## SITES\n${site}`:''}${docs?`\n\n## DOCUMENTOS\n${docs}`:''}${webTxt?`\n\n## PESQUISA NA WEB (dados públicos já verificados)\n${webTxt}`:''}${a.refTxt&&a.refTxt.length?`\n\n## REFERÊNCIAS DO PORTFÓLIO\n${JSON.stringify(a.refTxt)}`:''}`;
+}
 function autoTargets(campo,kind,has){
  const main=kind=='company'?'empresa':kind=='project'?'projeto':kind=='idea'?'ideia':(has.projeto?'projeto':has.ideia?'ideia':has.empresa?'empresa':'ideia');
  if(campo=='caixa_mi'||campo=='queima_mensal_mi')return['empresa'];
@@ -1923,96 +2044,298 @@ function autoTargets(campo,kind,has){
  return[main];
 }
 function normFacts(raw,kind,txt){
- let F=(Array.isArray(raw&&raw.dados)?raw.dados:[]).map(x=>({campo:FKEYS.includes(x.campo)?x.campo:'nota',rotulo:String(x.rotulo||''),valor:x.valor==null?'':String(x.valor),alvos:(Array.isArray(x.alvos)?x.alvos:[x.alvos]).map(a=>String(a||'').toLowerCase()).map(a=>a.startsWith('emp')||a.startsWith('comp')?'empresa':a.startsWith('proj')?'projeto':a.startsWith('ide')?'ideia':a=='todos'||a=='all'?'*':'').filter(Boolean),origem:['texto','site','referencia','estimado'].includes(x.origem)?x.origem:'texto',conf:clamp(numv(x.confianca,.7),0,1)})).filter(x=>x.valor!=='');
- if(!F.length&&raw&&typeof raw=='object'&&raw.nome){// formato antigo (perfil único)
-  const k=/empresa|company/i.test(raw.tipo)?'empresa':/projeto|project/i.test(raw.tipo)?'projeto':'ideia';
-  F=FKEYS.filter(f=>raw[f]!=null&&raw[f]!==''&&f!='nota').map(f=>({campo:f,rotulo:'',valor:String(raw[f]),alvos:[k],origem:'texto',conf:.7}));
- }
- if(!F.length){// sem IA: extrai o que der do texto
-  const nm=txt.replace(/https?:\/\/\S+/g,'').trim().split(/\s+/).slice(0,6).join(' ')||'Nova ideia',k=kind=='company'?'empresa':kind=='project'?'projeto':'ideia';
-  F.push({campo:'nome',rotulo:'',valor:nm,alvos:[k],origem:'texto',conf:.4},{campo:'resumo',rotulo:'',valor:txt.slice(0,400),alvos:[k],origem:'texto',conf:.6});
-  const m=txt.match(/R\$\s?([\d.,]+)\s?(bi|mi|milh|mil)?/i);if(m){let v=parseFloat(m[1].replace(/\./g,'').replace(',','.'));v=/bi/i.test(m[2]||'')?v*1000:/mil$/i.test(m[2]||'')?v/1000:/mi|milh/i.test(m[2]||'')?v:v/1e6;F.push({campo:k=='empresa'?'caixa_mi':'orcamento_mi',rotulo:'',valor:String(+v.toFixed(2)),alvos:[k],origem:'texto',conf:.5})}
- }
+ let F=(Array.isArray(raw&&raw.dados)?raw.dados:[]).map(x=>{const campo=FKEYS.includes(x.campo)?x.campo:'nota';return{campo,categoria:CATS.includes(x.categoria)?x.categoria:CAT0[campo]||'outros',rotulo:String(x.rotulo||(FKEYS.includes(x.campo)?'':x.campo||'')),valor:x.valor==null?'':typeof x.valor=='object'?JSON.stringify(x.valor):String(x.valor),
+  alvos:(Array.isArray(x.alvos)?x.alvos:[x.alvos]).map(a=>String(a||'').toLowerCase()).map(a=>a.startsWith('emp')||a.startsWith('comp')?'empresa':a.startsWith('proj')?'projeto':a.startsWith('ide')?'ideia':a=='todos'||a=='all'?'*':'').filter(Boolean),
+  origem:ORIG.includes(x.origem)?x.origem:'texto',fonte:String(x.fonte||''),conf:clamp(numv(x.confianca,.7),0,1)}}).filter(x=>x.valor!=='');
+ if(!F.length){const nm=txt.replace(/https?:\/\/\S+/g,'').trim().split(/\s+/).slice(0,6).join(' ')||'Nova ideia',k=kind=='company'?'empresa':kind=='project'?'projeto':'ideia';
+  F.push({campo:'nome',categoria:'identidade',rotulo:'',valor:nm,alvos:[k],origem:'texto',fonte:'',conf:.4},{campo:'resumo',categoria:'identidade',rotulo:'',valor:txt.slice(0,400),alvos:[k],origem:'texto',fonte:'',conf:.6});
+  const m=txt.match(/R\$\s?([\d.,]+)\s?(bi|mi|milh|mil)?/i);if(m){let v=parseFloat(m[1].replace(/\./g,'').replace(',','.'));v=/bi/i.test(m[2]||'')?v*1000:/mil$/i.test(m[2]||'')?v/1000:/mi|milh/i.test(m[2]||'')?v:v/1e6;F.push({campo:k=='empresa'?'caixa_mi':'orcamento_mi',categoria:'financas',rotulo:'',valor:String(+v.toFixed(2)),alvos:[k],origem:'texto',fonte:'',conf:.5})}}
  const has={};F.forEach(x=>x.alvos.forEach(a=>{if(a!='*')has[a]=1}));
  F.forEach(x=>{if(x.alvos.includes('*'))x.alvos=TGT.filter(k=>has[k]).length?TGT.filter(k=>has[k]):['ideia'];if(!x.alvos.length)x.alvos=autoTargets(x.campo,kind,has)});
  return F;
 }
-function factsOf(F,k){const o={},dup=[];for(const x of F)if(x.alvos.includes(k)){if(x.campo=='nota')continue;if(o[x.campo]==null)o[x.campo]=x.valor;else if(String(o[x.campo]).trim()!=String(x.valor).trim())dup.push(x.campo)}return{o,dup,notes:F.filter(x=>x.campo=='nota'&&x.alvos.includes(k)).map(x=>({l:x.rotulo,v:x.valor})),n:F.filter(x=>x.alvos.includes(k)).length}}
+function factsOf(F,k){const o={},dup=[];for(const x of F)if(x.alvos.includes(k)){if(x.campo=='nota')continue;if(o[x.campo]==null)o[x.campo]=x.valor;else if(String(o[x.campo]).trim()!=String(x.valor).trim())dup.push(x.campo)}return{o,dup,notes:F.filter(x=>x.campo=='nota'&&x.alvos.includes(k)).map(x=>({l:x.rotulo,v:x.valor,c:x.categoria})),n:F.filter(x=>x.alvos.includes(k)).length}}
+/* pipeline: lê sites e documentos, pesquisa na web, analisa e abre a conferência */
+async function runAnalysis(a){
+ const d=dk(),q=smc(),sp=$('#spot'),hint=$('#dHint'),say=m=>{if(S.page=='desk'){hint.textContent=m}else toast(m)};
+ if(sp.classList.contains('busy'))return;sp.classList.add('busy');hint.classList.add('busy');
+ try{
+  a.pages=a.pages||[];
+  if(a.urls.length&&ST.kind=='server'&&!a.pages.length){say(d.reading);try{const r=await fetch('api/ler-links',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({urls:a.urls,seguir:true})});if(r.ok)a.pages=((await r.json()).paginas||[]).filter(p=>!p.erro&&p.texto)}catch(e){}if(!a.pages.length)toast(d.linkFail)}
+  let webTxt='',webSrc=[];
+  if(S.webOk&&S.web&&a.txt){say(q.searching);try{const pr=`Pesquise na web dados PÚBLICOS e atuais sobre as empresas, produtos, sites e mercados citados abaixo; se houver um site, descreva o que ele oferece (produtos, serviços, itens descritivos) (porte, receita, clientes, concorrentes, tamanho de mercado, regulação, notícias recentes). Liste até 15 fatos curtos, cada um com o número quando houver e a fonte. Responda em ${LNAME[S.lang]} só com JSON: {"fatos":[{"fato":"","fonte":"","url":""}]}\n\nCITAÇÕES DO USUÁRIO:\n${a.txt.slice(0,1500)}${a.urls.length?'\nSITES: '+a.urls.join(', '):''}`;
+   const x=await askAI(pr,{web:true,tier:'default'}),j=jsonLoose(x)||{};const fx=(()=>{try{return JSON.parse(String(x).match(/\{[\s\S]*\}/)[0]).fatos||[]}catch(e){return j.fatos||[]}})();
+   webSrc=(askAI.src||[]).concat(fx.filter(f=>/^https:\/\//.test(f.url||'')).map(f=>({url:f.url,title:f.fonte||f.url})));webTxt=fx.map(f=>`- ${f.fato} (fonte: ${f.fonte||f.url||'web'})`).join('\n')}catch(e){}}
+  say(d.thinking);
+  let raw=null;try{raw=jsonLoose(await askAI(analysisPrompt(a,S.spK||'auto',webTxt),{deep:true}))}catch(e){}
+  if(!raw){raw=null;toast(d.noAI)}
+  a.web={n:webSrc.length,src:webSrc.filter((v,i,l)=>l.findIndex(w=>w.url==v.url)==i).slice(0,8)};
+  preview(raw,a);
+ }finally{sp.classList.remove('busy');hint.classList.remove('busy');hint.textContent=S.page=='desk'&&deskRefs().length>1?d.dragHint:''}
+}
+async function spotGo(){
+ const txt=$('#spIn').value.trim();if(!txt&&!SPF.some(f=>f.text)){focusSpot();return}
+ if(SPF.some(f=>f.text==null)){toast(smc().docReading);return}
+ const urls=[...new Set((txt.match(/https?:\/\/[^\s)>"']+|\bwww\.[^\s)>"']+|\b[a-z0-9-]+\.(?:com|com\.br|io|ai|app|org|net|pro|co|br)(?:\/[^\s)>"']*)?/gi)||[]).map(u=>/^https?:/i.test(u)?u:'https://'+u))].slice(0,4);
+ const low=txt.toLowerCase(),refs=[...D.projects.map(p=>({r:'p:'+p.id,n:tx(p,'name')})),...D.companies.map(c=>({r:'c:'+c.id,n:c.name}))].filter(x=>x.n&&x.n.length>3&&low.includes(x.n.toLowerCase())).slice(0,4);
+ const refTxt=refs.map(x=>{const o=RF(x.r);return x.r[0]=='p'?{tipo:o.kind=='idea'?'ideia':'projeto',nome:x.n,orcamento_mi:o.budget,roi:o.roi,risco:o.risk,inicio:o.start,fim:o.end,resumo:tx(o,'sum')}:{tipo:'empresa',nome:x.n,setor:o.sector,regiao:o.region,caixa_mi:o.cash,queima_mensal_mi:o.burn,projetos:coStats(o).n}});
+ await runAnalysis({txt,urls,refs,refTxt,docs:SPF.filter(f=>f.text).map(f=>({name:f.name,text:f.text}))});
+}
+function enrich(r){
+ const o=RF(r);if(!o)return;const isP=r[0]=='p';
+ const known=JSON.stringify(isP?{tipo:o.kind=='idea'?'ideia':'projeto',nome:tx(o,'name'),empresa:(coOf(o.companyId)||{}).name||'',setor:o.sector||'',regiao:o.region||'',resumo:tx(o,'sum'),tese:tx(o,'th'),pilar:o.pil,orcamento_mi:o.budget,realizado_mi:o.spent,inicio:o.start,fim:o.end,roi:o.roi,risco:o.risk,prontidao:o.ready,conformidade:o.comp,responsavel:o.owner,riscos:(o.rk||[]).map(x=>x.x),marcos:(o.ms||[]).map(m=>m.d+' '+m.x)}:{tipo:'empresa',nome:o.name,setor:o.sector,regiao:o.region,descricao:o.desc,caixa_mi:o.cash,queima_mensal_mi:o.burn,projetos:D.projects.filter(p=>p.companyId==o.id).map(p=>tx(p,'name'))});
+ const facts=(o.facts||[]).map(f=>`- [${f.categoria||CAT0[f.campo]}] ${f.rotulo||f.campo}: ${f.valor}`).join('\n');
+ const src=o.src||{};
+ runAnalysis({txt:src.txt||'',urls:src.urls||[],refs:[],refTxt:[],docs:(src.docs||[]).map(n=>({name:n,text:''})).filter(x=>x.text),known:known+(facts?'\n'+facts:''),update:r});
+}
 function preview(raw,ctx){
- const d=dk(),q=sm(),box=document.createElement('div');box.className='dlg pvw sm';
- const F=normFacts(raw,S.spK||'auto',ctx.txt),st=(raw&&raw.estudo)||{},miss=(raw&&raw.faltando)||[];
- const on={},link={};TGT.forEach(k=>{const f=factsOf(F,k);on[k]=!!(f.o.nome||f.n>=2)});
+ const d=dk(),q=sm(),q2=smc(),box=document.createElement('div');box.className='dlg pvw sm';
+ const F=normFacts(raw,S.spK||'auto',ctx.txt||''),st=(raw&&raw.estudo)||{},miss=(raw&&raw.faltando)||[],asks=((raw&&raw.perguntas)||[]).map(String).filter(Boolean).slice(0,6),und=raw&&raw.entendimento?String(raw.entendimento):'';
+ const base=raw&&raw.base?String(raw.base):'';
+ const refsL=[...(ctx.urls||[]).map(u=>({tipo:'site',nome:u.replace(/^https?:\/\//,'').replace(/\/$/,''),uso:(ctx.pages||[]).some(p=>(p.url||'').includes(u.replace(/^https?:\/\//,'').split('/')[0]))?'':'nao'})),...(ctx.docs||[]).map(x=>({tipo:'documento',nome:x.name})),...(ctx.refs||[]).map(x=>({tipo:x.r[0]=='c'?'empresa':'projeto',nome:x.n}))];
+ ((raw&&raw.referencias)||[]).forEach(r=>{const nm=String(r.nome||'').toLowerCase();const e=refsL.find(x=>nm&&(x.nome.toLowerCase().includes(nm)||nm.includes(x.nome.toLowerCase())));if(e)Object.assign(e,{uso:r.uso||e.uso,resumo:r.resumo||''});else if(r.nome)refsL.push({tipo:r.tipo||'outro',nome:String(r.nome),uso:r.uso||'',resumo:r.resumo||''})});
+ const val=((raw&&raw.validacao)||[]).filter(v=>v&&(v.usuario||v.referencia)).slice(0,10);
+ const upd=ctx.update&&RF(ctx.update),uk=upd?(ctx.update[0]=='c'?'empresa':upd.kind=='idea'?'ideia':'projeto'):null;
+ const on={},link={};let onlyLow=false;TGT.forEach(k=>{const f=factsOf(F,k);on[k]=!!(f.o.nome||f.n>=2)});
+ if(upd){on[uk]=true;F.forEach(x=>{if(x.campo=='nome'&&x.alvos.includes(uk))x.valor=x.valor||nameOf(ctx.update)});if(uk!='empresa'&&upd.companyId){link.empresa=upd.companyId;on.empresa=on.empresa&&F.some(x=>x.alvos.includes('empresa')&&x.campo!='nome')}}
  const exist=nm=>D.companies.find(c=>c.name.trim().toLowerCase()==String(nm||'').trim().toLowerCase());
- { const e=exist(factsOf(F,'empresa').o.nome);if(e)link.empresa=e.id; }
+ if(!link.empresa){const e=exist(factsOf(F,'empresa').o.nome);if(e)link.empresa=e.id}
  const icon={empresa:'building',projeto:'folder',ideia:'bulb'};
  const draw=()=>{
-  const ents=TGT.map(k=>{const f=factsOf(F,k),nm=f.o.nome||'',w=[];
+  const cov=CATS.map(c=>({c,n:F.filter(x=>x.categoria==c).length}));
+  const srcs=[[q2.s.texto,ctx.txt?1:0],[q2.s.sites,ctx.pages?ctx.pages.length:0],[q2.s.docs,(ctx.docs||[]).length],[q2.s.web,ctx.web?ctx.web.n:0],[q2.s.refs,(ctx.refs||[]).length],[q2.s.known,ctx.known?1:0]].filter(x=>x[1]);
+  const ents=TGT.map(k=>{const f=factsOf(F,k),nm=f.o.nome||'',w=[],isU=upd&&k==uk;
    F.forEach(x=>{if(x.alvos.includes(k)&&NA[k].includes(x.campo))w.push(fill(q.wNA,{f:q.f[x.campo],k:q.k[k]}))});
    [...new Set(f.dup)].forEach(c=>w.push(fill(q.wDup,{f:q.f[c],k:q.k[k]})));
    if(f.o.inicio&&f.o.fim&&ym(f.o.fim,'')<ym(f.o.inicio,''))w.push(q.wDates);
    if(k=='ideia'&&numv(f.o.realizado_mi,0)>0)w.push(q.wIdeaSpent);
-   if(on[k]&&!nm)w.push(fill(q.wNoName,{n:q.k[k]+' · '+(factsOf(F,TGT.find(x=>factsOf(F,x).o.nome)||'ideia').o.nome||d.newItem)}));
-   const e=k=='empresa'?exist(nm):null;
+   if(on[k]&&!nm&&!isU)w.push(fill(q.wNoName,{n:d.newItem}));
+   const e=k=='empresa'&&!isU?(link.empresa&&coOf(link.empresa))||exist(nm):null;
    const kv=[['orcamento_mi',brl],['caixa_mi',brl],['roi',v=>fmt(numv(v,0),0)+'%'],['inicio',v=>v],['fim',v=>v]].filter(([c])=>f.o[c]!=null&&!NA[k].includes(c)).slice(0,4);
-   return `<div class="ent ${on[k]?'on':''}"><div class="eh"><span class="ei">${ic(icon[k])}</span><b>${esc(q.k[k])}</b><span class="sp"></span><label class="sw"><input type="checkbox" data-on="${k}" ${on[k]?'checked':''}><span>${esc(on[k]?q.create:q.skip)}</span></label></div>
-    ${f.n?`<div class="en">${esc(nm||'—')}</div>${kv.length?`<div class="ekv">${kv.map(([c,fn])=>`<span>${esc(q.f[c].replace(/ \(.*\)/,''))}<b>${esc(fn(f.o[c]))}</b></span>`).join('')}</div>`:''}<small class="ec">${f.n} ${esc(q.facts.toLowerCase())}${f.notes.length?' · '+f.notes.length+' '+esc(q.f.nota.toLowerCase()):''}</small>`:`<small class="ec">${esc(q.none)}</small>`}
+   return `<div class="ent ${on[k]?'on':''} ${isU?'upd':''}"><div class="eh"><span class="ei">${ic(icon[k])}</span><b>${esc(q.k[k])}</b><span class="sp"></span><label class="sw"><input type="checkbox" data-on="${k}" ${on[k]?'checked':''} ${isU?'disabled':''}><span>${esc(isU?q2.update:on[k]?q.create:q.skip)}</span></label></div>
+    ${f.n||isU?`<div class="en">${esc(isU?nameOf(ctx.update):nm||'—')}</div>${kv.length?`<div class="ekv">${kv.map(([c,fn])=>`<span data-gl="${{orcamento_mi:'budget',caixa_mi:'cash',roi:'roi'}[c]||''}">${esc(q.f[c].replace(/ \(.*\)/,''))}<b>${esc(fn(f.o[c]))}</b></span>`).join('')}</div>`:''}<small class="ec">${f.n} ${esc(q.facts.toLowerCase())}</small>`:`<small class="ec">${esc(q.none)}</small>`}
     ${e&&on[k]?`<div class="elink"><button type="button" data-link="1" aria-pressed="${link.empresa==e.id}">${esc(fill(q.link,{x:e.name}))}</button><button type="button" data-link="0" aria-pressed="${link.empresa!=e.id}">${esc(q.asNew)}</button></div>`:''}
-    ${k!='empresa'&&on[k]&&on.empresa?`<small class="ok">${ic('check')}${esc(q.wLink)}</small>`:''}
+    ${k!='empresa'&&on[k]&&(on.empresa||link.empresa)?`<small class="ok">${ic('check')}${esc(q.wLink)}</small>`:''}
     ${w.length&&on[k]?`<ul class="ew">${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}).join('');
-  const rows=F.map((x,i)=>`<div class="fx ${x.conf<.55||x.origem=='estimado'?'low':''}" data-i="${i}"><span class="fl"><select data-c="${i}" aria-label="campo">${FKEYS.map(c=>`<option value="${c}" ${c==x.campo?'selected':''}>${esc(q.f[c])}</option>`).join('')}</select><small>${esc(q.orig[x.origem]||x.origem)}${x.conf<.55||x.origem=='estimado'?' · '+esc(q.low):''}${x.campo=='nota'&&x.rotulo?' · '+esc(x.rotulo):''}</small></span>${x.campo=='resumo'||x.campo=='tese'||String(x.valor).length>60?`<textarea data-v="${i}" rows="2">${esc(x.valor)}</textarea>`:`<input data-v="${i}" value="${esc(x.valor)}">`}<span class="tg">${TGT.map((k,j)=>`<button type="button" data-t="${i}" data-k="${k}" aria-pressed="${x.alvos.includes(k)}" title="${esc(q.k[k])}">${esc([q.E,q.P,q.I][j])}</button>`).join('')}<button type="button" class="al" data-t="${i}" data-k="*" title="${esc(q.all)}">${esc(q.all)}</button><button type="button" class="rm" data-rm="${i}" aria-label="x">${ic('x')}</button></span></div>`).join('');
-  const nCreate=TGT.filter(k=>on[k]&&!(k=='empresa'&&link.empresa)).length;
-  box.innerHTML=`<div><div class="pvh"><span class="ei big">${ic('spark')}</span><div><h3>${esc(q.title)}</h3><small>${ctx.pages?`${ctx.pages} ${esc(q.orig.site)} · `:''}${ctx.refs.length?esc(fill(d.ref,{x:ctx.refs.map(x=>x.n).join(', ')}))+' · ':''}${F.length} ${esc(q.facts.toLowerCase())}</small></div></div>
+  const groups=CATS.map(c=>({c,L:F.map((x,i)=>({x,i})).filter(({x})=>x.categoria==c&&(!onlyLow||isLow(x)))})).filter(g=>g.L.length);
+  const row=({x,i})=>`<div class="fx ${isLow(x)?'low':''}" data-i="${i}"><span class="fl"><select data-c="${i}" aria-label="campo">${FKEYS.map(c=>`<option value="${c}" ${c==x.campo?'selected':''}>${esc(q.f[c])}</option>`).join('')}</select>${x.campo=='nota'?`<input class="rl" data-r="${i}" value="${esc(x.rotulo)}" placeholder="${esc(q.f.nota)}">`:''}<span class="om"><select class="cs" data-g="${i}" aria-label="categoria" style="--cc:${CATC[x.categoria]}">${CATS.map(c=>`<option value="${c}" ${c==x.categoria?'selected':''}>${esc(q2.cat[c])}</option>`).join('')}</select><small ${isLow(x)?`data-gl="${x.origem=='estimado'?'estimado':'inferido'}"`:''}>${esc(q2.orig[x.origem]||x.origem)}${x.fonte?' · '+esc(x.fonte.slice(0,40)):''}${isLow(x)?' · '+esc(q.low):''}</small></span></span>${x.campo=='resumo'||x.campo=='tese'||String(x.valor).length>60?`<textarea data-v="${i}" rows="2">${esc(x.valor)}</textarea>`:`<input data-v="${i}" value="${esc(x.valor)}">`}<span class="tg">${TGT.map((k,j)=>`<button type="button" data-t="${i}" data-k="${k}" aria-pressed="${x.alvos.includes(k)}" title="${esc(q.k[k])}">${esc([q.E,q.P,q.I][j])}</button>`).join('')}<button type="button" class="al" data-t="${i}" data-k="*" title="${esc(q.all)}">${esc(q.all)}</button><button type="button" class="rm" data-rm="${i}" aria-label="x">${ic('x')}</button></span></div>`;
+  const nCreate=TGT.filter(k=>on[k]&&!(k=='empresa'&&link.empresa&&!(upd&&uk=='empresa'))).length;
+  const nLow=F.filter(isLow).length;
+  box.innerHTML=`<div><div class="pvh"><span class="ei big">${ic('spark')}</span><div style="min-width:0"><h3>${esc(upd?fill(q2.enrichT,{x:nameOf(ctx.update)}):q.title)}</h3><div class="srcs">${srcs.map(([l,n])=>`<span>${esc(l)}${n>1?` <b>${n}</b>`:''}</span>`).join('')}<span><b>${F.length}</b> ${esc(q.facts.toLowerCase())}</span></div></div></div>
+  ${und?`<div class="und"><b>${esc(q2.understood)}</b><p>${esc(und)}</p>${base?`<span class="bse ${esc(base)}">${esc((q2.base||{})[base]||base)}</span>`:''}</div>`:''}
+  ${refsL.length?`<div class="refs"><b>${esc(q2.refsT)}</b>${refsL.map(r=>`<span class="rf ${esc(r.uso||'')}" title="${esc(r.resumo||'')}" data-gl="ref:${esc(r.tipo||'outro')}"><i>${ic(r.tipo=='site'?'globe':r.tipo=='documento'?'import':r.tipo=='empresa'?'building':r.tipo=='projeto'?'folder':'target')}</i>${esc(r.nome||'')}<small>${esc((q2.rtipo||{})[r.tipo]||r.tipo||'')}${r.uso?' · '+esc((q2.ruso||{})[r.uso]||r.uso):''}</small></span>`).join('')}</div>`:''}
+  ${val.length?`<div class="vals"><b>${esc(q2.valT)}</b>${val.map((v,i)=>`<div class="vl ${v.status=='divergente'?'dv':'ok'}"><span>${v.status=='divergente'?'≠':'✓'}</span><div><b>${esc(q.f[v.campo]||v.campo||'')}</b> ${esc(q2.youSaid)}: <em>${esc(v.usuario||'—')}</em> · ${esc(v.fonte||q2.refWord)}: <em>${esc(v.referencia||'—')}</em></div>${v.status=='divergente'&&v.referencia?`<button type="button" data-usev="${i}">${esc(q2.useRef)}</button>`:''}</div>`).join('')}</div>`:''}
+  <div class="covw"><span class="covl">${esc(q2.coverage)} <b>${cov.filter(x=>x.n).length}/${CATS.length}</b></span><div class="cov">${cov.map(x=>`<span class="${x.n?'y':''}" style="--cc:${CATC[x.c]}" data-gl="cat:${x.c}">${esc(q2.cat[x.c])}${x.n?` <b>${x.n}</b>`:''}</span>`).join('')}</div></div>
   <div class="ents">${ents}</div>
-  <div class="pvb2"><div class="fxs"><div class="fxh"><b>${esc(q.facts)}</b><small>${esc(q.hint)}</small></div>${rows}<button type="button" class="addf" data-add>${ic('plus')}${esc(q.add)}</button></div>
-  <div class="pvs"><h4>${esc(d.study)}${st.mercado_alvo?' · '+esc(st.mercado_alvo):''}</h4>${(()=>{const mk=[[d.tam,+st.tam_mi||0],[d.sam,+st.sam_mi||0],[d.som,+st.som_mi||0]].filter(x=>x[1]>0),mx=Math.max(1,...mk.map(x=>x[1]));return mk.length?`<div class="mk3">${mk.map(([l,v])=>`<div><span>${esc(l)}</span><i style="width:${Math.max(4,Math.sqrt(v/mx)*100)}%"></i><b>${brl(v)}</b></div>`).join('')}</div>`:''})()}
+  <div class="pvb2"><div class="fxs"><div class="fxh"><b>${esc(q.facts)}</b><small>${esc(q.hint)}</small>${nLow?`<label class="sw lowf"><input type="checkbox" data-low ${onlyLow?'checked':''}><span>${esc(fill(q2.onlyLow,{n:nLow}))}</span></label>`:''}</div>
+   ${groups.map(g=>`<div class="fg"><div class="fgh" style="--cc:${CATC[g.c]}" data-gl="cat:${g.c}"><i></i>${esc(q2.cat[g.c])}<small>${g.L.length}</small></div>${g.L.map(row).join('')}</div>`).join('')}
+   <button type="button" class="addf" data-add>${ic('plus')}${esc(q.add)}</button></div>
+  <div class="pvs">${asks.length?`<div class="asks"><h4>${esc(q2.questions)}</h4><ol>${asks.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><textarea id="pvAns" rows="3" placeholder="${esc(q2.answerPh)}"></textarea><button type="button" data-re>${ic('spark')}${esc(q2.reanalyze)}</button></div>`:''}
+   ${ctx.web&&ctx.web.src.length?`<div><h4>${esc(q2.s.web)}</h4><ul class="wsrc">${ctx.web.src.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join('')}</ul></div>`:''}
+   <h4>${esc(d.study)}${st.mercado_alvo?' · '+esc(st.mercado_alvo):''}</h4>${(()=>{const mk=[[d.tam,+st.tam_mi||0],[d.sam,+st.sam_mi||0],[d.som,+st.som_mi||0]].filter(x=>x[1]>0),mx=Math.max(1,...mk.map(x=>x[1]));return mk.length?`<div class="mk3">${mk.map(([l,v])=>`<div><span>${esc(l)}</span><i style="width:${Math.max(4,Math.sqrt(v/mx)*100)}%"></i><b>${brl(v)}</b></div>`).join('')}</div>`:''})()}
    ${(st.concorrentes||[]).length?`<div><h4>${esc(d.rivals)}</h4><div class="chips">${st.concorrentes.slice(0,6).map(x=>`<span title="${esc(x.diferencial||'')}">${esc(x.nome||'')}</span>`).join('')}</div></div>`:''}
    ${(st.canais||[]).length?`<div><h4>${esc(d.channels)}</h4><div class="chips">${st.canais.slice(0,6).map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
    ${miss.length?`<div><h4>${esc(d.missing)}</h4><ul class="miss">${miss.slice(0,6).map(m=>`<li><b>${esc(m.campo||'')}</b> — ${esc(m.como_obter||'')}</li>`).join('')}</ul></div>`:''}</div></div>
-  <div class="pvf"><button data-x>${esc(d.cancel)}</button><button class="pri" data-ok ${TGT.some(k=>on[k])?'':'disabled'}>${ic('check')}${esc(fill(q.make,{n:nCreate||(TGT.some(k=>on[k])?1:0)}))}</button></div></div>`;
+  <div class="pvf"><button data-x>${esc(d.cancel)}</button><button class="pri" data-ok ${TGT.some(k=>on[k])?'':'disabled'}>${ic('check')}${esc(upd?q2.apply:fill(q.make,{n:nCreate||(TGT.some(k=>on[k])?1:0)}))}</button></div></div>`;
  };
- const sync=()=>{box.querySelectorAll('[data-v]').forEach(el=>{F[+el.dataset.v].valor=el.value})};
+ const sync=()=>{box.querySelectorAll('[data-v]').forEach(el=>{F[+el.dataset.v].valor=el.value});box.querySelectorAll('[data-r]').forEach(el=>{F[+el.dataset.r].rotulo=el.value})};
+ const keep=()=>{const sc=box.firstElementChild?box.firstElementChild.scrollTop:0;draw();if(box.firstElementChild)box.firstElementChild.scrollTop=sc};
  draw();document.body.append(box);
- box.addEventListener('change',e=>{const c=e.target.closest('[data-c]');if(c){sync();F[+c.dataset.c].campo=c.value;draw();return}
-  const o=e.target.closest('[data-on]');if(o){sync();on[o.dataset.on]=o.checked;draw();return}
-  if(e.target.closest('[data-v]')){sync();draw()}});
+ box.addEventListener('change',e=>{
+  const c=e.target.closest('[data-c]');if(c){sync();F[+c.dataset.c].campo=c.value;if(c.value!='nota')F[+c.dataset.c].categoria=CAT0[c.value]||F[+c.dataset.c].categoria;keep();return}
+  const g=e.target.closest('[data-g]');if(g){sync();F[+g.dataset.g].categoria=g.value;keep();return}
+  const o=e.target.closest('[data-on]');if(o){sync();on[o.dataset.on]=o.checked;keep();return}
+  if(e.target.closest('[data-low]')){sync();onlyLow=e.target.checked;keep();return}
+  if(e.target.closest('[data-v]')){sync();keep()}});
  box.addEventListener('click',e=>{
   if(e.target===box||e.target.closest('[data-x]')){box.remove();return}
   const tb=e.target.closest('[data-t]');if(tb){sync();const x=F[+tb.dataset.t],k=tb.dataset.k;if(k=='*')x.alvos=TGT.filter(t=>on[t]).length>1?TGT.filter(t=>on[t]):[...TGT];else{x.alvos=x.alvos.includes(k)?x.alvos.filter(a=>a!=k):[...x.alvos,k];if(!x.alvos.length)x.alvos=[k]}
-   TGT.forEach(t=>{if(F.some(f=>f.alvos.includes(t)&&f.campo=='nome'))on[t]=on[t]||true});draw();return}
-  const rm=e.target.closest('[data-rm]');if(rm){sync();F.splice(+rm.dataset.rm,1);draw();return}
-  if(e.target.closest('[data-add]')){sync();F.push({campo:'nota',rotulo:'',valor:'',alvos:[TGT.find(k=>on[k])||'ideia'],origem:'texto',conf:1});draw();const l=box.querySelectorAll('.fx [data-v]');l[l.length-1]&&l[l.length-1].focus();return}
-  const lk=e.target.closest('[data-link]');if(lk){const e0=exist(factsOf(F,'empresa').o.nome);link.empresa=lk.dataset.link=='1'&&e0?e0.id:null;draw();return}
-  if(e.target.closest('[data-ok]')){sync();createAll(F,on,link,raw||{},ctx);box.remove();$('#spIn').value=''}
+   TGT.forEach(t=>{if(F.some(f=>f.alvos.includes(t)&&f.campo=='nome'))on[t]=true});keep();return}
+  const rm=e.target.closest('[data-rm]');if(rm){sync();F.splice(+rm.dataset.rm,1);keep();return}
+  if(e.target.closest('[data-add]')){sync();F.push({campo:'nota',categoria:'outros',rotulo:'',valor:'',alvos:[upd?uk:TGT.find(k=>on[k])||'ideia'],origem:'texto',fonte:'',conf:1});onlyLow=false;keep();const l=box.querySelectorAll('.fx [data-v]');l[l.length-1]&&l[l.length-1].focus();return}
+  const uv=e.target.closest('[data-usev]');if(uv){sync();const v=val[+uv.dataset.usev],f=F.find(x=>x.campo==v.campo);if(f){f.valor=String(v.referencia);f.origem=(v.fonte||'').includes('.')?'site':'referencia';f.fonte=v.fonte||f.fonte}else F.push({campo:FKEYS.includes(v.campo)?v.campo:'nota',categoria:CAT0[v.campo]||'outros',rotulo:FKEYS.includes(v.campo)?'':v.campo,valor:String(v.referencia),alvos:[TGT.find(k=>on[k])||'ideia'],origem:'referencia',fonte:v.fonte||'',conf:.8});v.status='confirmado';v.usuario=v.referencia;keep();return}
+  const lk=e.target.closest('[data-link]');if(lk){const e0=(link.empresa&&coOf(link.empresa))||exist(factsOf(F,'empresa').o.nome);link.empresa=lk.dataset.link=='1'&&e0?e0.id:null;keep();return}
+  if(e.target.closest('[data-re]')){const ans=($('#pvAns')||{}).value||'';if(!ans.trim()){$('#pvAns').focus();return}box.remove();runAnalysis({...ctx,txt:(ctx.txt?ctx.txt+'\n\n':'')+'Respostas e complementos do usuário:\n'+ans.trim(),pages:ctx.pages});return}
+  if(e.target.closest('[data-ok]')){sync();createAll(F,on,link,raw||{},ctx);box.remove();if(!upd){$('#spIn').value='';SPF=[];renderFiles()}}
  });
 }
+function applyTo(o,k,f,F,raw,ctx){
+ const v=f.o,set=(key,val)=>{if(val!=null&&val!=='')o[key]=val};
+ const fc=F.filter(x=>x.alvos.includes(k)).map(x=>({campo:x.campo,categoria:x.categoria,rotulo:x.rotulo,valor:x.valor,origem:x.origem,fonte:x.fonte}));
+ const key=x=>x.campo+'|'+(x.rotulo||'')+'|'+x.valor;const seen=new Set((o.facts||[]).map(key));o.facts=[...(o.facts||[]),...fc.filter(x=>!seen.has(key(x)))];
+ o.notes=[...(o.notes||[]),...f.notes.filter(n=>!(o.notes||[]).some(m=>m.l==n.l&&m.v==n.v))];
+ if(raw.estudo&&(raw.estudo.tam_mi||(raw.estudo.concorrentes||[]).length))o.study=raw.estudo;if((raw.faltando||[]).length)o.missing=raw.faltando;
+ const sr=o.src||{};o.src={txt:(sr.txt&&!ctx.update?sr.txt:ctx.txt||sr.txt||'').slice(0,4000),urls:[...new Set([...(sr.urls||[]),...(ctx.urls||[])])],docs:[...new Set([...(sr.docs||[]),...(ctx.docs||[]).map(x=>x.name)])]};
+ if(k=='empresa'){if(v.nome&&!ctx.update)set('name',String(v.nome).slice(0,80));set('sector',v.setor);set('region',v.regiao);set('desc',v.resumo);if(v.caixa_mi!=null)o.cash=numv(v.caixa_mi,o.cash||0);if(v.queima_mensal_mi!=null)o.burn=numv(v.queima_mensal_mi,o.burn||0);return}
+ if(v.nome&&!ctx.update){o.name=String(v.nome).slice(0,80)}
+ set('sector',v.setor);set('region',v.regiao);if(v.resumo){o.sum=String(v.resumo)}if(v.tese)o.th=String(v.tese);if(v.responsavel)o.owner=String(v.responsavel);
+ if(v.pilar!=null)o.pil=clamp(Math.round(numv(v.pilar,o.pil||1)),1,4);if(v.orcamento_mi!=null)o.budget=Math.max(0,numv(v.orcamento_mi,o.budget||0));if(v.realizado_mi!=null)o.spent=Math.max(0,numv(v.realizado_mi,o.spent||0));
+ if(v.roi!=null){o.roi=numv(v.roi,o.roi);o.ret=o.roi}if(v.risco!=null)o.risk=clamp(numv(v.risco,o.risk),0,100);if(v.prontidao!=null)o.ready=clamp(numv(v.prontidao,o.ready),0,100);if(v.conformidade!=null)o.comp=clamp(numv(v.conformidade,o.comp),0,100);if(v.risco_regulatorio!=null)o.reg=clamp(Math.round(numv(v.risco_regulatorio,o.reg)),0,2);
+ if(v.inicio)o.start=ym(v.inicio,o.start);if(v.fim)o.end=ym(v.fim,o.end);if(o.start&&o.end&&o.end<o.start)[o.start,o.end]=[o.end,o.start];
+ const rk=(raw.riscos||[]).map(r=>({c:!!r.critico,x:String(r.texto||'')})).filter(r=>r.x&&!(o.rk||[]).some(y=>y.x==r.x));if(rk.length)o.rk=[...(o.rk||[]),...rk].slice(0,8);
+ const ms=(raw.marcos||[]).filter(m=>/^\d{4}-\d{2}/.test(m.data||'')).map(m=>({d:String(m.data).slice(0,7),x:String(m.texto||'')})).filter(m=>!(o.ms||[]).some(y=>y.x==m.x));if(ms.length)o.ms=[...(o.ms||[]),...ms].slice(0,10);
+ if(ctx.update){o.tr={}}
+}
 function createAll(F,on,link,raw,ctx){
- const d=dk(),q=sm(),src={txt:ctx.txt.slice(0,2000),urls:ctx.urls},made=[];let coId=null;
+ const d=dk(),q2=smc(),made=[],upd=ctx.update&&RF(ctx.update),uk=upd?(ctx.update[0]=='c'?'empresa':upd.kind=='idea'?'ideia':'projeto'):null;let coId=null;
  const fallbackName=()=>{for(const k of TGT){const n=factsOf(F,k).o.nome;if(n)return n}return d.newItem};
- const study=raw.estudo||null,miss=raw.faltando||[];
- const facts=k=>F.filter(x=>x.alvos.includes(k)).map(x=>({campo:x.campo,rotulo:x.rotulo,valor:x.valor,origem:x.origem}));
- if(on.empresa){
-  if(link.empresa&&coOf(link.empresa)){coId=link.empresa;const c=coOf(coId),f=factsOf(F,'empresa').o;// completa campos vazios da empresa existente
-   if(!c.sector&&f.setor)c.sector=f.setor;if(!c.region&&f.regiao)c.region=f.regiao;if(!c.desc&&f.resumo)c.desc=f.resumo;if(!(+c.cash)&&f.caixa_mi)c.cash=numv(f.caixa_mi,0);if(!(+c.burn)&&f.queima_mensal_mi)c.burn=numv(f.queima_mensal_mi,0);c.facts=[...(c.facts||[]),...facts('empresa')]}
-  else{const f=factsOf(F,'empresa'),o=f.o,name=String(o.nome||fallbackName()).trim().slice(0,80);
-   const c={id:'co-'+uid(),name,sector:o.setor||'',region:o.regiao||'',desc:o.resumo||'',icon:coIcon(o.setor),hue:hash(name)%360,cash:numv(o.caixa_mi,0),burn:numv(o.queima_mensal_mi,0),study:on.projeto||on.ideia?null:study,missing:on.projeto||on.ideia?[]:miss,notes:f.notes,facts:facts('empresa'),src};
-   D.companies.push(c);coId=c.id;made.push('c:'+c.id)}
- }
+ if(upd&&uk=='empresa'){applyTo(upd,'empresa',factsOf(F,'empresa'),F,raw,ctx);coId=upd.id}
+ else if(on.empresa){
+  if(link.empresa&&coOf(link.empresa)){coId=link.empresa;const c=coOf(coId),f=factsOf(F,'empresa');const keepN={sector:c.sector,region:c.region,desc:c.desc,cash:c.cash,burn:c.burn};applyTo(c,'empresa',f,F,{},{...ctx,update:'c:'+c.id});for(const kk in keepN)if(keepN[kk]&&kk!='cash'&&kk!='burn')c[kk]=keepN[kk];if(+keepN.cash)c.cash=keepN.cash;if(+keepN.burn)c.burn=keepN.burn}
+  else{const f=factsOf(F,'empresa'),name=String(f.o.nome||fallbackName()).trim().slice(0,80);const c={id:'co-'+uid(),name,sector:'',region:'',desc:'',icon:coIcon(f.o.setor),hue:hash(name)%360,cash:0,burn:0};applyTo(c,'empresa',f,F,on.projeto||on.ideia?{}:raw,ctx);D.companies.push(c);coId=c.id;made.push('c:'+c.id)}
+ }else if(link.empresa&&coOf(link.empresa))coId=link.empresa;
  for(const k of ['projeto','ideia']){
-  if(!on[k])continue;const f=factsOf(F,k),o=f.o,name=String(o.nome||fallbackName()).trim().slice(0,80),h=hash(name+k),s0=Math.floor(TODAY);
-  let s=ym(o.inicio,mStr(s0+(k=='ideia'?2:0))),e=ym(o.fim,mStr(s0+(k=='ideia'?14:12)));if(e<s)[s,e]=[e,s];
-  const roi=numv(o.roi,k=='ideia'?25:18);
-  const p={id:'p-'+uid(),kind:k=='ideia'?'idea':'project',companyId:coId||null,name,pil:clamp(Math.round(numv(o.pilar,1)),1,4),budget:Math.max(0,numv(o.orcamento_mi,0)),spent:Math.max(0,numv(o.realizado_mi,0)),roi,ret:roi,risk:clamp(numv(o.risco,50),0,100),ready:clamp(numv(o.prontidao,k=='ideia'?35:60),0,100),comp:clamp(numv(o.conformidade,70),0,100),reg:clamp(Math.round(numv(o.risco_regulatorio,1)),0,2),vpl:'',pay:'',phase:k=='ideia'?0:null,owner:String(o.responsavel||''),
-   sum:String(o.resumo||''),th:String(o.tese||''),rk:(raw.riscos||[]).slice(0,5).map(r=>({c:!!r.critico,x:String(r.texto||'')})).filter(r=>r.x),ms:(raw.marcos||[]).filter(m=>/^\d{4}-\d{2}/.test(m.data||'')).slice(0,6).map(m=>({d:String(m.data).slice(0,7),x:String(m.texto||'')})),
-   start:s,end:e,sector:o.setor||'',region:o.regiao||'',study,missing:miss,notes:f.notes,facts:facts(k),src,ava:{hue:h%360,shape:h%3},lang:S.lang,tr:{}};
-  D.projects.push(p);made.push('p:'+p.id);
+  if(!on[k])continue;const f=factsOf(F,k);
+  if(upd&&uk==k){applyTo(upd,k,f,F,raw,ctx);if(coId&&!upd.companyId)upd.companyId=coId;continue}
+  const name=String(f.o.nome||fallbackName()).trim().slice(0,80),h=hash(name+k),s0=Math.floor(TODAY);
+  const p={id:'p-'+uid(),kind:k=='ideia'?'idea':'project',companyId:coId||null,name,pil:1,budget:0,spent:0,roi:k=='ideia'?25:18,ret:k=='ideia'?25:18,risk:50,ready:k=='ideia'?35:60,comp:70,reg:1,vpl:'',pay:'',phase:k=='ideia'?0:null,owner:'',sum:'',th:'',rk:[],ms:[],start:mStr(s0+(k=='ideia'?2:0)),end:mStr(s0+(k=='ideia'?14:12)),ava:{hue:h%360,shape:h%3},lang:S.lang,tr:{}};
+  applyTo(p,k,f,F,raw,{...ctx,update:null});D.projects.push(p);made.push('p:'+p.id);
  }
  persist();
+ if(upd){toast(fill(q2.updated,{x:nameOf(ctx.update)}));renderAll();translateAll();return}
  if(!made.length&&coId){openRef('c:'+coId,false);return}
  const top=made.find(r=>r[0]=='c')||made[0];
  if(made.length==1&&top[0]=='p'&&coId){toast(fill(d.createdIn,{x:nameOf(top),c:coOf(coId).name}));openRef(top,false)}
  else{S.flash=top;renderAll();const ps=made.filter(r=>r[0]=='p').map(nameOf).join(', ');toast(coId&&ps?(made.includes('c:'+coId)?fill(d.created,{x:coOf(coId).name})+' · ':'')+fill(d.createdIn,{x:ps,c:coOf(coId).name}):made.map(nameOf).map(x=>fill(d.created,{x})).join(' · '))}
  translateAll();
 }
+/* dossiê por categoria na janela do item */
+function dossierCard(cls,o,isP){
+ const q=sm(),q2=smc(),F=(o.facts||[]).map(f=>({...f,categoria:f.categoria||CAT0[f.campo]||'outros'}));
+ if(isP)(o.rk||[]).forEach((r,i)=>F.push({campo:'nota',categoria:'riscos',rotulo:r.c?'⚠':'',valor:txR(o,i),origem:'texto'}));
+ if(!F.length)return '';
+ const G={};F.forEach(f=>{(G[f.categoria]=G[f.categoria]||[]).push(f)});const cats=CATS.filter(c=>G[c]);const sel=G[S.dcat]?S.dcat:cats[0];
+ return card(cls,'layers',q2.dossier,`<div class="dcats">${cats.map(c=>`<button data-dk="dcat" data-c="${c}" data-gl="cat:${c}" aria-pressed="${c==sel}" style="--cc:${CATC[c]}">${esc(q2.cat[c])}<b>${G[c].length}</b></button>`).join('')}</div><ul class="dl">${G[sel].map(f=>`<li><span>${esc(f.rotulo||q.f[f.campo]||f.campo)}</span><b>${esc(String(f.valor).slice(0,160))}</b>${f.origem&&f.origem!='texto'||f.fonte?`<small>${esc(q2.orig[f.origem]||'')}${f.fonte?' · '+esc(f.fonte.slice(0,40)):''}</small>`:''}</li>`).join('')}</ul>`,F.length);
+}
+
+/* ---------- textos extras da análise e glossário contextual ao passar o mouse ---------- */
+const SMC2={
+pt:{base:{descricao:'Base: sua descrição',referencia:'Base: referências',mista:'Base: descrição + referências'},refsT:'Referências',rtipo:{site:'site',documento:'documento',projeto:'projeto do portfólio',empresa:'empresa do portfólio',marca:'marca citada',outro:'referência'},ruso:{base:'base',validacao:'validação',complemento:'complemento',nao:'não lido'},valT:'Validação da descrição',youSaid:'você',refWord:'referência',useRef:'Usar o da referência'},
+en:{base:{descricao:'Based on: your description',referencia:'Based on: references',mista:'Based on: description + references'},refsT:'References',rtipo:{site:'website',documento:'document',projeto:'portfolio project',empresa:'portfolio company',marca:'mentioned brand',outro:'reference'},ruso:{base:'base',validacao:'validation',complemento:'complement',nao:'not read'},valT:'Validation of the description',youSaid:'you',refWord:'reference',useRef:'Use the reference value'},
+es:{base:{descricao:'Base: tu descripción',referencia:'Base: referencias',mista:'Base: descripción + referencias'},refsT:'Referencias',rtipo:{site:'sitio',documento:'documento',projeto:'proyecto del portafolio',empresa:'empresa del portafolio',marca:'marca citada',outro:'referencia'},ruso:{base:'base',validacao:'validación',complemento:'complemento',nao:'no leído'},valT:'Validación de la descripción',youSaid:'tú',refWord:'referencia',useRef:'Usar el de la referencia'},
+zh:{base:{descricao:'依据：你的描述',referencia:'依据：参考资料',mista:'依据：描述 + 参考'},refsT:'参考资料',rtipo:{site:'网站',documento:'文档',projeto:'组合项目',empresa:'组合公司',marca:'提及的品牌',outro:'参考'},ruso:{base:'依据',validacao:'验证',complemento:'补充',nao:'未读取'},valT:'描述验证',youSaid:'你',refWord:'参考',useRef:'采用参考值'},
+hi:{base:{descricao:'आधार: आपका विवरण',referencia:'आधार: संदर्भ',mista:'आधार: विवरण + संदर्भ'},refsT:'संदर्भ',rtipo:{site:'साइट',documento:'दस्तावेज़',projeto:'पोर्टफ़ोलियो परियोजना',empresa:'पोर्टफ़ोलियो कंपनी',marca:'उल्लिखित ब्रांड',outro:'संदर्भ'},ruso:{base:'आधार',validacao:'सत्यापन',complemento:'पूरक',nao:'नहीं पढ़ा'},valT:'विवरण का सत्यापन',youSaid:'आप',refWord:'संदर्भ',useRef:'संदर्भ का मान लें'},
+it:{base:{descricao:'Base: la tua descrizione',referencia:'Base: riferimenti',mista:'Base: descrizione + riferimenti'},refsT:'Riferimenti',rtipo:{site:'sito',documento:'documento',projeto:'progetto del portafoglio',empresa:'azienda del portafoglio',marca:'marchio citato',outro:'riferimento'},ruso:{base:'base',validacao:'validazione',complemento:'complemento',nao:'non letto'},valT:'Validazione della descrizione',youSaid:'tu',refWord:'riferimento',useRef:'Usa il valore del riferimento'}};
+for(const l in SMC2)SMC[l]=Object.assign(SMC[l]||{},SMC2[l]);
+/* glossário: [termo, o que é, para que serve]; c = frases de contexto e sugestões */
+const GL={
+pt:{h:{what:'O que é',fn:'Para que serve',imp:'Neste item',sug:'Sugestão'},t:{
+budget:['Orçamento','Valor total aprovado para executar o item.','Base para medir consumo, desvio e retorno.'],
+spent:['Realizado','Quanto do orçamento já foi gasto.','Compara o ritmo de gasto com o prazo decorrido.'],
+roi:['ROI','Retorno sobre o investimento: ganho esperado dividido pelo custo.','Compara a atratividade entre itens e sustenta a tese para investidores.'],
+risk:['Risco','Índice de 0 a 100 que combina riscos de execução, mercado e regulação.','Mostra onde o Conselho deve agir primeiro.'],
+ready:['Prontidão IPO','Nota de 0 a 100 de quanto o item atende controles, governança e relato exigidos numa abertura de capital.','Itens abaixo de 80 atrasam o cronograma do IPO.'],
+comp:['Conformidade','Percentual de requisitos regulatórios e de privacidade atendidos.','Lacunas viram ressalvas de auditoria, multas ou bloqueios.'],
+invest:['Investimento sugerido','Soma do que os próximos passos recomendados exigem.','Orienta captação e alocação de caixa.'],
+cap:['Capex','Investimento de capital somado dos projetos.','Mostra o tamanho da aposta.'],
+run:['Runway','Meses que o caixa dura no ritmo atual de queima.','Abaixo de 18 meses a captação fica urgente.'],
+cash:['Caixa','Dinheiro disponível hoje.','Financia a execução sem depender de captação.'],
+projects:['Projetos','Quantidade de projetos ligados.','Indica diversificação e carga de gestão.'],
+items:['Itens','Empresas, projetos e ideias reunidos no grupo.','Define o escopo da análise conjunta.'],
+merged:['Capex fundido','Soma dos custos do grupo sem contar duas vezes o mesmo projeto.','É o valor real a financiar se o grupo seguir junto.'],
+remain:['A executar','Parte do capex ainda não gasta.','É a necessidade de caixa daqui para frente.'],
+conf:['Conflitos','Inconsistências e disputas de recursos encontradas nos dados.','Conflitos abertos distorcem métricas e decisões.'],
+tam:['Mercado total (TAM)','Todo o mercado possível para a solução.','Mostra o teto da oportunidade.'],
+sam:['Mercado alcançável (SAM)','Fatia do TAM que o modelo e a geografia alcançam.','Delimita onde competir.'],
+som:['Meta realista (SOM)','Parte do SAM que dá para conquistar em poucos anos.','Base das projeções de receita.'],
+inferido:['Dado inferido','Deduzido pela IA a partir das fontes, sem estar escrito.','Completa o perfil, mas precisa de confirmação.'],
+estimado:['Dado estimado','Valor plausível sugerido pela IA na falta da informação.','Permite calcular agora; troque pelo número real depois.'],
+ref:['Referência','Fonte usada na análise: site, documento, item do portfólio ou marca citada.','Valida a descrição ou serve de base quando não há descrição.'],
+cat:['Categoria','Agrupa os dados por tema para mostrar o que está coberto e o que falta.','Ajuda a ver lacunas antes de apresentar a investidores.']},
+cat:{identidade:'Quem é, o que faz, onde atua.',mercado:'Tamanho, crescimento e público.',produto:'O que é oferecido e como funciona.',clientes:'Quem compra e quanto.',financas:'Receita, custos, caixa e retorno.',tracao:'Provas de que funciona: uso, vendas, crescimento.',equipe:'Quem executa e sua experiência.',concorrencia:'Alternativas e diferenciais.',regulatorio:'Licenças, normas e privacidade.',tecnologia:'Plataforma, dados e propriedade intelectual.',parcerias:'Alianças, canais e fornecedores.',riscos:'O que pode dar errado.',marcos:'Datas e entregas.',esg:'Impacto ambiental, social e governança.',operacao:'Logística, processos e capacidade.',outros:'Fatos úteis sem categoria própria.'},
+c:{above:'{v}, acima da média do portfólio ({m}).',below:'{v}, abaixo da média do portfólio ({m}).',pace:'{b}% gasto com {t}% do prazo decorrido.',share:'{p}% do capex {w}.',gap:'Faltam {x} pontos para {y}.',okv:'{v}: dentro do esperado.',cashp:'Equivale a {p}% do caixa disponível.',runv:'{v} meses de caixa.',somp:'Meta de {p}% do mercado alcançável.',nfacts:'{n} dados nesta categoria.',none:'Nenhum dado nesta categoria ainda.',confl:'{n} para decidir e {a} ajustados automaticamente.',
+ sRoiLow:'Revise premissas de receita ou reduza escopo para elevar o retorno.',sRoiHigh:'Destaque o ROI no pitch e proteja a execução.',sRoiMid:'Mostre a sensibilidade do ROI a atraso e custo.',sRiskCrit:'Monte plano de mitigação com dono e prazo e leve ao Conselho.',sRiskAtt:'Acompanhe a cada 15 dias.',sRiskOk:'Mantenha a revisão mensal.',sFast:'Rebaseie o orçamento ou corte escopo.',sSlow:'Execução atrasada: verifique gargalos.',sPaceOk:'Ritmo compatível com o prazo.',sReady:'Priorize controles, auditoria e documentação.',sReadyOk:'Pronto para auditoria: mantenha as evidências.',sComp:'Mapeie requisitos e feche as lacunas com evidências.',sCashShort:'Planeje captação antes de executar.',sCashOk:'O caixa atual cobre o plano.',sRunShort:'Abra conversa com investidores ou linha de crédito agora.',sRunOk:'Runway confortável para executar.',sSomHigh:'Meta agressiva: justifique com tração.',sSomOk:'Meta conservadora e defensável.',sCatNone:'Busque dados desta categoria para fortalecer a análise.',sCatOk:'Confira se os dados estão atualizados.',sConfirm:'Confirme com a fonte original antes de decidir.',sConf:'Resolva os conflitos antes da análise final.',sEst:'Confirme com orçamento formal.',sGen:'Acompanhe a evolução deste indicador.',sRef:'Prefira referências oficiais e atuais.',wGroup:'do grupo',wCo:'da empresa',wAll:'do portfólio'}},
+en:{h:{what:'What it is',fn:'What it is for',imp:'In this item',sug:'Suggestion'},t:{
+budget:['Budget','Total amount approved to execute the item.','Basis to measure spend, deviation and return.'],
+spent:['Spent','How much of the budget has been used.','Compares spend pace with elapsed time.'],
+roi:['ROI','Return on investment: expected gain divided by cost.','Compares attractiveness across items and supports the investor thesis.'],
+risk:['Risk','0-100 index combining execution, market and regulatory risk.','Shows where the Board should act first.'],
+ready:['IPO readiness','0-100 score of how well the item meets the controls, governance and reporting an IPO requires.','Items below 80 delay the IPO timeline.'],
+comp:['Compliance','Share of regulatory and privacy requirements met.','Gaps turn into audit qualifications, fines or blocks.'],
+invest:['Suggested investment','Sum of what the recommended next steps require.','Guides fundraising and cash allocation.'],
+cap:['Capex','Combined capital investment of the projects.','Shows the size of the bet.'],
+run:['Runway','Months the cash lasts at the current burn.','Below 18 months, fundraising becomes urgent.'],
+cash:['Cash','Money available today.','Funds execution without depending on fundraising.'],
+projects:['Projects','Number of linked projects.','Indicates diversification and management load.'],
+items:['Items','Companies, projects and ideas in the group.','Defines the scope of the joint analysis.'],
+merged:['Merged capex','Group costs summed without counting the same project twice.','The real amount to fund if the group goes ahead together.'],
+remain:['To execute','Capex not yet spent.','Cash needed from now on.'],
+conf:['Conflicts','Inconsistencies and resource clashes found in the data.','Open conflicts distort metrics and decisions.'],
+tam:['Total market (TAM)','The whole possible market for the solution.','Shows the ceiling of the opportunity.'],
+sam:['Reachable market (SAM)','Share of TAM the model and geography can reach.','Defines where to compete.'],
+som:['Realistic target (SOM)','Share of SAM that can be won in a few years.','Basis for revenue projections.'],
+inferido:['Inferred data','Deduced by the AI from the sources, not written explicitly.','Completes the profile but needs confirmation.'],
+estimado:['Estimated data','Plausible value suggested by the AI when information is missing.','Lets you compute now; replace with the real figure later.'],
+ref:['Reference','Source used in the analysis: website, document, portfolio item or mentioned brand.','Validates the description or serves as the base when there is none.'],
+cat:['Category','Groups data by theme to show what is covered and what is missing.','Helps spot gaps before presenting to investors.']},
+cat:{identidade:'Who it is, what it does, where it operates.',mercado:'Size, growth and audience.',produto:'What is offered and how it works.',clientes:'Who buys and how much.',financas:'Revenue, costs, cash and return.',tracao:'Proof that it works: usage, sales, growth.',equipe:'Who executes and their experience.',concorrencia:'Alternatives and differentiators.',regulatorio:'Licenses, rules and privacy.',tecnologia:'Platform, data and IP.',parcerias:'Alliances, channels and suppliers.',riscos:'What can go wrong.',marcos:'Dates and deliveries.',esg:'Environmental, social and governance impact.',operacao:'Logistics, processes and capacity.',outros:'Useful facts without their own category.'},
+c:{above:'{v}, above the portfolio average ({m}).',below:'{v}, below the portfolio average ({m}).',pace:'{b}% spent with {t}% of the time elapsed.',share:'{p}% of capex {w}.',gap:'{x} points short of {y}.',okv:'{v}: within expectations.',cashp:'Equals {p}% of available cash.',runv:'{v} months of cash.',somp:'Target of {p}% of the reachable market.',nfacts:'{n} data points in this category.',none:'No data in this category yet.',confl:'{n} to decide and {a} adjusted automatically.',
+ sRoiLow:'Review revenue assumptions or reduce scope to lift the return.',sRoiHigh:'Feature the ROI in the pitch and protect execution.',sRoiMid:'Show ROI sensitivity to delay and cost.',sRiskCrit:'Build a mitigation plan with owner and deadline and take it to the Board.',sRiskAtt:'Review every two weeks.',sRiskOk:'Keep the monthly review.',sFast:'Re-baseline the budget or cut scope.',sSlow:'Execution is behind: check bottlenecks.',sPaceOk:'Pace matches the timeline.',sReady:'Prioritize controls, audit and documentation.',sReadyOk:'Audit-ready: keep the evidence.',sComp:'Map requirements and close gaps with evidence.',sCashShort:'Plan fundraising before executing.',sCashOk:'Current cash covers the plan.',sRunShort:'Open talks with investors or a credit line now.',sRunOk:'Comfortable runway to execute.',sSomHigh:'Aggressive target: back it with traction.',sSomOk:'Conservative, defensible target.',sCatNone:'Look for data in this category to strengthen the analysis.',sCatOk:'Check that the data is current.',sConfirm:'Confirm with the original source before deciding.',sConf:'Resolve the conflicts before the final analysis.',sEst:'Confirm with a formal budget.',sGen:'Track how this indicator evolves.',sRef:'Prefer official, current references.',wGroup:'of the group',wCo:'of the company',wAll:'of the portfolio'}},
+es:{h:{what:'Qué es',fn:'Para qué sirve',imp:'En este ítem',sug:'Sugerencia'},t:{
+budget:['Presupuesto','Monto total aprobado para ejecutar el ítem.','Base para medir consumo, desvío y retorno.'],
+spent:['Ejecutado','Cuánto del presupuesto ya se gastó.','Compara el ritmo de gasto con el plazo transcurrido.'],
+roi:['ROI','Retorno sobre la inversión: ganancia esperada dividida por el costo.','Compara el atractivo entre ítems y sostiene la tesis ante inversores.'],
+risk:['Riesgo','Índice de 0 a 100 que combina riesgos de ejecución, mercado y regulación.','Muestra dónde debe actuar primero el Consejo.'],
+ready:['Preparación IPO','Nota de 0 a 100 de cuánto cumple el ítem con controles, gobernanza y reportes exigidos en una salida a bolsa.','Ítems bajo 80 atrasan el cronograma de la IPO.'],
+comp:['Cumplimiento','Porcentaje de requisitos regulatorios y de privacidad cumplidos.','Las brechas se vuelven salvedades de auditoría, multas o bloqueos.'],
+invest:['Inversión sugerida','Suma de lo que exigen los próximos pasos recomendados.','Orienta la captación y la asignación de caja.'],
+cap:['Capex','Inversión de capital sumada de los proyectos.','Muestra el tamaño de la apuesta.'],
+run:['Runway','Meses que dura la caja al ritmo actual de quema.','Por debajo de 18 meses, captar se vuelve urgente.'],
+cash:['Caja','Dinero disponible hoy.','Financia la ejecución sin depender de captación.'],
+projects:['Proyectos','Cantidad de proyectos vinculados.','Indica diversificación y carga de gestión.'],
+items:['Ítems','Empresas, proyectos e ideas del grupo.','Define el alcance del análisis conjunto.'],
+merged:['Capex fusionado','Suma de costos del grupo sin contar dos veces el mismo proyecto.','Es el monto real a financiar si el grupo sigue junto.'],
+remain:['Por ejecutar','Parte del capex aún no gastada.','Es la necesidad de caja de aquí en adelante.'],
+conf:['Conflictos','Inconsistencias y disputas de recursos encontradas en los datos.','Los conflictos abiertos distorsionan métricas y decisiones.'],
+tam:['Mercado total (TAM)','Todo el mercado posible para la solución.','Muestra el techo de la oportunidad.'],
+sam:['Mercado alcanzable (SAM)','Parte del TAM que alcanzan el modelo y la geografía.','Delimita dónde competir.'],
+som:['Meta realista (SOM)','Parte del SAM que se puede conquistar en pocos años.','Base de las proyecciones de ingresos.'],
+inferido:['Dato inferido','Deducido por la IA a partir de las fuentes, sin estar escrito.','Completa el perfil, pero requiere confirmación.'],
+estimado:['Dato estimado','Valor plausible sugerido por la IA a falta de información.','Permite calcular ahora; reemplázalo por el real después.'],
+ref:['Referencia','Fuente usada en el análisis: sitio, documento, ítem del portafolio o marca citada.','Valida la descripción o sirve de base cuando no la hay.'],
+cat:['Categoría','Agrupa los datos por tema para mostrar qué está cubierto y qué falta.','Ayuda a ver brechas antes de presentar a inversores.']},
+cat:{identidade:'Quién es, qué hace, dónde opera.',mercado:'Tamaño, crecimiento y público.',produto:'Qué se ofrece y cómo funciona.',clientes:'Quién compra y cuánto.',financas:'Ingresos, costos, caja y retorno.',tracao:'Pruebas de que funciona: uso, ventas, crecimiento.',equipe:'Quién ejecuta y su experiencia.',concorrencia:'Alternativas y diferenciales.',regulatorio:'Licencias, normas y privacidad.',tecnologia:'Plataforma, datos y propiedad intelectual.',parcerias:'Alianzas, canales y proveedores.',riscos:'Qué puede salir mal.',marcos:'Fechas y entregas.',esg:'Impacto ambiental, social y de gobernanza.',operacao:'Logística, procesos y capacidad.',outros:'Hechos útiles sin categoría propia.'},
+c:{above:'{v}, por encima del promedio del portafolio ({m}).',below:'{v}, por debajo del promedio del portafolio ({m}).',pace:'{b}% gastado con {t}% del plazo transcurrido.',share:'{p}% del capex {w}.',gap:'Faltan {x} puntos para {y}.',okv:'{v}: dentro de lo esperado.',cashp:'Equivale al {p}% de la caja disponible.',runv:'{v} meses de caja.',somp:'Meta del {p}% del mercado alcanzable.',nfacts:'{n} datos en esta categoría.',none:'Aún no hay datos en esta categoría.',confl:'{n} por decidir y {a} ajustados automáticamente.',
+ sRoiLow:'Revisa supuestos de ingresos o reduce alcance para elevar el retorno.',sRoiHigh:'Destaca el ROI en el pitch y protege la ejecución.',sRoiMid:'Muestra la sensibilidad del ROI a atrasos y costos.',sRiskCrit:'Arma un plan de mitigación con responsable y plazo y llévalo al Consejo.',sRiskAtt:'Revisa cada 15 días.',sRiskOk:'Mantén la revisión mensual.',sFast:'Rebasa el presupuesto o recorta alcance.',sSlow:'Ejecución atrasada: revisa cuellos de botella.',sPaceOk:'Ritmo compatible con el plazo.',sReady:'Prioriza controles, auditoría y documentación.',sReadyOk:'Listo para auditoría: conserva las evidencias.',sComp:'Mapea requisitos y cierra brechas con evidencias.',sCashShort:'Planifica la captación antes de ejecutar.',sCashOk:'La caja actual cubre el plan.',sRunShort:'Abre conversaciones con inversores o una línea de crédito ya.',sRunOk:'Runway cómodo para ejecutar.',sSomHigh:'Meta agresiva: respáldala con tracción.',sSomOk:'Meta conservadora y defendible.',sCatNone:'Busca datos de esta categoría para fortalecer el análisis.',sCatOk:'Verifica que los datos estén actualizados.',sConfirm:'Confirma con la fuente original antes de decidir.',sConf:'Resuelve los conflictos antes del análisis final.',sEst:'Confirma con un presupuesto formal.',sGen:'Sigue la evolución de este indicador.',sRef:'Prefiere referencias oficiales y actuales.',wGroup:'del grupo',wCo:'de la empresa',wAll:'del portafolio'}}};
+// zh, hi e it: traduzidos pela IA uma vez e guardados; até lá, inglês
+const gl=()=>GL[S.lang]||(D.gl&&D.gl[S.lang])||GL.en;
+let glBusy=false;
+async function ensureGL(){if(GL[S.lang]||(D.gl&&D.gl[S.lang])||glBusy||!AI)return;glBusy=true;const l=S.lang;
+ try{const x=await askAI(`Translate every string value of this JSON into ${LNAME[l]} for an executive portfolio dashboard. Keep {placeholders}, numbers and acronyms (ROI, IPO, TAM, SAM, SOM, ESG, Capex) unchanged. Reply ONLY with the JSON, same structure.\n${JSON.stringify(GL.en)}`,{tier:'default'});const j=JSON.parse(x.match(/\{[\s\S]*\}/)[0]);if(j.t&&j.c){D.gl=D.gl||{};D.gl[l]=j;persist()}}catch(e){}finally{glBusy=false}}
+function portfolioAvg(f){const A=D.projects.map(calc),cap=A.reduce((a,p)=>a+p.cost,0);return cap?A.reduce((a,p)=>a+f(p)*p.cost,0)/cap:0}
+// contexto e sugestão calculados a partir dos números do item
+function glCtx(term,ref){
+ const G=gl(),C={...GL.en.c,...G.c},o=ref&&RF(ref),k=ref&&ref[0];let imp='',sug='';
+ const P=k=='p'&&o?calc(o):null,Cs=k=='c'&&o?coStats(o):null,M=k=='g'&&o?groupModel(o):null;
+ if(term.startsWith('cat:')){const c=term.slice(4),n=o?(o.facts||[]).filter(f=>(f.categoria||CAT0[f.campo])==c).length:-1;return{title:(smc().cat||{})[c]||c,what:(G.cat||GL.en.cat)[c]||'',fn:(G.t||GL.en.t).cat[2],imp:n<0?'':n?fill(C.nfacts,{n}):C.none,sug:n<0?'':n?C.sCatOk:C.sCatNone}}
+ if(term.startsWith('ref:'))term='ref';
+ const roi=P?P.roiS:Cs?Cs.roi:M?M.roi:null,risk=P?P.riskS:M?M.risk:null,ready=P?P.readyS:Cs?Cs.ready:M?M.ready:null;
+ if(term=='roi'&&roi!=null){const m=portfolioAvg(p=>p.roiS);imp=fill(roi>=m?C.above:C.below,{v:fmt(roi,0)+'%',m:fmt(m,0)+'%'});sug=roi<15?C.sRoiLow:roi>=30?C.sRoiHigh:C.sRoiMid}
+ else if(term=='risk'&&risk!=null){imp=fill(C.okv,{v:Math.round(risk)+'/100 · '+t().st[risk>=72?'crit':risk>=50?'att':'ok']});sug=risk>=72?C.sRiskCrit:risk>=50?C.sRiskAtt:C.sRiskOk}
+ else if(term=='spent'&&(P||M)){const b=P?P.burn*100:M.cap?M.spent/M.cap*100:0,tt=P?clamp((TODAY-P.s0)/Math.max(1,P.e0+1-P.s0)*100,0,100):b;imp=P?fill(C.pace,{b:fmt(b,0),t:fmt(tt,0)}):fill(C.okv,{v:fmt(b,0)+'%'});sug=P?(b>tt+15?C.sFast:b<tt-20?C.sSlow:C.sPaceOk):C.sGen}
+ else if(term=='ready'&&ready!=null){imp=ready<80?fill(C.gap,{x:Math.round(80-ready),y:'80'}):fill(C.okv,{v:Math.round(ready)+'/100'});sug=ready<80?C.sReady:C.sReadyOk}
+ else if(term=='comp'&&P){imp=P.compS<85?fill(C.gap,{x:Math.round(90-P.compS),y:'90%'}):fill(C.okv,{v:Math.round(P.compS)+'%'});sug=P.compS<85?C.sComp:C.sReadyOk}
+ else if(term=='budget'&&P){const co=coOf(o.companyId),cs=co?coStats(co):null,tot=cs&&cs.cap?cs.cap:D.projects.map(calc).reduce((a,x)=>a+x.cost,0);imp=fill(C.share,{p:fmt(tot?P.cost/tot*100:0,0),w:cs?C.wCo:C.wAll});sug=o.kind=='idea'||(o.facts||[]).some(f=>f.campo=='orcamento_mi'&&f.origem=='estimado')?C.sEst:C.sGen}
+ else if(term=='invest'){const L=P?stepsOfProject(o):Cs?[...stepsOfCompany(o),...D.projects.filter(p=>p.companyId==o.id).flatMap(stepsOfProject)]:M?M.steps:[],inv=sumInv(L),co=P?coOf(o.companyId):Cs?o:null,cash=co?+co.cash||0:M?M.cash:0;if(cash>0){imp=fill(C.cashp,{p:fmt(inv/cash*100,0)});sug=inv>cash?C.sCashShort:C.sCashOk}else sug=C.sCashShort}
+ else if(term=='run'&&Cs){const r=o.burn>0?o.cash/o.burn:null;if(r!=null){imp=fill(C.runv,{v:fmt(r,0)});sug=r<18?C.sRunShort:C.sRunOk}}
+ else if((term=='cap'||term=='merged')&&(Cs||M)){const v=Cs?Cs.cap:M.cap,tot=D.projects.map(calc).reduce((a,x)=>a+x.cost,0);imp=fill(C.share,{p:fmt(tot?v/tot*100:0,0),w:C.wAll});sug=C.sGen}
+ else if(term=='remain'&&M){imp=M.cash?fill(C.cashp,{p:fmt(M.remain/M.cash*100,0)}):'';sug=M.cash<M.remain?C.sCashShort:C.sCashOk}
+ else if(term=='conf'&&M){imp=fill(C.confl,{n:M.nd,a:M.na});sug=M.nd?C.sConf:C.sGen}
+ else if(['tam','sam','som'].includes(term)&&o&&o.study){const st=o.study;if(st.sam_mi&&st.som_mi){const p=st.som_mi/st.sam_mi*100;imp=fill(C.somp,{p:fmt(p,1)});sug=p>10?C.sSomHigh:C.sSomOk}}
+ else if(term=='inferido'||term=='estimado'){sug=C.sConfirm}
+ else if(term=='ref'){sug=C.sRef}
+ const T0=(G.t&&G.t[term])||GL.en.t[term];if(!T0)return null;
+ return{title:T0[0],what:T0[1],fn:T0[2],imp,sug};
+}
+function glShow(el){
+ const term=el.dataset.gl,ctxEl=el.closest('[data-ctx]'),x=glCtx(term,ctxEl?ctxEl.dataset.ctx:null);if(!x)return;const H={...GL.en.h,...(gl().h||{})},c=$('#hcard');
+ c.innerHTML=`<span class="hi">${ic(term.startsWith('cat:')?'layers':'bulb')}</span><div class="gld"><b>${esc(x.title)}</b><p><em>${esc(H.what)}</em> ${esc(x.what)}</p><p><em>${esc(H.fn)}</em> ${esc(x.fn)}</p>${x.imp?`<p class="gi"><em>${esc(H.imp)}</em> ${esc(x.imp)}</p>`:''}${x.sug?`<p class="gs"><em>${esc(H.sug)}</em> ${esc(x.sug)}</p>`:''}</div>`;
+ c.classList.add('gl');c.hidden=false;const r=el.getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight;
+ let x0=r.left+r.width/2-w/2;x0=Math.max(8,Math.min(innerWidth-w-8,x0));let y0=r.top-h-10;if(y0<8)y0=Math.min(innerHeight-h-8,r.bottom+10);c.style.left=x0+'px';c.style.top=y0+'px';
+}
+let glT=null;
+document.addEventListener('pointerover',e=>{if(e.pointerType!='mouse'||DR)return;const el=e.target.closest('[data-gl]');if(el){clearTimeout(glT);glT=setTimeout(()=>{ensureGL();glShow(el)},260)}});
+document.addEventListener('pointerout',e=>{if(e.pointerType!='mouse')return;const el=e.target.closest('[data-gl]');if(el&&!el.contains(e.relatedTarget)){clearTimeout(glT);$('#hcard').hidden=true;$('#hcard').classList.remove('gl')}});
 
 /* ---------- análise final do grupo por IA ---------- */
 async function groupAI(g){
@@ -2022,7 +2345,7 @@ async function groupAI(g){
   metricas_calculadas:{capex_mi:+m.cap.toFixed(2),realizado_mi:+m.spent.toFixed(2),a_executar_mi:+m.remain.toFixed(2),roi:+m.roi.toFixed(1),risco:Math.round(m.risk),prontidao:Math.round(m.ready),caixa_empresas_mi:m.cash,investimento_sugerido_mi:+m.inv.toFixed(2)},
   conflitos:m.conf.map(c=>(c.a?'[ajustado automaticamente] ':'[decidir] ')+c.txt)};
  const prompt=`Você é conselheiro de investimentos de um grupo que se prepara para IPO. Analise este GRUPO de ideias, projetos e empresas como uma tese única: sinergias, custos fundidos, conflitos (diga como resolver cada um) e como as métricas mudam ao juntar os itens (capex, ROI e risco ajustados considerando sinergias e sobreposições). Escreva em ${LNAME[S.lang]}. Responda SOMENTE com JSON válido: {"resumo":"2-3 frases","sinergias":[""],"conflitos":["como resolver"],"metricas":{"capex_mi":0,"roi":0,"risco":0},"recomendacao":"1-2 frases","decisao":"seguir|ajustar|pausar"}\n\n${JSON.stringify(ctx)}`;
- try{const x=await askAI(prompt),j=JSON.parse(x.match(/\{[\s\S]*\}/)[0]);g.analysis={at:Date.now(),lang:S.lang,resumo:String(j.resumo||''),sinergias:(j.sinergias||[]).map(String).slice(0,6),conflitos:(j.conflitos||[]).map(String).slice(0,6),metricas:j.metricas||null,recomendacao:String(j.recomendacao||''),decisao:['seguir','ajustar','pausar'].includes(j.decisao)?j.decisao:'ajustar'};persist();if(S.page=='win')renderWin()}
+ try{const x=await askAI(prompt,{tier:'default'}),j=JSON.parse(x.match(/\{[\s\S]*\}/)[0]);g.analysis={at:Date.now(),lang:S.lang,resumo:String(j.resumo||''),sinergias:(j.sinergias||[]).map(String).slice(0,6),conflitos:(j.conflitos||[]).map(String).slice(0,6),metricas:j.metricas||null,recomendacao:String(j.recomendacao||''),decisao:['seguir','ajustar','pausar'].includes(j.decisao)?j.decisao:'ajustar'};persist();if(S.page=='win')renderWin()}
  catch(e){toast(t().pl.aiFail)}
 }
 function addDemoIdeas(){
