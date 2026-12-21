@@ -801,6 +801,24 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 .dic .bdx:hover,.dic .bdx:focus-visible{background:var(--red);color:#fff}
 .dic.drag .bdx,.ghost .bdx{display:none}
 @media(hover:none){.dic .bdx{opacity:0}.dic.sel .bdx{opacity:1;transform:scale(1)}}
+
+/* análise e pitch */
+.pit>div{width:min(860px,calc(100vw - 24px))}
+.pit.busy .pvf .pri{opacity:.6;pointer-events:none}
+.pan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.psc{display:grid;justify-items:center;gap:2px;width:96px;padding:8px;border-radius:12px;background:linear-gradient(135deg,#f1f8f5,#fff);border:1px solid #cfe7dd}
+.psc span{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:700}.psc b{font-family:"Geist Mono",monospace;font-size:26px;color:var(--b4)}
+.psc i{display:block;width:100%;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--b3) calc(var(--v)*1%),var(--line2) 0)}
+.pvd b{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.pvd p{margin:2px 0 0;font-size:13px;color:var(--ink2);line-height:1.45}
+.sw4g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw4{border-radius:10px;padding:8px 10px;border:1px solid var(--line2)}.sw4 b{font-size:11.5px}.sw4 ul{margin:4px 0 0;padding-inline-start:16px;display:grid;gap:2px;font-size:12px;color:var(--ink2)}
+.sw4.forcas{background:#ecfdf5}.sw4.fraquezas{background:#fef2f2}.sw4.oportunidades{background:#eff6ff}.sw4.ameacas{background:#fffbeb}
+.pih{margin:4px 0 0;font-size:12px;color:var(--b4);text-transform:uppercase;letter-spacing:.05em}
+.ptx{display:grid;gap:3px}.pth{display:flex;align-items:center;gap:8px}.pth b{font-size:12px}.pth button{margin-inline-start:auto;min-height:24px;font-size:11px;padding:0 8px}
+.ptx textarea{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font:inherit;font-size:13px;line-height:1.45;color:var(--ink);resize:vertical;background:#fff}
+.pau{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pol{margin:2px 0 0!important;font-size:12.5px!important;font-style:italic;color:var(--b4)!important;cursor:pointer;-webkit-line-clamp:2!important}
+@media(max-width:900px){.sw4g,.pau{grid-template-columns:1fr}}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
@@ -810,7 +828,7 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 
 <script>
 {
-const VERSION='0.7.1-alpha';
+const VERSION='0.8.0-alpha';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1754,7 +1772,7 @@ function iconHtml(r,i){
 }
 function renderMDock(){
  const d=dk(),shark=ST.kind=='server'?'./estudo.html':'https://shark.m3d.pro/estudo.html';
- const A=[['spot','plus',d.newItem,'alt'],['panel','grid',d.panel,''],['portfolio','layers',d.board,'alt2'],['gplan','bulb',t().pl.app,'alt'],['risk','matrix',t().app.risk,'alt3'],null,['study','target',t().app.shark,'',shark],['import','import',t().app.imp,'alt4'],['settings','gear',t().app.set,'alt4']];
+ const A=[['spot','plus',d.newItem,'alt'],['panel','grid',d.panel,''],['portfolio','layers',d.board,'alt2'],['gplan','bulb',t().pl.app,'alt'],['pitchall','present',ptl().dock,'alt2'],['risk','matrix',t().app.risk,'alt3'],null,['study','target',t().app.shark,'',shark],['import','import',t().app.imp,'alt4'],['settings','gear',t().app.set,'alt4']];
  $('#mdock').innerHTML=A.map(x=>!x?'<span class="sep"></span>':x[4]?`<a href="${x[4]}" target="_blank" rel="noopener" class="${x[3]}" data-hc="${x[0]}" aria-label="${esc(x[2])}">${ic(x[1])}</a>`:`<button data-dk="${x[0]}" class="${x[3]}" data-hc="${x[0]}" aria-label="${esc(x[2])}">${ic(x[1])}</button>`).join('');
 }
 function renderDesk(){
@@ -1902,6 +1920,8 @@ function deskAct(act,el){
  if(act=='analyze')return groupAI(o);
  if(act=='enrich')return enrich(r);
  if(act=='export')return exportDlg(r);
+ if(act=='pitch')return pitchDlg(r);
+ if(act=='pitchall')return pitchDlg('h:all');
  if(act=='del')return delDlg(r);
  if(act=='pfedit')return pfEditDlg(r);
  if(act=='dcat'){S.dcat=el.dataset.c;renderWin();return}
@@ -1959,7 +1979,7 @@ function renderWin(){
  const cr=crumbs(),r=S.path[S.path.length-1],o=RF(r),k=r[0];WD={};
  const bc=`<button data-dk="bc" data-i="-1" class="root" data-hc="desk"><img alt="" src="${$('.mlogo').src}"><span><b>SHARK</b></span></button>`+cr.map((c,i)=>{const rel=relOf(c.r,i?cr[i-1].r:null),cur=i==cr.length-1;return `<span class="sep" aria-hidden="true">›</span><button data-dk="bc" data-i="${i}" class="${cur?'cur':''} ${c.v?'inh':''}" ${cur?'aria-current="page"':''}>${mini(c.r,26)}<span><b>${esc(nameOf(c.r))}</b><small>${esc(kindOf(c.r))}${rel?' · '+esc(rel):''}</small></span></button>`}).join('');
  const gsel=k!='g'?`<select class="gsel" data-addg="${esc(r)}" aria-label="${esc(d.addTo)}"><option value="">${esc(d.addTo)}…</option>${(D.groups||[]).filter(g=>!g.items.includes(r)).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}<option value="__new">+ ${esc(d.newGroup)}</option></select>`:'';
- const exb=`<button data-dk="export" class="pri">${ic('import')}${esc(exl().exp)}</button>`;const acts=k=='g'?`<button data-dk="ungroup">${ic('x')}${esc(d.ungroup)}</button>${exb}`:`${gsel}${k=='c'?`<button data-dk="board">${ic('layers')}${esc(d.board)}</button>`:''}<button data-dk="enrich" data-hc="enrich">${ic('spark')}${esc(smc().enrich)}</button><button data-dk="plan">${ic('bulb')}${esc(d.plan)}</button><button data-dk="edit">${ic('edit')}${esc(d.edit)}</button><button data-dk="del" class="dz" title="${esc(pfl().del)}">${ic('x')}${esc(pfl().del)}</button>${exb}`;
+ const pib=`<button data-dk="pitch" data-hc="pitch">${ic('present')}${esc(ptl().btn)}</button>`;const exb=pib+`<button data-dk="export" class="pri">${ic('import')}${esc(exl().exp)}</button>`;const acts=k=='g'?`<button data-dk="ungroup">${ic('x')}${esc(d.ungroup)}</button>${exb}`:`${gsel}${k=='c'?`<button data-dk="board">${ic('layers')}${esc(d.board)}</button>`:''}<button data-dk="enrich" data-hc="enrich">${ic('spark')}${esc(smc().enrich)}</button><button data-dk="plan">${ic('bulb')}${esc(d.plan)}</button><button data-dk="edit">${ic('edit')}${esc(d.edit)}</button><button data-dk="del" class="dz" title="${esc(pfl().del)}">${ic('x')}${esc(pfl().del)}</button>${exb}`;
  $('#win').innerHTML=`<div class="wbar"><div class="tl3"><button class="r" data-dk="close" data-hc="close" aria-label="${esc(d.back)}"></button><button class="y" data-dk="min" data-hc="min" aria-label="${esc(d.desk)}"></button><button class="g" data-dk="max" data-hc="max" aria-label="Zoom"></button></div><div class="wt">${k=='g'?`<input class="gname" data-gid="${esc(o.id)}" value="${esc(o.name)}" aria-label="${esc(d.rename)}" maxlength="60">`:`<h2>${esc(nameOf(r))}</h2>`}</div><div class="wact">${acts}</div></div><nav class="bc" aria-label="breadcrumb">${bc}</nav><div class="wgrid ${k=='g'?'g3':''}" data-ctx="${esc(r)}">${k=='p'?winP(o):k=='c'?winC(o):winG(o)}</div>`;
  const b=$('#win .bc .cur');if(b)b.scrollIntoView({block:'nearest',inline:'end'});
  requestAnimationFrame(drawCharts);
@@ -2448,7 +2468,7 @@ function toEstudo(r){
  const budget=k=='p'?+o.budget||0:k=='c'?coStats(o).cap:groupModel(o).cap;
  const nf=c=>(o.facts||[]).filter(f=>(f.categoria||CAT0[f.campo])==c).map(f=>`${f.rotulo?f.rotulo+': ':''}${f.valor}`).join('; ');
  const prompt=[k!='g'?[pfOf(o).resumo,...PFK.filter(f=>(o.profile||{})[f]).map(f=>`${pfl()[f]}: ${o.profile[f]}`)].filter(Boolean).join('\n'):fill(dk().ctxT,(()=>{const m=groupModel(o);return{n:m.mem.length,p:m.P.length,cap:brl(m.cap),roi:fmt(m.roi,0),risk:Math.round(m.risk),c:m.nd,a:m.na}})()),o.th?`Tese: ${o.th}`:'',notes.length?notes.join('\n'):'',k=='g'?o.items.map(x=>`- ${kindOf(x)}: ${nameOf(x)}`).join('\n'):'',k=='c'?rel.projects.map(p=>`- ${p.kind=='idea'?'Ideia':'Projeto'}: ${p.name} — ${p.sum||''}`).join('\n'):''].filter(Boolean).join('\n\n');
- const dossie=[(o.srcSum||[]).length?'Fontes:\n'+o.srcSum.map(s=>`- ${s.fonte?s.fonte+': ':''}${s.resumo}`).join('\n'):'',factsText(o),(o.rk||[]).length?'Riscos:\n'+(o.rk||[]).map(x=>`- ${x.x}`).join('\n'):'',(o.ms||[]).length?'Marcos:\n'+(o.ms||[]).map(m=>`- ${m.d}: ${m.x}`).join('\n'):'',st.mercado_alvo||st.tam_mi?`Mercado: ${st.mercado_alvo||''} · TAM R$ ${st.tam_mi||0} mi · SAM R$ ${st.sam_mi||0} mi · SOM R$ ${st.som_mi||0} mi`:''].filter(Boolean).join('\n\n');
+ const dossie=[o.pitch?`Pitch:\n${o.pitch.one_liner||''}\n${o.pitch.resumo_descritivo||''}`:'',(o.srcSum||[]).length?'Fontes:\n'+o.srcSum.map(s=>`- ${s.fonte?s.fonte+': ':''}${s.resumo}`).join('\n'):'',factsText(o),(o.rk||[]).length?'Riscos:\n'+(o.rk||[]).map(x=>`- ${x.x}`).join('\n'):'',(o.ms||[]).length?'Marcos:\n'+(o.ms||[]).map(m=>`- ${m.d}: ${m.x}`).join('\n'):'',st.mercado_alvo||st.tam_mi?`Mercado: ${st.mercado_alvo||''} · TAM R$ ${st.tam_mi||0} mi · SAM R$ ${st.sam_mi||0} mi · SOM R$ ${st.som_mi||0} mi`:''].filter(Boolean).join('\n\n');
  const now=Date.now();
  return{id:'hub-'+(o.id||uid()),created:now,updated:now,nome:name,prompt:prompt.slice(0,6000),alvo:o.region||(co&&co.region)||st.mercado_alvo||'',
   perfil:{nome:name,resumo:(pfOf(o).resumo||'').slice(0,600),setor:o.sector||(co&&co.sector)||'',estagio:k=='p'?(o.kind=='idea'?'Ideia':+o.spent>0?'Primeiras vendas':'Protótipo/MVP'):'Tração',publico:(o.profile||{}).publico||st.publico||nf('clientes'),alvo:o.region||(co&&co.region)||st.mercado_alvo||'',escopo:(o.profile||{}).escopo||'',diferencial:(o.profile||{}).diferenciais||nf('concorrencia')||nf('produto'),modelo:(o.profile||{}).modelo_negocio||nf('financas'),receita:'',investimento:budget?'R$ '+Math.round(budget*1e6).toLocaleString('pt-BR'):'',participacao:'',objetivos:[(o.profile||{}).objetivo,(o.profile||{}).missao&&('Missão: '+o.profile.missao)].filter(Boolean).join(' · ')||(o.ms||[]).map(m=>m.x).join('; ')},
@@ -2512,6 +2532,10 @@ async function buildPdf(r,full){
   h1(E.sec.members);table([E.col.name,E.col.kind,E.col.cap,E.col.roi],m.byMember.map(x=>[nameR(x.r),kindOf(x.r),brl(x.cost),fmt(x.roi,0)+'%']));bars(m.byMember.map(x=>[nameR(x.r),x.cost]));
   h1(E.sec.conf);if(m.conf.length)m.conf.forEach(c=>txt(`${c.a?'['+d.auto+']':'['+d.decide+']'} ${c.txt}`,{gap:2,c:c.a?C.mu:C.am}));else txt(d.noConf,{c:C.mu});
  }
+ // introdução do pitch e análise geral
+ { const Pt=o.pitch,qp=ptl();if(Pt&&(Pt.resumo_descritivo||Pt.one_liner)){h1(qp.intro);if(Pt.one_liner)txt('“'+Pt.one_liner+'”',{sz:12,st:'bold',c:C.b4});if(Pt.resumo_descritivo)txt(Pt.resumo_descritivo);if(Pt.pedido)txt(`${qp.ask}: ${Pt.pedido}`,{st:'bold',sz:9.5});
+  if(full||(Pt.forcas||[]).length){h2(`${qp.an} · ${qp.score} ${Pt.nota}/100`);if(Pt.veredito)txt(Pt.veredito,{c:C.mu,sz:9.5});const mx=Math.max(...['forcas','fraquezas','oportunidades','ameacas'].map(k=>(Pt[k]||[]).length));if(mx)table(['forcas','fraquezas','oportunidades','ameacas'].map(k=>qp.sw[k]),[...Array(mx)].map((_,i)=>['forcas','fraquezas','oportunidades','ameacas'].map(k=>(Pt[k]||[])[i]||'')))}
+  if(full){if(Pt.elevator){h2(qp.elev);txt(Pt.elevator)}for(const a of ['investidor','cliente','parceiro'])if((Pt.publicos||{})[a]){h2(qp.auds[a]);txt(Pt.publicos[a])}}}}
  // perfil básico e resumo das fontes
  if(k!='g'){const P=pfOf(o),q0=pfl(),rows=PFK.filter(f=>P[f]).map(f=>[q0[f],P[f]]);if(rows.length){h1(q0.basic);table([E.col.item,E.col.val],rows,{columnStyles:{0:{cellWidth:CW*.24,fontStyle:'bold'}}})}
   const ss=o.srcSum||[];if(ss.length&&(full||ss.length<=4)){h1(q0.srcT);ss.forEach(s=>txt(`${s.fonte?s.fonte+': ':''}${s.resumo}`,{gap:3}))}}
@@ -2581,7 +2605,7 @@ function setProfile(o,k,prof,src){
 /* faixa de perfil no painel detalhado */
 function pfStrip(o,r){
  const q=pfl(),P=pfOf(o),has=PFK.some(k=>P[k]),src=o.srcSum||[];
- return `<div class="wc s12 pfs"><div class="pfr"><h3>${ic('target')}${esc(q.title)}${src.length?`<span class="hv" data-gl="pf:src">${esc(q.srcT)} · ${src.length}</span>`:''}</h3><p data-gl="pf:resumo">${esc(P.resumo||'—')}</p></div>
+ return `<div class="wc s12 pfs"><div class="pfr"><h3>${ic('target')}${esc(q.title)}${src.length?`<span class="hv" data-gl="pf:src">${esc(q.srcT)} · ${src.length}</span>`:''}</h3><p data-gl="pf:resumo">${esc(P.resumo||'—')}</p>${o.pitch&&o.pitch.one_liner?`<p class="pol" data-dk="pitch" role="button">“${esc(o.pitch.one_liner)}”</p>`:''}</div>
  <div class="pfg">${PFK.filter(k=>P[k]).map(k=>`<div class="pfc" data-gl="pf:${k}"><span>${esc(q[k])}</span><b>${esc(P[k])}</b></div>`).join('')}${PFK.some(k=>!P[k])?`<button type="button" class="pfc pfm" data-dk="pfedit" title="${esc(PFK.filter(k=>!P[k]).map(k=>q[k]).join(', '))}"><span>+ ${PFK.filter(k=>!P[k]).length}</span><b>${esc(PFK.filter(k=>!P[k]).map(k=>q[k]).join(', '))}</b></button>`:''}</div>
  <div class="pfa"><button data-dk="pfedit">${ic('edit')}${esc(q.edit)}</button>${has?'':`<button class="pri" data-dk="enrich">${ic('spark')}${esc(q.gen)}</button>`}</div></div>`;
 }
@@ -2611,6 +2635,62 @@ function delItem(r,all){
  if(S.sel&&ids.includes('p:'+S.sel)){S.sel=null;S.open=false}
  if(S.planFor&&S.planFor.k=='c'&&ids.includes('c:'+S.planFor.id)){S.planFor=null;S.open=false}
  S.ql=null;S.dsel=null;persist();renderAll();toast(fill(pfl().deleted,{x:name}));
+}
+
+/* ---------- análise geral e introdução do pitch ---------- */
+const PTL={
+pt:{btn:'Pitch',dock:'Análise geral e pitch',title:'Análise e pitch · {x}',all:'Ecossistema completo',gen:'Gerar análise e pitch',again:'Gerar de novo',busy:'Analisando e escrevendo o pitch…',fail:'Não foi possível gerar agora',none:'Ainda não há análise. Gere para receber a análise geral e sugestões de introdução do pitch.',an:'Análise geral',score:'Atratividade',verdict:'Veredito',sw:{forcas:'Forças',fraquezas:'Fraquezas',oportunidades:'Oportunidades',ameacas:'Ameaças'},intro:'Introdução do pitch',one:'Frase única (one-liner)',hook:'Gancho de abertura',elev:'Elevator pitch (30 s)',desc:'Resumo descritivo do negócio (60–90 s)',aud:'Versões por público',auds:{investidor:'Investidor',cliente:'Cliente',parceiro:'Parceiro'},ask:'O que pedir',copy:'Copiar',copied:'Copiado',save:'Salvar edições',saved:'Pitch salvo',hcDock:['Análise geral e pitch','Analisa todo o ecossistema (empresas, projetos, ideias e grupos) e sugere a introdução do pitch do grupo.'],hcBtn:['Análise e pitch','Análise geral do item e sugestões de introdução do pitch: frase única, gancho, elevator pitch, resumo descritivo e versões por público.']},
+en:{btn:'Pitch',dock:'Overall analysis and pitch',title:'Analysis and pitch · {x}',all:'Whole ecosystem',gen:'Generate analysis and pitch',again:'Generate again',busy:'Analyzing and writing the pitch…',fail:'Could not generate right now',none:'No analysis yet. Generate it to get an overall analysis and pitch introduction suggestions.',an:'Overall analysis',score:'Attractiveness',verdict:'Verdict',sw:{forcas:'Strengths',fraquezas:'Weaknesses',oportunidades:'Opportunities',ameacas:'Threats'},intro:'Pitch introduction',one:'One-liner',hook:'Opening hook',elev:'Elevator pitch (30 s)',desc:'Descriptive business summary (60–90 s)',aud:'Versions by audience',auds:{investidor:'Investor',cliente:'Customer',parceiro:'Partner'},ask:'The ask',copy:'Copy',copied:'Copied',save:'Save edits',saved:'Pitch saved',hcDock:['Overall analysis and pitch','Analyzes the whole ecosystem (companies, projects, ideas and groups) and suggests the group pitch introduction.'],hcBtn:['Analysis and pitch','Overall analysis of the item and pitch introduction suggestions: one-liner, hook, elevator pitch, descriptive summary and audience versions.']},
+es:{btn:'Pitch',dock:'Análisis general y pitch',title:'Análisis y pitch · {x}',all:'Ecosistema completo',gen:'Generar análisis y pitch',again:'Generar de nuevo',busy:'Analizando y escribiendo el pitch…',fail:'No fue posible generar ahora',none:'Aún no hay análisis. Genéralo para recibir el análisis general y sugerencias de introducción del pitch.',an:'Análisis general',score:'Atractivo',verdict:'Veredicto',sw:{forcas:'Fortalezas',fraquezas:'Debilidades',oportunidades:'Oportunidades',ameacas:'Amenazas'},intro:'Introducción del pitch',one:'Frase única (one-liner)',hook:'Gancho de apertura',elev:'Elevator pitch (30 s)',desc:'Resumen descriptivo del negocio (60–90 s)',aud:'Versiones por público',auds:{investidor:'Inversor',cliente:'Cliente',parceiro:'Socio'},ask:'Qué pedir',copy:'Copiar',copied:'Copiado',save:'Guardar cambios',saved:'Pitch guardado',hcDock:['Análisis general y pitch','Analiza todo el ecosistema (empresas, proyectos, ideas y grupos) y sugiere la introducción del pitch del grupo.'],hcBtn:['Análisis y pitch','Análisis general del ítem y sugerencias de introducción del pitch: frase única, gancho, elevator pitch, resumen descriptivo y versiones por público.']},
+zh:{btn:'路演',dock:'总体分析与路演',title:'分析与路演 · {x}',all:'整个生态',gen:'生成分析与路演',again:'重新生成',busy:'正在分析并撰写路演…',fail:'暂时无法生成',none:'尚无分析。生成后可获得总体分析和路演开场建议。',an:'总体分析',score:'吸引力',verdict:'结论',sw:{forcas:'优势',fraquezas:'劣势',oportunidades:'机会',ameacas:'威胁'},intro:'路演开场',one:'一句话介绍',hook:'开场钩子',elev:'电梯演讲（30 秒）',desc:'业务描述摘要（60–90 秒）',aud:'按受众的版本',auds:{investidor:'投资人',cliente:'客户',parceiro:'合作伙伴'},ask:'诉求',copy:'复制',copied:'已复制',save:'保存修改',saved:'已保存路演',hcDock:['总体分析与路演','分析整个生态（公司、项目、想法和分组），并给出集团路演开场建议。'],hcBtn:['分析与路演','条目的总体分析与路演开场建议：一句话、钩子、电梯演讲、描述摘要和受众版本。']},
+hi:{btn:'पिच',dock:'समग्र विश्लेषण और पिच',title:'विश्लेषण और पिच · {x}',all:'पूरा इकोसिस्टम',gen:'विश्लेषण और पिच बनाएँ',again:'फिर से बनाएँ',busy:'विश्लेषण और पिच लिखी जा रही है…',fail:'अभी नहीं बन सका',none:'अभी विश्लेषण नहीं है। समग्र विश्लेषण और पिच के परिचय के सुझाव पाने के लिए बनाएँ।',an:'समग्र विश्लेषण',score:'आकर्षण',verdict:'निष्कर्ष',sw:{forcas:'ताकतें',fraquezas:'कमज़ोरियाँ',oportunidades:'अवसर',ameacas:'ख़तरे'},intro:'पिच का परिचय',one:'एक-पंक्ति परिचय',hook:'शुरुआती हुक',elev:'एलिवेटर पिच (30 से.)',desc:'व्यवसाय का वर्णनात्मक सारांश (60–90 से.)',aud:'दर्शक अनुसार संस्करण',auds:{investidor:'निवेशक',cliente:'ग्राहक',parceiro:'साझेदार'},ask:'माँग',copy:'कॉपी',copied:'कॉपी हुआ',save:'बदलाव सहेजें',saved:'पिच सहेजी गई',hcDock:['समग्र विश्लेषण और पिच','पूरे इकोसिस्टम (कंपनियाँ, परियोजनाएँ, विचार, समूह) का विश्लेषण कर समूह पिच का परिचय सुझाता है।'],hcBtn:['विश्लेषण और पिच','आइटम का समग्र विश्लेषण और पिच परिचय के सुझाव: एक-पंक्ति, हुक, एलिवेटर पिच, सारांश और दर्शक संस्करण।']},
+it:{btn:'Pitch',dock:'Analisi generale e pitch',title:'Analisi e pitch · {x}',all:'Intero ecosistema',gen:'Genera analisi e pitch',again:'Genera di nuovo',busy:'Analisi e scrittura del pitch…',fail:'Impossibile generare ora',none:'Ancora nessuna analisi. Generala per ricevere l’analisi generale e suggerimenti per l’introduzione del pitch.',an:'Analisi generale',score:'Attrattività',verdict:'Verdetto',sw:{forcas:'Punti di forza',fraquezas:'Debolezze',oportunidades:'Opportunità',ameacas:'Minacce'},intro:'Introduzione del pitch',one:'Frase unica (one-liner)',hook:'Gancio d’apertura',elev:'Elevator pitch (30 s)',desc:'Sintesi descrittiva del business (60–90 s)',aud:'Versioni per pubblico',auds:{investidor:'Investitore',cliente:'Cliente',parceiro:'Partner'},ask:'La richiesta',copy:'Copia',copied:'Copiato',save:'Salva modifiche',saved:'Pitch salvato',hcDock:['Analisi generale e pitch','Analizza l’intero ecosistema (aziende, progetti, idee e gruppi) e suggerisce l’introduzione del pitch del gruppo.'],hcBtn:['Analisi e pitch','Analisi generale dell’elemento e suggerimenti per l’introduzione del pitch: frase unica, gancio, elevator pitch, sintesi descrittiva e versioni per pubblico.']}};
+const ptl=()=>({...PTL.en,...(PTL[S.lang]||{})});
+for(const l in PTL)Object.assign(HC[l]=HC[l]||{},{pitchall:PTL[l].hcDock,pitch:PTL[l].hcBtn});
+const pitchOwner=r=>r=='h:all'?(D.group=D.group||{name:'Grupo M3D'}):RF(r);
+const pitchName=r=>r=='h:all'?ptl().all+' · '+((D.group&&D.group.name)||'Grupo M3D'):nameOf(r);
+function pitchContext(r){
+ const brief=p=>{const c=calc(p),P=p.profile||{};return{nome:tx(p,'name'),tipo:p.kind=='idea'?'ideia':'projeto',empresa:(coOf(p.companyId)||{}).name||'',setor:p.sector||'',regiao:p.region||'',resumo:pfOf(p).resumo,objetivo:P.objetivo||'',proposta_valor:P.proposta_valor||'',publico:P.publico||'',modelo:P.modelo_negocio||'',diferenciais:P.diferenciais||'',estagio:P.estagio||'',orcamento_mi:+c.cost.toFixed(2),realizado_mi:+p.spent||0,roi:Math.round(c.roiS),risco:Math.round(c.riskS),prontidao_ipo:Math.round(c.readyS),saude:c.st,inicio:p.start,fim:p.end,mercado:p.study?{alvo:p.study.mercado_alvo,tam_mi:p.study.tam_mi,sam_mi:p.study.sam_mi,som_mi:p.study.som_mi,concorrentes:(p.study.concorrentes||[]).map(x=>x.nome)}:null,riscos:(p.rk||[]).map(x=>x.x),dados:(p.facts||[]).filter(f=>f.campo=='nota').slice(0,25).map(f=>`${f.rotulo}: ${f.valor}`),investimento_sugerido_mi:+sumInv(stepsOfProject(p)).toFixed(2)}};
+ const coB=c=>{const s=coStats(c),P=c.profile||{};return{nome:c.name,setor:c.sector||'',regiao:c.region||'',resumo:pfOf(c).resumo,missao:P.missao||'',visao:P.visao||'',modelo:P.modelo_negocio||'',caixa_mi:+c.cash||0,queima_mensal_mi:+c.burn||0,capex_mi:+s.cap.toFixed(2),roi:Math.round(s.roi),prontidao:Math.round(s.ready),dados:(c.facts||[]).filter(f=>f.campo=='nota').slice(0,20).map(f=>`${f.rotulo}: ${f.valor}`)}};
+ if(r=='h:all')return{escopo:'ecossistema',grupo:(D.group&&D.group.name)||'Grupo M3D',empresas:D.companies.map(c=>({...coB(c),projetos:D.projects.filter(p=>p.companyId==c.id).map(brief)})),itens_soltos:D.projects.filter(p=>!p.companyId||!coOf(p.companyId)).map(brief),grupos:(D.groups||[]).map(g=>{const m=groupModel(g);return{nome:g.name,itens:g.items.map(nameOf),capex_mi:+m.cap.toFixed(2),roi:Math.round(m.roi),conflitos:m.conf.map(c=>c.txt)}}),investimento_sugerido_mi:+(D.companies.reduce((a,c)=>a+companyPlanTotal(c),0)).toFixed(2)};
+ const o=RF(r);
+ if(r[0]=='p')return{escopo:o.kind=='idea'?'ideia':'projeto',...brief(o),empresa_detalhe:coOf(o.companyId)?coB(coOf(o.companyId)):null};
+ if(r[0]=='c')return{escopo:'empresa',...coB(o),projetos:D.projects.filter(p=>p.companyId==o.id).map(brief)};
+ const m=groupModel(o);return{escopo:'grupo',nome:o.name,itens:m.mem.map(x=>x.r[0]=='p'?brief(x.o):coB(x.o)),capex_fundido_mi:+m.cap.toFixed(2),roi:Math.round(m.roi),risco:Math.round(m.risk),conflitos:m.conf.map(c=>c.txt),analise:o.analysis||null};
+}
+async function genPitch(r,box){
+ const q=ptl(),o=pitchOwner(r);if(!o)return;toast(q.busy);if(box)box.classList.add('busy');
+ const prompt=`Você é um especialista em captação de investimentos e storytelling para pitch (Shark Tank, venture capital, IPO). Faça uma ANÁLISE GERAL honesta do negócio abaixo e sugira a INTRODUÇÃO DO PITCH. Use só os dados fornecidos; não invente números (se faltar um número, escreva sem ele). Escreva em ${LNAME[S.lang]}, frases claras, sem jargão vazio. Responda SOMENTE com JSON válido:
+{"nota":0,"veredito":"2 frases: o quão pronto e atraente está e o principal ajuste","forcas":["até 4"],"fraquezas":["até 4"],"oportunidades":["até 3"],"ameacas":["até 3"],"one_liner":"até 20 palavras: o que é, para quem e o resultado","gancho":"1-2 frases de abertura que prendem atenção (dado, dor ou pergunta)","elevator":"3-4 frases, cerca de 30 segundos","resumo_descritivo":"1 parágrafo de 120-180 palavras para abrir o pitch: problema, solução, para quem, modelo, tração/números, diferencial, visão","publicos":{"investidor":"3-4 frases","cliente":"2-3 frases","parceiro":"2-3 frases"},"pedido":"1 frase: o que pedir (valor, uso dos recursos, marco) se os dados permitirem"}
+"nota" é a atratividade de 0 a 100 para investidores.
+
+DADOS:
+${JSON.stringify(pitchContext(r)).slice(0,24000)}`;
+ try{const x=await askAI(prompt,{deep:true}),j=jsonLoose(x)||JSON.parse(String(x).match(/\{[\s\S]*\}/)[0]);
+  const A=v=>(Array.isArray(v)?v:[]).map(String).filter(Boolean).slice(0,5),S0=v=>String(v||'').trim();
+  o.pitch={at:Date.now(),lang:S.lang,nota:clamp(Math.round(numv(j.nota,0)),0,100),veredito:S0(j.veredito),forcas:A(j.forcas),fraquezas:A(j.fraquezas),oportunidades:A(j.oportunidades),ameacas:A(j.ameacas),one_liner:S0(j.one_liner),gancho:S0(j.gancho),elevator:S0(j.elevator),resumo_descritivo:S0(j.resumo_descritivo),publicos:{investidor:S0((j.publicos||{}).investidor),cliente:S0((j.publicos||{}).cliente),parceiro:S0((j.publicos||{}).parceiro)},pedido:S0(j.pedido)};
+  persist();if(box){box.remove();pitchDlg(r)}if(S.page=='win')renderWin();
+ }catch(e){toast(q.fail);if(box)box.classList.remove('busy')}
+}
+function pitchDlg(r){
+ const q=ptl(),o=pitchOwner(r);if(!o)return;const P=o.pitch,box=document.createElement('div');box.className='dlg pvw pit';
+ const ta=(k,v,rows,lab)=>`<div class="ptx"><div class="pth"><b>${esc(lab)}</b><button type="button" data-cp="${k}">${ic('check')}${esc(q.copy)}</button></div><textarea data-pk="${k}" rows="${rows}">${esc(v||'')}</textarea></div>`;
+ const sw=k=>`<div class="sw4 ${k}"><b>${esc(q.sw[k])}</b><ul>${(P[k]||[]).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>—</li>'}</ul></div>`;
+ box.innerHTML=`<div><div class="pvh"><span class="ei big">${ic('target')}</span><div style="min-width:0"><h3>${esc(fill(q.title,{x:pitchName(r)}))}</h3>${P?`<small>${esc(new Date(P.at).toLocaleString(loc()))}</small>`:''}</div></div>
+ ${P?`<div class="pan"><div class="psc"><span>${esc(q.score)}</span><b>${P.nota}</b><i style="--v:${P.nota}"></i></div><div class="pvd"><b>${esc(q.verdict)}</b><p>${esc(P.veredito)}</p></div></div>
+ <div class="sw4g">${['forcas','fraquezas','oportunidades','ameacas'].map(sw).join('')}</div>
+ <h4 class="pih">${esc(q.intro)}</h4>
+ ${ta('one_liner',P.one_liner,2,q.one)}${ta('gancho',P.gancho,2,q.hook)}${ta('elevator',P.elevator,4,q.elev)}${ta('resumo_descritivo',P.resumo_descritivo,7,q.desc)}
+ <h4 class="pih">${esc(q.aud)}</h4><div class="pau">${['investidor','cliente','parceiro'].map(k=>ta('pub_'+k,(P.publicos||{})[k],4,q.auds[k])).join('')}</div>
+ ${ta('pedido',P.pedido,2,q.ask)}`:`<p class="note" style="text-align:start;margin:0">${esc(q.none)}</p>`}
+ <div class="pvf"><button data-x>${esc(dk().cancel)}</button>${P?`<button data-sv>${ic('check')}${esc(q.save)}</button>`:''}<button class="pri" data-gen>${ic('spark')}${esc(P?q.again:q.gen)}</button></div></div>`;
+ document.body.append(box);
+ box.addEventListener('click',async e=>{
+  if(e.target===box||e.target.closest('[data-x]')){box.remove();return}
+  if(e.target.closest('[data-gen]')){if(!box.classList.contains('busy'))genPitch(r,box);return}
+  const cp=e.target.closest('[data-cp]');if(cp){const t0=box.querySelector(`[data-pk="${cp.dataset.cp}"]`);try{await navigator.clipboard.writeText(t0.value)}catch(err){t0.select();try{document.execCommand('copy')}catch(e2){}}cp.lastChild.textContent=q.copied;setTimeout(()=>{cp.lastChild.textContent=q.copy},1400);return}
+  if(e.target.closest('[data-sv]')){box.querySelectorAll('[data-pk]').forEach(t0=>{const k=t0.dataset.pk;if(k.startsWith('pub_')){P.publicos=P.publicos||{};P.publicos[k.slice(4)]=t0.value}else P[k]=t0.value});persist();toast(q.saved);box.remove();if(S.page=='win')renderWin()}
+ });
 }
 
 /* ---------- análise final do grupo por IA ---------- */
