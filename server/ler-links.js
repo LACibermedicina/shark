@@ -5,10 +5,15 @@ import dns from 'node:dns/promises';
 import net from 'node:net';
 
 const MAX_BYTES = 3 * 1024 * 1024;
-const MAX_TEXTO = 14000;          // caracteres guardados por página
+const MAX_TEXTO = 20000;          // caracteres guardados por página
 const TEMPO_MS = 15000;
 const MAX_REDIR = 4;
-const UA = 'Mozilla/5.0 (compatible; SharkEstudioMercado/1.0; +https://shark.m3d.pro)';
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 SharkEstudio/1.1';
+// leitor de reserva para sites montados por JavaScript, PDFs e arquivos do Drive: r.jina.ai renderiza a página e devolve o texto.
+// SHARK_LEITOR_JS=off desliga; JINA_API_KEY (opcional) aumenta o limite de uso; SHARK_LEITOR_URL troca o endereço do leitor.
+const leitorOff = () => (process.env.SHARK_LEITOR_JS || 'jina').toLowerCase() === 'off';// lido na hora: o .env é carregado depois dos imports
+const MIN_TEXTO = 600;
+
 const INTERNAS = /sobre|about|quem-somos|empresa|company|produto|product|servi[cç]o|service|solu[cç]|solution|pre[cç]o|pricing|plano|plans|equipe|team|time\b|investid|investor|impacto|impact|clientes|customers|cases|como-funciona|how-it-works|features|recursos|faq/i;
 
 function ipPrivado(ip) {
@@ -42,8 +47,26 @@ function ajustarUrl(raw) {
   if (m) return new URL(`https://docs.google.com/presentation/d/${m[1]}/export/txt`);
   m = u.href.match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/);
   if (m) return new URL(`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv`);
+  m = u.href.match(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  if (m) return new URL(`https://drive.google.com/uc?export=download&id=${m[1]}`);
   u.hash = '';
   return u;
+}
+async function lerComLeitor(u) {
+  if (leitorOff()) throw new Error('leitor desligado');
+  await conferirHost(u);
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000);
+  try {
+    const h = { accept: 'text/plain', 'x-return-format': 'text', 'x-timeout': '25' };
+    if (process.env.JINA_API_KEY) h.authorization = 'Bearer ' + process.env.JINA_API_KEY;
+    const r = await fetch((process.env.SHARK_LEITOR_URL || 'https://r.jina.ai/') + u.href, { headers: h, signal: ac.signal });
+    if (!r.ok) throw new Error('leitor respondeu ' + r.status);
+    const txt = (await r.text()).slice(0, 200000);
+    const titulo = (txt.match(/^Title:\s*(.+)$/m) || [])[1] || '';
+    const corpo = txt.replace(/^(Title|URL Source|Published Time|Warning):.*$/gm, '').replace(/^Markdown Content:\s*$/m, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1').replace(/\n{3,}/g, '\n\n').trim();
+    return { titulo, texto: corpo };
+  } catch (e) { throw new Error(e.name === 'AbortError' ? 'leitor: tempo esgotado' : e.message); }
+  finally { clearTimeout(t); }
 }
 async function baixar(u0) {
   let u = u0;
@@ -56,8 +79,8 @@ async function baixar(u0) {
     if ([301, 302, 303, 307, 308].includes(r.status) && r.headers.get('location')) { clearTimeout(t); u = new URL(r.headers.get('location'), u); continue; }
     if (!r.ok) { clearTimeout(t); throw new Error(`o site respondeu ${r.status}${r.status === 401 || r.status === 403 ? ' (página privada ou bloqueada)' : ''}`); }
     const tipo = (r.headers.get('content-type') || '').toLowerCase();
-    if (tipo.includes('pdf')) { clearTimeout(t); throw new Error('PDF ainda não é lido: cole o texto na descrição'); }
-    if (tipo && !/text\/|html|xml|json|csv/.test(tipo)) { clearTimeout(t); throw new Error(`tipo de arquivo não suportado (${tipo.split(';')[0]})`); }
+    if (tipo.includes('pdf') || /octet-stream|officedocument|msword/.test(tipo)) { clearTimeout(t); ac.abort(); throw Object.assign(new Error('arquivo (PDF ou Office): lido pelo leitor'), { leitor: true }); }
+    if (tipo && !/text\/|html|xml|json|csv/.test(tipo)) { clearTimeout(t); ac.abort(); throw Object.assign(new Error(`tipo de arquivo não suportado (${tipo.split(';')[0]})`), { leitor: true }); }
     const partes = []; let total = 0;
     try {
       for await (const c of r.body) { total += c.length; if (total > MAX_BYTES) break; partes.push(c); }
@@ -79,6 +102,10 @@ function htmlParaTexto(html, base) {
   const og = meta(html, /<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']*)/i);
   // dados estruturados (JSON-LD) costumam trazer nome, preço, endereço
   const ld = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1].trim()).join('\n').slice(0, 3000);
+  const estado = [];
+  for (const m of html.matchAll(/<script[^>]+(?:id=["']__NEXT_DATA__["']|type=["']application\/json["'])[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { const vis = new Set(); const walk = v => { if (estado.join(' ').length > 8000) return; if (typeof v === 'string') { const x = v.trim(); if (x.length > 25 && !/^(https?:|\/|data:|[\w-]+\.(js|css|png|jpe?g|svg|webp))/i.test(x) && /\s/.test(x) && !vis.has(x)) { vis.add(x); estado.push(x.replace(/<[^>]+>/g, ' ')); } } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; walk(JSON.parse(m[1])); } catch {}
+  }
   const links = [...html.matchAll(/<a\s[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m => { try { return { url: new URL(entidades(m[1]), base).href, txt: m[2].replace(/<[^>]+>/g, ' ').trim() }; } catch { return null; } }).filter(Boolean);
   let t = html
     .replace(/<!--[\s\S]*?-->/g, ' ')
@@ -89,13 +116,27 @@ function htmlParaTexto(html, base) {
     .replace(/<[^>]+>/g, ' ');
   t = entidades(t).replace(/[ \t\u00a0]+/g, ' ').split('\n').map(l => l.trim()).filter(l => l.length > 1);
   const vistos = new Set(); t = t.filter(l => (vistos.has(l) ? false : vistos.add(l))).join('\n');
-  return { titulo: og || titulo, descricao: desc, texto: (ld ? `Dados estruturados: ${ld}\n` : '') + t, links };
+  return { titulo: og || titulo, descricao: desc, texto: (ld ? `Dados estruturados: ${ld}\n` : '') + t + (estado.length ? `\nConteúdo da página: ${estado.join('\n')}` : ''), links };
 }
 async function lerUma(u) {
-  const { final, tipo, corpo } = await baixar(u);
-  const html = /html|xml/.test(tipo) || /^\s*<(!doctype|html)/i.test(corpo);
-  const r = html ? htmlParaTexto(corpo, final) : { titulo: '', descricao: '', texto: corpo.replace(/\r/g, ''), links: [] };
-  return { url: u.href, final, ...r };
+  let base;
+  try {
+    const { final, tipo, corpo } = await baixar(u);
+    const html = /html|xml/.test(tipo) || /^\s*<(!doctype|html)/i.test(corpo);
+    base = { url: u.href, final, ...(html ? htmlParaTexto(corpo, final) : { titulo: '', descricao: '', texto: corpo.replace(/\r/g, ''), links: [] }) };
+  } catch (e) {
+    if (!e.leitor && leitorOff()) throw e;
+    try { const j = await lerComLeitor(u); return { url: u.href, final: u.href, titulo: j.titulo, descricao: '', texto: j.texto, links: [], via: 'leitor' }; }
+    catch (e2) { throw new Error(e.leitor ? e.message.replace(': lido pelo leitor', '') + ' · ' + e2.message : e.message); }
+  }
+  // pouco texto: provavelmente montado por JavaScript; tenta o leitor que renderiza a página
+  if ((base.texto || '').replace(/\s+/g, ' ').length < MIN_TEXTO && !leitorOff()) {
+    try { const j = await lerComLeitor(new URL(base.final || u.href)); if (j.texto.length > (base.texto || '').length) return { ...base, titulo: base.titulo || j.titulo, texto: [base.descricao, base.texto, j.texto].filter(Boolean).join('\n'), via: 'leitor' }; } catch {}
+  }
+  return base;
+}
+async function lerSitemap(origem) {
+  try { const { corpo } = await baixar(new URL('/sitemap.xml', origem)); return [...corpo.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map(m => ({ url: entidades(m[1]), txt: '' })).slice(0, 300); } catch { return []; }
 }
 
 // urls: lista do usuário; seguir: também lê até `extras` páginas internas relevantes do 1º site
@@ -108,6 +149,7 @@ export async function lerLinks(urls, { seguir = true, extras = 4 } = {}) {
     try {
       const p = await lerUma(u);
       paginas.push(p);
+      if (seguir && !p.links?.length) p.links = await lerSitemap(p.final);
       if (seguir && p.links?.length) {
         const fim = new URL(p.final), host = fim.hostname.replace(/^www\./, '');
         // link de uma página interna (ex.: github.com/org/projeto): só segue o que estiver dentro do mesmo caminho
@@ -129,6 +171,6 @@ export async function lerLinks(urls, { seguir = true, extras = 4 } = {}) {
     linhas.forEach(l => comuns.add(l));
     const texto = linhas.join('\n').slice(0, MAX_TEXTO);
     const aviso = texto.length < 300 ? 'pouco texto: o site pode ser montado por JavaScript; se faltar informação, cole o texto na descrição' : '';
-    return { url: p.url, final: p.final, interna: !!p.interna, titulo: (p.titulo || '').slice(0, 200), descricao: (p.descricao || '').slice(0, 500), texto, chars: texto.length, aviso };
+    return { url: p.url, final: p.final, interna: !!p.interna, titulo: (p.titulo || '').slice(0, 200), descricao: (p.descricao || '').slice(0, 500), texto, chars: texto.length, via: p.via || 'direto', aviso };
   });
 }
