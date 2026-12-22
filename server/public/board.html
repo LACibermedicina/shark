@@ -852,7 +852,7 @@ body.ro .spot,body.ro .spf,body.ro .dhint,body.ro #addBtn,body.ro .bdx,body.ro .
 
 <script>
 {
-const VERSION='0.9.2-alpha';
+const VERSION='0.9.3-alpha';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1078,7 +1078,7 @@ const aiReady=(async()=>{
 })();
 async function askAI(prompt,o={}){
  await aiReady;if(!AI)throw new Error('noai');askAI.src=[];
- if(AI.kind=='server'){const r=await fetch('api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tier:o.deep||o.tier=='default'?'complex':'fast',messages:[{role:'user',content:prompt}]})});if(!r.ok)throw new Error('http');const x=await r.text();if(x.includes('\u0000ERR:'))throw new Error('ai');return x}
+ if(AI.kind=='server'){const r=await fetch('api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tier:o.deep||o.tier=='default'?'complex':'fast',json:!!o.json,messages:[{role:'user',content:prompt}]})});if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}const x=await r.text(),k=x.indexOf('\u0000ERR:');if(k>=0){const part=x.slice(0,k);if(part.length>200){console.warn('IA cortada:',x.slice(k+5));return part}throw new Error(x.slice(k+5)||'falha da IA')}return x}
  const opt={modelTier:o.deep?'complex':o.tier||'quick',cache:!o.web};if(o.web){try{const L=AI.s.limits?await AI.s.limits():null;if(L&&L.webSearch)opt.webSearch=true}catch(e){}}
  const r=await AI.s(prompt,opt);askAI.src=(r.sources||[]).filter(x=>/^https:\/\//.test(x.url||''));return r.text;
 }
@@ -2120,19 +2120,22 @@ async function addFiles(list){
  aiReady.then(async()=>{try{if(AI&&AI.kind=='claude'&&AI.s.limits){const L=await AI.s.limits();if(L&&L.webSearch){S.webOk=true;if(S.web==null)S.web=true;$('#spW').hidden=false;$('#spW').setAttribute('aria-pressed',S.web)}}}catch(e){}});
 })();
 /* JSON tolerante: recupera os dados mesmo se a resposta vier cortada */
+// fecha chaves e colchetes abertos de uma resposta cortada, descartando o último campo incompleto
+function closeJson(s){let st=[],str=false,e=false,last=0;for(let i=0;i<s.length;i++){const c=s[i];if(str){if(e)e=false;else if(c=='\\')e=true;else if(c=='"')str=false;continue}if(c=='"')str=true;else if(c=='{'||c=='[')st.push(c);else if(c=='}'||c==']'){st.pop();last=i+1}else if(c==','&&st.length)last=i}let t=s.slice(0,last).replace(/,\s*$/,'');const st2=[];str=false;e=false;for(const c of t){if(str){if(e)e=false;else if(c=='\\')e=true;else if(c=='"')str=false;continue}if(c=='"')str=true;else if(c=='{'||c=='[')st2.push(c);else if(c=='}'||c==']')st2.pop()}return t+st2.reverse().map(c=>c=='{'?'}':']').join('')}
 function jsonLoose(x){
  const m=String(x||'').match(/\{[\s\S]*/);if(!m)return null;const s=m[0];
  try{return JSON.parse(s.slice(0,s.lastIndexOf('}')+1))}catch(e){}
- const out={dados:[]},i=s.indexOf('"dados"');if(i<0)return null;
+ const out={dados:[]},i=s.indexOf('"dados"');if(i<0){try{const pre=JSON.parse(closeJson(s));return pre&&typeof pre=='object'?{dados:[],...pre}:null}catch(e){return null}}
  try{const pre=JSON.parse(s.slice(0,i).trim()+'"_":0}');Object.assign(out,pre);out.dados=[]}catch(e){}let k=s.indexOf('[',i)+1,depth=0,st=-1,str=false,esc0=false;
  for(;k<s.length;k++){const ch=s[k];if(str){if(esc0)esc0=false;else if(ch=='\\')esc0=true;else if(ch=='"')str=false;continue}if(ch=='"'){str=true;continue}
   if(ch=='{'){if(depth==0)st=k;depth++}else if(ch=='}'){depth--;if(depth==0&&st>=0){try{out.dados.push(JSON.parse(s.slice(st,k+1)))}catch(e){}st=-1}}else if(ch==']'&&depth==0)break}
  const bs=s.match(/"base"\s*:\s*"(\w+)"/);if(bs)out.base=bs[1];
  const en=s.match(/"entendimento"\s*:\s*"((?:[^"\\]|\\.)*)"/);if(en)try{out.entendimento=JSON.parse('"'+en[1]+'"')}catch(e){}
- return out.dados.length?out:null;
+ return out.dados.length||Object.keys(out).length>1?out:null;
 }
+const SCHEMA_B=`{"dados":[{"campo":"${FKEYS.join('|')}","categoria":"${CATS.join('|')}","rotulo":"rótulo curto","valor":"texto ou número","alvos":["empresa","projeto","ideia"],"origem":"${ORIG.join('|')}","fonte":"site, documento ou referência","confianca":0.9}]}`;
 const SCHEMA=`{"entendimento":"3-5 frases","perfis":{"empresa":{"resumo":"4-6 frases","escopo":"","objetivo":"","missao":"","visao":"","proposta_valor":"","publico":"","modelo_negocio":"","diferenciais":"","estagio":""},"projeto":{},"ideia":{}},"fontes_resumo":[{"fonte":"","resumo":"2-3 frases do que essa fonte informa"}],"base":"descricao|referencia|mista","referencias":[{"tipo":"site|documento|projeto|empresa|marca|outro","nome":"","uso":"base|validacao|complemento","resumo":"o que essa referência traz"}],"validacao":[{"campo":"","usuario":"valor dito pelo usuário","referencia":"valor encontrado","fonte":"","status":"confirmado|divergente"}],"perguntas":["pergunta objetiva"],"dados":[{"campo":"${FKEYS.join('|')}","categoria":"${CATS.join('|')}","rotulo":"rótulo curto","valor":"texto ou número","alvos":["empresa","projeto","ideia"],"origem":"${ORIG.join('|')}","fonte":"nome do site, documento ou referência","confianca":0.9}],"riscos":[{"texto":"","critico":false}],"marcos":[{"data":"AAAA-MM","texto":""}],"estudo":{"mercado_alvo":"","tam_mi":0,"sam_mi":0,"som_mi":0,"crescimento_aa":0,"publico":"","concorrentes":[{"nome":"","diferencial":""}],"canais":[""]},"faltando":[{"campo":"","como_obter":""}]}`;
-function analysisPrompt(a,kind,webTxt){
+function analysisPrompt(a,kind,webTxt,part){
  const userDesc=(a.txt||'').replace(/https?:\/\/\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|com\.br|io|ai|app|org|net|pro|co|br)\S*/gi,'').replace(/\s+/g,' ').trim(),refOnly=userDesc.length<40&&(a.urls.length||a.docs.length||(a.refs||[]).length);
  const hint={auto:'Decida pelas fontes quais entidades existem: pode haver uma empresa, um projeto e/ou uma ideia ao mesmo tempo.',idea:'O foco indicado pelo usuário é uma IDEIA.',project:'O foco indicado pelo usuário é um PROJETO.',company:'O foco indicado pelo usuário é uma EMPRESA.'}[kind]||'';
  const docs=a.docs.filter(d=>d.text).map(d=>`### DOCUMENTO: ${d.name}\n${d.text.slice(0,Math.floor(26000/Math.max(1,a.docs.length)))}`).join('\n\n');
@@ -2141,7 +2144,8 @@ function analysisPrompt(a,kind,webTxt){
 Para cada dado: campo (use "nota" para tudo que não for um dos campos fixos, com um rótulo curto e claro), categoria, valor, alvos (a quem pertence: "empresa" = a organização, com caixa, queima, equipe e setor; "projeto" = iniciativa em execução ou planejada, com orçamento, datas, ROI e risco; "ideia" = oportunidade ainda não executada; um dado pode valer para mais de um, como setor e região), origem, fonte (nome do site, documento ou referência de onde veio) e confiança de 0 a 1. ${hint}
 EXTRAÇÃO DAS REFERÊNCIAS (obrigatória): percorra cada SITE, página interna e DOCUMENTO seção por seção e transforme em dados tudo o que for útil: o que é, produtos e serviços (cada um), preços e planos, público, clientes e casos, números (usuários, receita, unidades, anos), equipe e fundadores, endereço e região, parceiros, certificações, diferenciais, depoimentos e contatos. Cada dado vindo de site ou documento leva origem "site" ou "documento" e, em fonte, o endereço ou o nome do arquivo. Não resuma a referência num único dado. REFERÊNCIAS: identifique cada referência (site, documento, projeto ou empresa do portfólio, marca ou empresa citada) e extraia dela o máximo de informação; se um site ou documento tiver itens descritivos (produtos, serviços, módulos, planos, funcionalidades), trate esse conteúdo como a descrição do projeto ou das ideias. PRIORIDADE: ${refOnly?'a entrada do usuário é só referência: tome a(s) referência(s) como base da descrição (base "referencia").':'o usuário escreveu uma descrição: ela tem prioridade (base "descricao" ou "mista"); use as referências para validar e completar, registre em "validacao" o que confirma e o que diverge, e nos dados mantenha o valor do usuário, a menos que a referência prove erro evidente.'} Unifique tudo num único perfil coerente.
 Regras: um dado "nome" para cada entidade identificada; dinheiro em milhões de reais; datas AAAA-MM; pilar 1 ${T.en.pillars[1]}, 2 ${T.en.pillars[2]}, 3 ${T.en.pillars[3]}, 4 ${T.en.pillars[4]}; risco, prontidao e conformidade de 0 a 100; risco_regulatorio 0, 1 ou 2. Não invente fontes. Em "perfis", escreva para CADA entidade identificada (empresa, projeto e/ou ideia; omita as que não existem) um perfil básico COMPLETO, com os 10 campos obrigatoriamente preenchidos, que una todas as fontes: resumo de 4 a 6 frases (o que é, o que oferece, para quem, onde, estágio e números-chave), escopo, objetivo (com número e prazo quando possível), missão, visão, proposta de valor, público-alvo, modelo de negócio, diferenciais e estágio; quando algo não estiver explícito, deduza de forma coerente com as fontes e nunca deixe campo vazio; o estágio é um de: Ideia, Protótipo/MVP, Piloto, Primeiras vendas, Tração ou Escala. Em "fontes_resumo", diga em 2-3 frases o que cada fonte (site, documento, pesquisa, referência) informou. Em "entendimento", descreva o que você entendeu: quem é, o que faz, para quem, estágio, números-chave e lacunas. Em "perguntas", até 6 perguntas objetivas que mais melhorariam a análise. Monte um estudo de mercado enxuto e liste em "faltando" o que confirmar e como obter. Escreva os textos em ${LNAME[S.lang]}. Hoje é ${mStr(Math.floor(TODAY))}. Responda SOMENTE com JSON válido:
-${SCHEMA}
+${part=='A'?SCHEMA.replace(/"dados":\[\{[^\]]*\}\],/,''):part=='B'?SCHEMA_B:SCHEMA}
+${part=='A'?'NESTA RESPOSTA: não inclua "dados" (eles são pedidos à parte); capriche em entendimento, perfis (10 campos completos), fontes_resumo, referencias, validacao, perguntas, estudo, riscos, marcos e faltando.':part=='B'?'NESTA RESPOSTA: devolva SOMENTE {"dados":[...]} com 20 a 60 dados extraídos das fontes (cada produto, serviço, preço, cliente, número, membro da equipe, parceiro e contato vira um dado); nada além disso.':''}
 
 ## TEXTO DO USUÁRIO
 ${a.txt||'(vazio)'}${a.known?`\n\n## DADOS JÁ CONHECIDOS DO ITEM (mantenha, corrija ou complete)\n${a.known}`:''}${site?`\n\n## SITES\n${site}`:''}${docs?`\n\n## DOCUMENTOS\n${docs}`:''}${webTxt?`\n\n## PESQUISA NA WEB (dados públicos já verificados)\n${webTxt}`:''}${a.refTxt&&a.refTxt.length?`\n\n## REFERÊNCIAS DO PORTFÓLIO\n${JSON.stringify(a.refTxt)}`:''}`;
@@ -2177,6 +2181,23 @@ async function readRefs(urls){
  return readViaReader(urls);
 }
 const goodPages=L=>(L||[]).filter(p=>!p.erro&&p.texto&&String(p.texto).replace(/\s+/g,' ').length>40);
+function siteFacts(pages,docs,txt){
+ const F=[],add=(campo,categoria,rotulo,valor,fonte,origem='site')=>{valor=String(valor||'').replace(/\s+/g,' ').trim();if(valor.length>1&&!F.some(f=>f.campo==campo&&f.valor==valor))F.push({campo,categoria,rotulo,valor:valor.slice(0,400),alvos:[],origem,fonte,confianca:.6})};
+ const src=[...(pages||[]).map(p=>({f:(p.url||'').replace(/^https?:\/\//,''),t:p.titulo,d:p.descricao,x:p.texto||'',o:'site'})),...(docs||[]).map(d=>({f:d.name,t:d.name,d:'',x:d.text||'',o:'documento'}))];
+ for(const s0 of src){
+  if(!F.some(f=>f.campo=='nome')&&s0.t)add('nome','identidade','',String(s0.t).split(/[|·–—-]/)[0],s0.f,s0.o);
+  if(s0.d)add('resumo','identidade','',s0.d,s0.f,s0.o);
+  const L=String(s0.x).split('\n').map(l=>l.trim()).filter(Boolean);
+  L.filter(l=>/^#{1,3}\s/.test(l)).slice(0,12).forEach(l=>add('nota','produto','Seção',l.replace(/^#+\s*/,''),s0.f,s0.o));
+  L.filter(l=>/R\$\s?\d|US\$\s?\d|€\s?\d|\d+[.,]?\d*\s?(mil|mi|bi)\b/i.test(l)&&l.length<180).slice(0,8).forEach(l=>add('nota','financas','Valor citado',l,s0.f,s0.o));
+  L.filter(l=>/^[-•*]\s/.test(l)&&l.length<160).slice(0,15).forEach(l=>add('nota','produto','Item',l.replace(/^[-•*]\s*/,''),s0.f,s0.o));
+  (String(s0.x).match(/[\w.+-]+@[\w-]+\.[\w.]+/g)||[]).slice(0,3).forEach(m=>add('nota','identidade','E-mail',m,s0.f,s0.o));
+  (String(s0.x).match(/(?:\+?55\s?)?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/g)||[]).slice(0,3).forEach(m=>add('nota','identidade','Telefone',m,s0.f,s0.o));
+  const par=L.filter(l=>l.length>120&&!/^#/.test(l)).slice(0,3).join(' ');if(par&&!F.some(f=>f.campo=='resumo'))add('resumo','identidade','',par,s0.f,s0.o);
+ }
+ const resumo=(F.find(f=>f.campo=='resumo')||{}).valor||'';
+ return F.length?{dados:F,entendimento:'',fontes_resumo:src.filter(s0=>s0.d||s0.x).map(s0=>({fonte:s0.f,resumo:(s0.d||String(s0.x).slice(0,240)).slice(0,300)})),perfis:{empresa:{resumo},projeto:{resumo},ideia:{resumo}},_semIA:true}:null;
+}
 /* pipeline: lê sites e documentos, pesquisa na web, analisa e abre a conferência */
 async function runAnalysis(a){
  const d=dk(),q=smc(),sp=$('#spot'),hint=$('#dHint'),say=m=>{if(S.page=='desk'){hint.textContent=m}else toast(m)};
@@ -2189,8 +2210,12 @@ async function runAnalysis(a){
    const x=await askAI(pr,{web:true,tier:'default'}),j=jsonLoose(x)||{};const fx=(()=>{try{return JSON.parse(String(x).match(/\{[\s\S]*\}/)[0]).fatos||[]}catch(e){return j.fatos||[]}})();
    webSrc=(askAI.src||[]).concat(fx.filter(f=>/^https:\/\//.test(f.url||'')).map(f=>({url:f.url,title:f.fonte||f.url})));webTxt=fx.map(f=>`- ${f.fato} (fonte: ${f.fonte||f.url||'web'})`).join('\n')}catch(e){}}
   say(d.thinking);
-  let raw=null;try{raw=jsonLoose(await askAI(analysisPrompt(a,S.spK||'auto',webTxt),{deep:true}))}catch(e){}
-  if(!raw){raw=null;toast(d.noAI)}
+  const kind0=S.spK||'auto';let errMsg='';
+  const call=part=>askAI(analysisPrompt(a,kind0,webTxt,part),{deep:true,json:true}).then(x=>jsonLoose(x)).catch(e=>{errMsg=e.message||String(e);return null});
+  const [A,B]=await Promise.all([call('A'),call('B')]);
+  let raw=A||B?{...(A||{}),dados:[...((B&&B.dados)||[]),...((A&&A.dados)||[])]}:null;
+  if(raw&&!(raw.dados||[]).length){const sf=siteFacts(a.pages,a.docs,a.txt);if(sf)raw.dados=sf.dados}
+  if(!raw){raw=siteFacts(a.pages,a.docs,a.txt);toast(raw?`${d.noAI.split(':')[0]}${errMsg?' ('+errMsg.slice(0,140)+')':''}: ${smc().siteOnly}`:`${d.noAI}${errMsg?' ('+errMsg.slice(0,140)+')':''}`)}
   a.web={n:webSrc.length,src:webSrc.filter((v,i,l)=>l.findIndex(w=>w.url==v.url)==i).slice(0,8)};
   preview(raw,a);
  }finally{sp.classList.remove('busy');hint.classList.remove('busy');hint.textContent=S.page=='desk'&&deskRefs().length>1?d.dragHint:''}
@@ -2344,6 +2369,7 @@ zh:{base:{descricao:'依据：你的描述',referencia:'依据：参考资料',m
 hi:{base:{descricao:'आधार: आपका विवरण',referencia:'आधार: संदर्भ',mista:'आधार: विवरण + संदर्भ'},refsT:'संदर्भ',rtipo:{site:'साइट',documento:'दस्तावेज़',projeto:'पोर्टफ़ोलियो परियोजना',empresa:'पोर्टफ़ोलियो कंपनी',marca:'उल्लिखित ब्रांड',outro:'संदर्भ'},ruso:{base:'आधार',validacao:'सत्यापन',complemento:'पूरक',nao:'नहीं पढ़ा'},valT:'विवरण का सत्यापन',youSaid:'आप',refWord:'संदर्भ',useRef:'संदर्भ का मान लें'},
 it:{base:{descricao:'Base: la tua descrizione',referencia:'Base: riferimenti',mista:'Base: descrizione + riferimenti'},refsT:'Riferimenti',rtipo:{site:'sito',documento:'documento',projeto:'progetto del portafoglio',empresa:'azienda del portafoglio',marca:'marchio citato',outro:'riferimento'},ruso:{base:'base',validacao:'validazione',complemento:'complemento',nao:'non letto'},valT:'Validazione della descrizione',youSaid:'tu',refWord:'riferimento',useRef:'Usa il valore del riferimento'}};
 for(const l in SMC2)SMC[l]=Object.assign(SMC[l]||{},SMC2[l]);
+Object.entries({pt:'usei os dados lidos direto do site e dos arquivos',en:'used the data read straight from the website and files',es:'usé los datos leídos directamente del sitio y los archivos',zh:'已直接使用从网站和文件读取的数据',hi:'साइट और फ़ाइलों से सीधे पढ़ा डेटा उपयोग किया',it:'ho usato i dati letti direttamente dal sito e dai file'}).forEach(([l,v])=>{SMC[l]=SMC[l]||{};SMC[l].siteOnly=v});
 /* glossário: [termo, o que é, para que serve]; c = frases de contexto e sugestões */
 const GL={
 pt:{h:{what:'O que é',fn:'Para que serve',imp:'Neste item',sug:'Sugestão'},t:{

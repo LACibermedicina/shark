@@ -62,7 +62,7 @@ function providerList() {
 }
 const PROVS = providerList().map(p => ({ ...p, base: String(p.base).replace(/\/+$/, '') }));
 const CFG = {
-  maxTokens: num(E.AI_MAX_TOKENS, 8000),
+  maxTokens: num(E.AI_MAX_TOKENS, 16000),
   maxTokensFast: num(E.AI_MAX_TOKENS_FAST, 3000),
   temperature: E.AI_TEMPERATURE ? Number(E.AI_TEMPERATURE) : undefined,
   openaiTokensParam: E.AI_OPENAI_TOKENS_PARAM || 'max_tokens',
@@ -97,7 +97,7 @@ async function upstreamError(res) {
   let m = t; try { const j = JSON.parse(t); m = j.error?.message || j.error || j.message || t; } catch {}
   return `${res.status} ${String(m).slice(0, 300)}`;
 }
-async function* streamFrom(p, { system, messages, tier }, signal) {
+async function* streamFrom(p, { system, messages, tier, json }, signal) {
   const model = tier === 'fast' ? p.fast || p.model : p.model;
   const max = tier === 'fast' ? CFG.maxTokensFast : CFG.maxTokens;
   const msgs = messages.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content) }));
@@ -114,6 +114,7 @@ async function* streamFrom(p, { system, messages, tier }, signal) {
     }
   } else if (p.kind === 'google') {
     const body = { contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })), generationConfig: { maxOutputTokens: max } };
+    if (json) body.generationConfig.responseMimeType = 'application/json';// resposta sempre em JSON válido
     if (system) body.systemInstruction = { parts: [{ text: system }] };
     if (CFG.temperature !== undefined) body.generationConfig.temperature = CFG.temperature;
     // failsafe do Gemini: para cada modelo (principal + GEMINI_FALLBACK_MODELS) tenta cada chave
@@ -136,7 +137,8 @@ async function* streamFrom(p, { system, messages, tier }, signal) {
     if (!res) throw new Error(errs.join(' ; '));
     for await (const d of sseLines(res)) {
       let j; try { j = JSON.parse(d); } catch { continue; }
-      for (const part of j.candidates?.[0]?.content?.parts || []) if (part.text) yield part.text;
+      for (const part of j.candidates?.[0]?.content?.parts || []) if (part.text && !part.thought) yield part.text;
+      const fr = j.candidates?.[0]?.finishReason; if (fr && fr !== 'STOP') console.warn(`[ia] gemini terminou com ${fr}`);
     }
   } else {
     const body = { model, messages: [...(system ? [{ role: 'system', content: system }] : []), ...msgs], stream: true };
@@ -248,7 +250,7 @@ const server = http.createServer(async (req, res) => {
       const timer = setTimeout(() => ac.abort(), CFG.timeoutMs);
       res.on('close', () => { if (!res.writableEnded) ac.abort(); });
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
-      try { for await (const t of callAI({ system: b.system || '', messages: b.messages, tier: b.tier === 'fast' ? 'fast' : 'complex' }, ac.signal)) res.write(t); }
+      try { for await (const t of callAI({ system: b.system || '', messages: b.messages, tier: b.tier === 'fast' ? 'fast' : 'complex', json: !!b.json }, ac.signal)) res.write(t); }
       catch (e) { if (!res.destroyed) res.write('\u0000ERR:' + (e.name === 'AbortError' ? 'tempo esgotado' : e.message)); console.error('[ia]', e.message); }
       finally { clearTimeout(timer); res.end(); }
       return;
