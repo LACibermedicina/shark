@@ -47,7 +47,16 @@ O deploy segue o mesmo modelo do APPET:
 - **Porta:** escolhida sozinha na primeira instalação: a primeira livre a partir de 3200. Fica gravada em `/opt/shark/server/.env`, e o app escuta só em `127.0.0.1`.
 - **Proxy reverso:** nginx (ou Caddy, se for o que já roda na VPS) leva `shark.m3d.pro` para essa porta, com HTTPS do Let's Encrypt e streaming liberado.
 - **IA:** as credenciais são copiadas de `/opt/appet/server/.env` a cada deploy: `GEMINI_API_KEY`, `GEMINI_FALLBACK_MODELS`, `POLLINATIONS_*`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` e os modelos. A ordem do SHARK fica em `SHARK_AI_ORDER` (padrão: Gemini → Pollinations → Claude → OpenAI → Pollinations sem chave). Ao trocar uma chave no APPET, o próximo deploy do SHARK já usa a nova.
-- **Acesso:** protegido por usuário e senha (`SHARK_USER`/`SHARK_PASSWORD`). A senha é gerada na primeira instalação.
+- **Acesso:** protegido por usuário e senha. O usuário do `.env` (`SHARK_USER`/`SHARK_PASSWORD`, senha gerada na primeira instalação) é o administrador principal.
+- **Usuários:** administradores criam outros usuários no hub (ícone de escudo no dock) com três papéis: **Administrador** (tudo, inclusive usuários), **Editor** (cria, edita, exclui, usa a IA e exporta) e **Leitor** (só consulta e exporta). As senhas ficam em `data/users.json` com hash scrypt. Pela linha de comando na VPS:
+  ```bash
+  cd /opt/shark/server
+  node usuarios.js listar
+  node usuarios.js criar maria editor        # sem senha: gera e mostra uma
+  node usuarios.js senha maria               # nova senha
+  node usuarios.js papel maria leitor
+  node usuarios.js excluir maria
+  ```
 - **Backup:** diário dos projetos, às 03:45, em `/opt/shark/backups` (14 cópias).
 
 ### Publicar

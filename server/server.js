@@ -8,6 +8,7 @@ import { readFile, writeFile, readdir, unlink, mkdir, rename } from 'node:fs/pro
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lerLinks } from './ler-links.js';
+import { criarStore, ROLES } from './usuarios.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -187,12 +188,28 @@ async function body(req, limit = 4 * 1024 * 1024) {
 }
 const okId = id => /^[\w-]{1,80}$/.test(id);
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+// usuários: o do .env é o administrador principal; os demais ficam em data/users.json (senha em scrypt)
+const USERS = criarStore(path.join(path.dirname(CFG.dataDir), 'users.json'));
+const AUTHC = new Map();// cache curto das credenciais já conferidas (o navegador reenvia a cada pedido)
 function authorized(req) {
-  if (!CFG.pass) return true;
+  if (!CFG.pass) return { user: CFG.user, role: 'admin', main: true, aberto: true };
   const h = req.headers.authorization || '';
-  if (!h.startsWith('Basic ')) return false;
-  const [u, ...rest] = Buffer.from(h.slice(6), 'base64').toString('utf8').split(':');
-  return same(u, CFG.user) & same(rest.join(':'), CFG.pass);
+  if (!h.startsWith('Basic ')) return null;
+  const key = crypto.createHash('sha256').update(h).digest('hex'), c = AUTHC.get(key);
+  if (c && c.exp > Date.now()) return c.id;
+  const [u, ...rest] = Buffer.from(h.slice(6), 'base64').toString('utf8').split(':'), pw = rest.join(':');
+  let id = null;
+  if (same(u, CFG.user) & same(pw, CFG.pass)) id = { user: CFG.user, role: 'admin', main: true };
+  else { const x = USERS.verificar(u, pw); if (x) id = { user: x.user, name: x.name, role: x.role, main: false }; }
+  if (id) { AUTHC.set(key, { id, exp: Date.now() + 60e3 }); if (AUTHC.size > 500) AUTHC.clear(); }
+  return id;
+}
+// leitor: só consulta; editor: tudo menos usuários; admin: tudo
+function pode(id, req, p) {
+  if (id.role === 'admin') return true;
+  if (p.startsWith('/api/users')) return false;
+  if (id.role === 'editor') return true;
+  return req.method === 'GET' || req.method === 'HEAD';
 }
 
 await mkdir(CFG.dataDir, { recursive: true });
@@ -203,8 +220,22 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('referrer-policy', 'same-origin');
   try {
     if (p === '/api/health') return json(res, 200, { ok: true, app: 'shark', ia: PROVS.map(x => x.keys?.length > 1 ? `${x.name}×${x.keys.length}` : x.name), pronto: !problem(), protegido: !!CFG.pass });
-    if (!authorized(req)) { res.writeHead(401, { 'www-authenticate': 'Basic realm="Estudio de mercado", charset="UTF-8"', 'content-type': 'text/plain; charset=utf-8' }); return res.end('Acesso restrito.'); }
+    const me = authorized(req);
+    if (!me) { res.writeHead(401, { 'www-authenticate': 'Basic realm="Estudio de mercado", charset="UTF-8"', 'content-type': 'text/plain; charset=utf-8' }); return res.end('Acesso restrito.'); }
 
+    if (p.startsWith('/api/') && p !== '/api/me' && !pode(me, req, p)) return json(res, 403, { error: me.role === 'leitor' ? 'seu acesso é somente leitura' : 'só administradores podem fazer isso' });
+    if (p === '/api/me') return json(res, 200, { user: me.user, name: me.name || '', role: me.role, main: !!me.main, aberto: !!me.aberto, roles: ROLES });
+    if (p === '/api/users') {
+      if (req.method === 'GET') return json(res, 200, { principal: CFG.user, users: USERS.listar() });
+      if (req.method === 'POST') { const b = await body(req, 16 * 1024); const u = USERS.criar({ user: String(b.user || '').trim(), pass: b.pass, role: b.role, name: b.name }, CFG.user); console.log(`[usuarios] ${me.user} criou ${u.user} (${u.role})`); return json(res, 201, u); }
+    }
+    const mu = p.match(/^\/api\/users\/([^/]+)$/);
+    if (mu) {
+      const alvo = decodeURIComponent(mu[1]);
+      if (alvo.toLowerCase() === CFG.user.toLowerCase()) return json(res, 400, { error: 'o administrador principal é definido no .env do servidor' });
+      if (req.method === 'PATCH') { const b = await body(req, 16 * 1024); if (alvo.toLowerCase() === me.user.toLowerCase() && (b.role && b.role !== 'admin' || b.active === false)) return json(res, 400, { error: 'você não pode tirar o próprio acesso de administrador' }); const u = USERS.alterar(alvo, b); AUTHC.clear(); console.log(`[usuarios] ${me.user} alterou ${alvo}`); return json(res, 200, u); }
+      if (req.method === 'DELETE') { if (alvo.toLowerCase() === me.user.toLowerCase()) return json(res, 400, { error: 'você não pode excluir o próprio usuário' }); USERS.excluir(alvo); AUTHC.clear(); console.log(`[usuarios] ${me.user} excluiu ${alvo}`); return json(res, 200, { ok: true }); }
+    }
     if (p === '/api/config') {
       const pr = problem(), f = PROVS[0] || {};
       return json(res, 200, { provider: PROVS.map(x => x.keys?.length > 1 ? `${x.name} (${x.keys.length} chaves)` : x.name).join(' → ') || 'nenhum', model: f.model || '(não definido)', modelFast: f.fast || '(não definido)', base: f.base || '', hasKey: !!f.key, ready: !pr, problem: pr, dataDir: path.relative(ROOT, CFG.dataDir) || '.' });
@@ -266,8 +297,9 @@ const server = http.createServer(async (req, res) => {
     if (!data) { res.writeHead(404); return res.end('não encontrado'); }
     res.writeHead(200, { 'content-type': MIME[path.extname(fp)] || 'application/octet-stream', 'cache-control': 'no-cache' }); res.end(data);
   } catch (e) {
-    console.error(e);
-    if (!res.headersSent) json(res, e.code === 413 ? 413 : 500, { error: e.message }); else res.end();
+    const st = [400, 404, 409, 413].includes(e.code) ? e.code : 500;
+    if (st === 500) console.error(e);
+    if (!res.headersSent) json(res, st, { error: e.message }); else res.end();
   }
 });
 server.listen(CFG.port, CFG.host, () => {
