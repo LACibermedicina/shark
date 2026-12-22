@@ -837,6 +837,12 @@ select.gsel{border:1px solid var(--line);border-radius:9px;min-height:30px;backg
 @media(max-width:900px){.uh{display:none}.ur,.unew{grid-template-columns:1fr 1fr}.ua{grid-column:1/-1}}
 /* leitor: só consulta */
 body.ro .spot,body.ro .spf,body.ro .dhint,body.ro #addBtn,body.ro .bdx,body.ro .mdock [data-dk=spot],body.ro .mdock [data-dk=import],body.ro .mdock [data-dk=settings],body.ro .wact [data-dk=del],body.ro .wact [data-dk=edit],body.ro .wact [data-dk=enrich],body.ro .wact .gsel,body.ro .wact [data-dk=ungroup],body.ro .pfa,body.ro .x[data-dk=rm],body.ro [data-dk=analyze],body.ro .ql .gsel,body.ro .pit [data-gen],body.ro .pit [data-sv]{display:none!important}
+
+.pfc.aut{border-color:#9fd6c3}.pfc.man{border-color:#f2a65a}
+.pfbusy{display:inline-flex;gap:5px;align-items:center;font-size:11px;color:var(--b4);font-weight:600}.pfbusy svg{width:13px;height:13px;animation:spin 1.2s linear infinite;fill:none;stroke:currentColor;stroke-width:2}
+.pfsd>div{width:min(620px,calc(100vw - 24px));display:grid;gap:10px}.pfsd h3{margin:0}
+.pfl{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}.pfl textarea{border:1px solid var(--line);border-radius:9px;padding:6px 9px;font:inherit;font-size:13px;color:var(--ink);font-weight:400;resize:vertical}
+.pfl button{justify-self:start;min-height:28px;font-size:12px}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
@@ -846,7 +852,7 @@ body.ro .spot,body.ro .spf,body.ro .dhint,body.ro #addBtn,body.ro .bdx,body.ro .
 
 <script>
 {
-const VERSION='0.9.0-alpha';
+const VERSION='0.9.1-alpha';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1943,6 +1949,8 @@ function deskAct(act,el){
  if(act=='users')return usersDlg();
  if(act=='del')return delDlg(r);
  if(act=='pfedit')return pfEditDlg(r);
+ if(act=='pfsrc')return pfSrcDlg(r);
+ if(act=='pfauto')return autoProfile(r,{},false);
  if(act=='dcat'){S.dcat=el.dataset.c;renderWin();return}
 }
 /* ---------- janela de detalhe (uma tela, cards com gráficos) ---------- */
@@ -2002,6 +2010,7 @@ function renderWin(){
  $('#win').innerHTML=`<div class="wbar"><div class="tl3"><button class="r" data-dk="close" data-hc="close" aria-label="${esc(d.back)}"></button><button class="y" data-dk="min" data-hc="min" aria-label="${esc(d.desk)}"></button><button class="g" data-dk="max" data-hc="max" aria-label="Zoom"></button></div><div class="wt">${k=='g'?`<input class="gname" data-gid="${esc(o.id)}" value="${esc(o.name)}" aria-label="${esc(d.rename)}" maxlength="60">`:`<h2>${esc(nameOf(r))}</h2>`}</div><div class="wact">${acts}</div></div><nav class="bc" aria-label="breadcrumb">${bc}</nav><div class="wgrid ${k=='g'?'g3':''}" data-ctx="${esc(r)}">${k=='p'?winP(o):k=='c'?winC(o):winG(o)}</div>`;
  const b=$('#win .bc .cur');if(b)b.scrollIntoView({block:'nearest',inline:'end'});
  requestAnimationFrame(drawCharts);
+ if(k!='g')maybeAutoProfile(r);
 }
 function drawCharts(){$$('#win .cv[data-ch]').forEach(el=>{const r=el.getBoundingClientRect();if(r.width<30||r.height<30)return;const f=CH[el.dataset.ch];try{if(f)el.innerHTML=f(Math.floor(r.width),Math.floor(r.height),WD[el.dataset.k])}catch(e){el.innerHTML=''}})}
 /* ---------- gráficos SVG ---------- */
@@ -2131,7 +2140,7 @@ function analysisPrompt(a,kind,webTxt){
  return `Você é analista de dados e de investimentos de um grupo que se prepara para IPO. Faça uma ANÁLISE AUTODESCRITIVA: leia TODAS as fontes abaixo (texto do usuário, sites, documentos, pesquisa na web, dados já conhecidos e referências do portfólio) e extraia o MÁXIMO de dados úteis, explícitos e implícitos. Deduções razoáveis entram com origem "inferido"; números essenciais ausentes entram estimados com origem "estimado" e confiança baixa. Quando as fontes permitirem, traga de 20 a 60 dados.
 Para cada dado: campo (use "nota" para tudo que não for um dos campos fixos, com um rótulo curto e claro), categoria, valor, alvos (a quem pertence: "empresa" = a organização, com caixa, queima, equipe e setor; "projeto" = iniciativa em execução ou planejada, com orçamento, datas, ROI e risco; "ideia" = oportunidade ainda não executada; um dado pode valer para mais de um, como setor e região), origem, fonte (nome do site, documento ou referência de onde veio) e confiança de 0 a 1. ${hint}
 REFERÊNCIAS: identifique cada referência (site, documento, projeto ou empresa do portfólio, marca ou empresa citada) e extraia dela o máximo de informação; se um site ou documento tiver itens descritivos (produtos, serviços, módulos, planos, funcionalidades), trate esse conteúdo como a descrição do projeto ou das ideias. PRIORIDADE: ${refOnly?'a entrada do usuário é só referência: tome a(s) referência(s) como base da descrição (base "referencia").':'o usuário escreveu uma descrição: ela tem prioridade (base "descricao" ou "mista"); use as referências para validar e completar, registre em "validacao" o que confirma e o que diverge, e nos dados mantenha o valor do usuário, a menos que a referência prove erro evidente.'} Unifique tudo num único perfil coerente.
-Regras: um dado "nome" para cada entidade identificada; dinheiro em milhões de reais; datas AAAA-MM; pilar 1 ${T.en.pillars[1]}, 2 ${T.en.pillars[2]}, 3 ${T.en.pillars[3]}, 4 ${T.en.pillars[4]}; risco, prontidao e conformidade de 0 a 100; risco_regulatorio 0, 1 ou 2. Não invente fontes. Em "perfis", escreva para CADA entidade identificada (empresa, projeto e/ou ideia; omita as que não existem) um perfil básico completo que una todas as fontes: resumo de 4 a 6 frases (o que é, o que oferece, para quem, onde, estágio e números-chave), escopo, objetivo (com número e prazo quando possível), missão, visão, proposta de valor, público-alvo, modelo de negócio, diferenciais e estágio; quando algo não estiver explícito, deduza de forma coerente com as fontes. Em "fontes_resumo", diga em 2-3 frases o que cada fonte (site, documento, pesquisa, referência) informou. Em "entendimento", descreva o que você entendeu: quem é, o que faz, para quem, estágio, números-chave e lacunas. Em "perguntas", até 6 perguntas objetivas que mais melhorariam a análise. Monte um estudo de mercado enxuto e liste em "faltando" o que confirmar e como obter. Escreva os textos em ${LNAME[S.lang]}. Hoje é ${mStr(Math.floor(TODAY))}. Responda SOMENTE com JSON válido:
+Regras: um dado "nome" para cada entidade identificada; dinheiro em milhões de reais; datas AAAA-MM; pilar 1 ${T.en.pillars[1]}, 2 ${T.en.pillars[2]}, 3 ${T.en.pillars[3]}, 4 ${T.en.pillars[4]}; risco, prontidao e conformidade de 0 a 100; risco_regulatorio 0, 1 ou 2. Não invente fontes. Em "perfis", escreva para CADA entidade identificada (empresa, projeto e/ou ideia; omita as que não existem) um perfil básico COMPLETO, com os 10 campos obrigatoriamente preenchidos, que una todas as fontes: resumo de 4 a 6 frases (o que é, o que oferece, para quem, onde, estágio e números-chave), escopo, objetivo (com número e prazo quando possível), missão, visão, proposta de valor, público-alvo, modelo de negócio, diferenciais e estágio; quando algo não estiver explícito, deduza de forma coerente com as fontes e nunca deixe campo vazio; o estágio é um de: Ideia, Protótipo/MVP, Piloto, Primeiras vendas, Tração ou Escala. Em "fontes_resumo", diga em 2-3 frases o que cada fonte (site, documento, pesquisa, referência) informou. Em "entendimento", descreva o que você entendeu: quem é, o que faz, para quem, estágio, números-chave e lacunas. Em "perguntas", até 6 perguntas objetivas que mais melhorariam a análise. Monte um estudo de mercado enxuto e liste em "faltando" o que confirmar e como obter. Escreva os textos em ${LNAME[S.lang]}. Hoje é ${mStr(Math.floor(TODAY))}. Responda SOMENTE com JSON válido:
 ${SCHEMA}
 
 ## TEXTO DO USUÁRIO
@@ -2414,7 +2423,7 @@ function glCtx(term,ref){
  const G=gl(),C={...GL.en.c,...G.c},o=ref&&RF(ref),k=ref&&ref[0];let imp='',sug='';
  const P=k=='p'&&o?calc(o):null,Cs=k=='c'&&o?coStats(o):null,M=k=='g'&&o?groupModel(o):null;
  if(term.startsWith('cat:')){const c=term.slice(4),n=o?(o.facts||[]).filter(f=>(f.categoria||CAT0[f.campo])==c).length:-1;return{title:(smc().cat||{})[c]||c,what:(G.cat||GL.en.cat)[c]||'',fn:(G.t||GL.en.t).cat[2],imp:n<0?'':n?fill(C.nfacts,{n}):C.none,sug:n<0?'':n?C.sCatOk:C.sCatNone}}
- if(term.startsWith('pf:')){const f=term.slice(3),q=pfl();if(f=='src'){const L=(o&&o.srcSum)||[];return{title:q.srcT,what:'',fn:'',imp:L.map(s=>`${s.fonte?s.fonte+': ':''}${s.resumo}`).join(' · ').slice(0,700),sug:''}}const P=o?pfOf(o):{};return{title:q[f]||f,what:q.def[f]||'',fn:'',imp:o?String(P[f]||'').slice(0,600):'',sug:o&&!P[f]?q.emptyS:''}}
+ if(term.startsWith('pf:')){const f=term.slice(3),q=pfl();if(f=='src'){const L=(o&&o.srcSum)||[];return{title:q.srcT,what:'',fn:'',imp:L.map(s=>`${s.fonte?s.fonte+': ':''}${s.resumo}`).join(' · ').slice(0,700),sug:''}}const P=o?pfOf(o):{};const tag=o&&((o.profile||{}).manual||[]).includes(f)?pf2().manTag:o&&((o.profile||{}).auto||[]).includes(f)?pf2().autoTag:'';return{title:q[f]||f+(tag?'':''),what:q.def[f]||'',fn:tag,imp:o?String(P[f]||'').slice(0,600):'',sug:o&&!P[f]?q.emptyS:''}}
  if(term.startsWith('ref:'))term='ref';
  const roi=P?P.roiS:Cs?Cs.roi:M?M.roi:null,risk=P?P.riskS:M?M.risk:null,ready=P?P.readyS:Cs?Cs.ready:M?M.ready:null;
  if(term=='roi'&&roi!=null){const m=portfolioAvg(p=>p.roiS);imp=fill(roi>=m?C.above:C.below,{v:fmt(roi,0)+'%',m:fmt(m,0)+'%'});sug=roi<15?C.sRoiLow:roi>=30?C.sRoiHigh:C.sRoiMid}
@@ -2615,9 +2624,10 @@ const pfl=()=>({...PFL.en,...(PFL[S.lang]||{}),def:{...PFL.en.def,...((PFL[S.lan
 const pfOf=o=>{const P={...(o.profile||{})};if(!P.resumo)P.resumo=(o.sum!=null?tx(o,'sum'):o.desc)||'';return P};
 const PFSCHEMA=`"perfis":{"empresa":{"resumo":"4-6 frases","escopo":"","objetivo":"","missao":"","visao":"","proposta_valor":"","publico":"","modelo_negocio":"","diferenciais":"","estagio":""},"projeto":{},"ideia":{}},"fontes_resumo":[{"fonte":"","resumo":"2-3 frases do que essa fonte informa"}],`;
 function cleanProfile(x){const o={};if(!x||typeof x!='object')return o;for(const k of ['resumo',...PFK]){const v=x[k];if(v!=null&&String(v).trim())o[k]=String(v).trim().slice(0,k=='resumo'?1500:500)}return o}
-function setProfile(o,k,prof,src){
+function setProfile(o,k,prof,src,opt={}){
  const P=cleanProfile(prof);if(!Object.keys(P).length&&!(src||[]).length)return;
- o.profile={...(o.profile||{}),...P};
+ const old=o.profile||{},man=old.manual||[];for(const f of Object.keys(P))if(man.includes(f)&&old[f])delete P[f];
+ o.profile={...old,...P,manual:man,auto:[...new Set([...(old.auto||[]).filter(f=>!man.includes(f)),...Object.keys(P)])],at:Date.now()};
  if((src||[]).length)o.srcSum=src.filter(s=>s&&s.resumo).map(s=>({fonte:String(s.fonte||''),resumo:String(s.resumo)})).slice(0,10);
  if(P.resumo){if(k=='empresa'){if(!o.desc||P.resumo.length>String(o.desc).length)o.desc=P.resumo}else if(!o.sum||P.resumo.length>String(o.sum).length){o.sum=P.resumo;if(o.tr)Object.values(o.tr).forEach(t0=>{if(t0)delete t0.sum})}}
 }
@@ -2625,14 +2635,14 @@ function setProfile(o,k,prof,src){
 function pfStrip(o,r){
  const q=pfl(),P=pfOf(o),has=PFK.some(k=>P[k]),src=o.srcSum||[];
  return `<div class="wc s12 pfs"><div class="pfr"><h3>${ic('target')}${esc(q.title)}${src.length?`<span class="hv" data-gl="pf:src">${esc(q.srcT)} · ${src.length}</span>`:''}</h3><p data-gl="pf:resumo">${esc(P.resumo||'—')}</p>${o.pitch&&o.pitch.one_liner?`<p class="pol" data-dk="pitch" role="button">“${esc(o.pitch.one_liner)}”</p>`:''}</div>
- <div class="pfg">${PFK.filter(k=>P[k]).map(k=>`<div class="pfc" data-gl="pf:${k}"><span>${esc(q[k])}</span><b>${esc(P[k])}</b></div>`).join('')}${PFK.some(k=>!P[k])?`<button type="button" class="pfc pfm" data-dk="pfedit" title="${esc(PFK.filter(k=>!P[k]).map(k=>q[k]).join(', '))}"><span>+ ${PFK.filter(k=>!P[k]).length}</span><b>${esc(PFK.filter(k=>!P[k]).map(k=>q[k]).join(', '))}</b></button>`:''}</div>
- <div class="pfa"><button data-dk="pfedit">${ic('edit')}${esc(q.edit)}</button>${has?'':`<button class="pri" data-dk="enrich">${ic('spark')}${esc(q.gen)}</button>`}</div></div>`;
+ <div class="pfg">${PFK.filter(k=>P[k]).map(k=>`<div class="pfc ${((o.profile||{}).manual||[]).includes(k)?'man':((o.profile||{}).auto||[]).includes(k)?'aut':''}" data-gl="pf:${k}"><span>${esc(q[k])}</span><b>${esc(P[k])}</b></div>`).join('')}${PFK.some(k=>!P[k])?`<button type="button" class="pfc pfm" data-dk="pfedit" title="${esc(PFK.filter(k=>!P[k]).map(k=>q[k]).join(', '))}"><span>+ ${PFK.filter(k=>!P[k]).length}</span><b>${esc(PFK.filter(k=>!P[k]).map(k=>q[k]).join(', '))}</b></button>`:''}</div>
+ <div class="pfa">${PFBUSY.has(r)?`<span class="pfbusy">${ic('spark')}${esc(pf2().auto)}</span>`:''}<button data-dk="pfsrc" data-hc="pfsrc">${ic('globe')}${esc(pf2().src)}</button><button data-dk="pfedit">${ic('edit')}${esc(q.edit)}</button>${has||PFBUSY.has(r)?'':`<button class="pri" data-dk="pfauto">${ic('spark')}${esc(q.gen)}</button>`}</div></div>`;
 }
 function pfEditDlg(r){
  const o=RF(r),q=pfl(),P=pfOf(o),box=document.createElement('div');box.className='dlg pvw pfe';
  box.innerHTML=`<div><h3>${esc(q.edit)} · ${esc(nameOf(r))}</h3><div class="pvb"><div class="fm" style="grid-template-columns:1fr 1fr">${['resumo',...PFK].map(k=>`<label class="${k=='resumo'||k=='escopo'||k=='objetivo'?'full':''}" title="${esc(q.def[k])}">${esc(q[k])}<textarea data-pf="${k}" rows="${k=='resumo'?5:2}">${esc(P[k]||'')}</textarea></label>`).join('')}</div></div><div class="pvf"><button data-x>${esc(dk().cancel)}</button><button class="pri" data-ok>${ic('check')}${esc(q.save)}</button></div></div>`;
  document.body.append(box);
- box.addEventListener('click',e=>{if(e.target===box||e.target.closest('[data-x]')){box.remove();return}if(e.target.closest('[data-ok]')){const x={};box.querySelectorAll('[data-pf]').forEach(t0=>x[t0.dataset.pf]=t0.value);o.profile=cleanProfile(x);
+ box.addEventListener('click',e=>{if(e.target===box||e.target.closest('[data-x]')){box.remove();return}if(e.target.closest('[data-ok]')){const x={};box.querySelectorAll('[data-pf]').forEach(t0=>x[t0.dataset.pf]=t0.value);const old=o.profile||{},ch=['resumo',...PFK].filter(f=>String(x[f]||'').trim()!=String((f=='resumo'?P.resumo:old[f])||'').trim());o.profile={...cleanProfile(x),manual:[...new Set([...(old.manual||[]),...ch])].filter(f=>String(x[f]||'').trim()),auto:(old.auto||[]).filter(f=>!ch.includes(f)),at:Date.now()};
   if(r[0]=='c')o.desc=o.profile.resumo||o.desc;else{o.sum=o.profile.resumo||o.sum;if(o.tr)Object.values(o.tr).forEach(t0=>{if(t0)delete t0.sum})}persist();box.remove();renderAll();translateAll()}});
 }
 /* exclusão */
@@ -2753,6 +2763,68 @@ async function usersDlg(){
  box.addEventListener('change',async e=>{const row=e.target.closest('[data-u]'),f=e.target.dataset.f;if(!row||!f)return;const v=f=='active'?e.target.checked:e.target.value;try{await usApi('users/'+encodeURIComponent(row.dataset.u),'PATCH',{[f]:v});toast(q.saved);if(f!='name')load()}catch(err){toast(fill(q.err,{x:err.message}));load()}});
  box.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),pass=String(f.get('pass')||'').trim()||genPass(),user=String(f.get('user')).trim();
   try{await usApi('users','POST',{user,name:f.get('name'),role:f.get('role'),pass});shown={msg:fill(q.created,{x:user}),pass};await load()}catch(err){toast(fill(q.err,{x:err.message}))}});
+}
+
+/* ---------- perfil básico automático a partir das fontes do item (links, arquivos, dados já extraídos) ---------- */
+const PF2={
+pt:{auto:'Definindo o perfil a partir das fontes…',done:'Perfil de {x} definido a partir das fontes',fail:'Não foi possível definir o perfil agora',src:'Fontes do perfil',srcT:'Fontes para o perfil de {x}',links:'Links (um por linha)',files:'Arquivos',add:'Anexar arquivos',run:'Avaliar e definir perfil',hint:'O SHARK lê os links e arquivos, junta com o que já sabe do item e preenche resumo, escopo, objetivo, missão, visão, proposta de valor, público-alvo, modelo de negócio, diferenciais e estágio. Campos que você editou à mão são mantidos.',autoTag:'definido pelas fontes',manTag:'editado por você',hc:['Fontes do perfil','Envie links ou arquivos deste item para avaliar e definir automaticamente o perfil básico.']},
+en:{auto:'Defining the profile from the sources…',done:'Profile of {x} defined from the sources',fail:'Could not define the profile right now',src:'Profile sources',srcT:'Sources for the profile of {x}',links:'Links (one per line)',files:'Files',add:'Attach files',run:'Evaluate and define profile',hint:'SHARK reads the links and files, combines them with what it already knows about the item and fills summary, scope, objective, mission, vision, value proposition, audience, business model, differentiators and stage. Fields you edited by hand are kept.',autoTag:'defined from sources',manTag:'edited by you',hc:['Profile sources','Send links or files for this item to evaluate and define the basic profile automatically.']},
+es:{auto:'Definiendo el perfil a partir de las fuentes…',done:'Perfil de {x} definido a partir de las fuentes',fail:'No fue posible definir el perfil ahora',src:'Fuentes del perfil',srcT:'Fuentes para el perfil de {x}',links:'Enlaces (uno por línea)',files:'Archivos',add:'Adjuntar archivos',run:'Evaluar y definir perfil',hint:'SHARK lee los enlaces y archivos, los une con lo que ya sabe del ítem y completa resumen, alcance, objetivo, misión, visión, propuesta de valor, público, modelo de negocio, diferenciales y etapa. Los campos que editaste a mano se mantienen.',autoTag:'definido por las fuentes',manTag:'editado por ti',hc:['Fuentes del perfil','Envía enlaces o archivos de este ítem para evaluar y definir automáticamente el perfil básico.']},
+zh:{auto:'正在根据来源确定概况…',done:'已根据来源确定 {x} 的概况',fail:'暂时无法确定概况',src:'概况来源',srcT:'{x} 的概况来源',links:'链接（每行一个）',files:'文件',add:'附加文件',run:'评估并确定概况',hint:'SHARK 会读取链接和文件，结合已有信息，填写摘要、范围、目标、使命、愿景、价值主张、目标人群、商业模式、差异化优势和阶段。你手动编辑的字段会保留。',autoTag:'由来源确定',manTag:'由你编辑',hc:['概况来源','发送此条目的链接或文件，自动评估并确定基本概况。']},
+hi:{auto:'स्रोतों से प्रोफ़ाइल तय हो रही है…',done:'{x} की प्रोफ़ाइल स्रोतों से तय हुई',fail:'अभी प्रोफ़ाइल तय नहीं हो सकी',src:'प्रोफ़ाइल के स्रोत',srcT:'{x} की प्रोफ़ाइल के स्रोत',links:'लिंक (हर पंक्ति में एक)',files:'फ़ाइलें',add:'फ़ाइलें जोड़ें',run:'मूल्यांकन कर प्रोफ़ाइल तय करें',hint:'SHARK लिंक और फ़ाइलें पढ़कर, आइटम की मौजूदा जानकारी के साथ सारांश, दायरा, उद्देश्य, मिशन, विज़न, मूल्य प्रस्ताव, लक्षित वर्ग, व्यवसाय मॉडल, विशेषताएँ और चरण भरता है। आपके हाथ से बदले फ़ील्ड बने रहते हैं।',autoTag:'स्रोतों से तय',manTag:'आपने संपादित किया',hc:['प्रोफ़ाइल के स्रोत','इस आइटम के लिंक या फ़ाइलें भेजें ताकि मूल प्रोफ़ाइल अपने आप तय हो।']},
+it:{auto:'Definizione del profilo dalle fonti…',done:'Profilo di {x} definito dalle fonti',fail:'Impossibile definire il profilo ora',src:'Fonti del profilo',srcT:'Fonti per il profilo di {x}',links:'Link (uno per riga)',files:'File',add:'Allega file',run:'Valuta e definisci profilo',hint:'SHARK legge link e file, li unisce a quanto già sa dell’elemento e compila sintesi, ambito, obiettivo, missione, visione, proposta di valore, pubblico, modello di business, elementi distintivi e fase. I campi modificati a mano restano.',autoTag:'definito dalle fonti',manTag:'modificato da te',hc:['Fonti del profilo','Invia link o file di questo elemento per valutare e definire automaticamente il profilo di base.']}};
+const pf2=()=>({...PF2.en,...(PF2[S.lang]||{})});
+for(const l in PF2)Object.assign(HC[l]=HC[l]||{},{pfsrc:PF2[l].hc});
+const pfMissing=o=>{const P=o.profile||{};return ['resumo',...PFK].filter(k=>!P[k])};
+const hasSources=o=>!!((o.src&&((o.src.urls||[]).length||o.src.txt))||(o.facts||[]).length||(o.notes||[]).length||(o.sum&&String(o.sum).length>60)||(o.desc&&String(o.desc).length>60));
+const PFBUSY=new Set();
+async function autoProfile(r,extra={},silent=false){
+ const o=RF(r);if(!o||r[0]=='g'||PFBUSY.has(r))return;if(document.body.classList.contains('ro'))return;
+ await aiReady;if(!AI)return;PFBUSY.add(r);if(S.page=='win')renderWin();
+ const q=pf2(),isP=r[0]=='p',k=isP?(o.kind=='idea'?'ideia':'projeto'):'empresa',co=isP?coOf(o.companyId):null;
+ try{
+  const urls=[...new Set([...(extra.urls||[]),...((o.src&&o.src.urls)||[])])].slice(0,5);
+  let pages=[];if(urls.length&&ST.kind=='server'){try{const rr=await fetch('api/ler-links',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({urls,seguir:true})});if(rr.ok)pages=((await rr.json()).paginas||[]).filter(p=>!p.erro&&p.texto)}catch(e){}}
+  let web='';if(!pages.length&&urls.length&&S.webOk){try{const x=await askAI(`Pesquise na web e descreva em até 12 frases o que estes sites oferecem (produtos, serviços, público, modelo, números públicos). Responda em ${LNAME[S.lang]}.\n${urls.join('\n')}`,{web:true,tier:'default'});web=String(x).slice(0,5000)}catch(e){}}
+  const known=isP?{tipo:k,nome:tx(o,'name'),empresa:co?co.name:'',setor:o.sector||'',regiao:o.region||'',resumo:tx(o,'sum'),tese:tx(o,'th'),orcamento_mi:o.budget,inicio:o.start,fim:o.end,roi:o.roi,riscos:(o.rk||[]).map(x=>x.x),marcos:(o.ms||[]).map(m=>m.d+' '+m.x),mercado:o.study||null}:{tipo:'empresa',nome:o.name,setor:o.sector||'',regiao:o.region||'',descricao:o.desc||'',caixa_mi:o.cash,projetos:D.projects.filter(p=>p.companyId==o.id).map(p=>tx(p,'name')+': '+(tx(p,'sum')||'').slice(0,200))};
+  const facts=(o.facts||[]).slice(0,80).map(f=>`- [${f.categoria||CAT0[f.campo]}] ${f.rotulo||f.campo}: ${f.valor}`).join('\n');
+  const keep=(o.profile&&o.profile.manual||[]).filter(f=>(o.profile||{})[f]).map(f=>`${f}: ${o.profile[f]}`).join('\n');
+  const docs=(extra.docs||[]).filter(d=>d.text).map(d=>`### DOCUMENTO: ${d.name}\n${d.text.slice(0,Math.floor(20000/Math.max(1,extra.docs.length)))}`).join('\n\n');
+  const site=pages.map(p=>`### SITE: ${p.titulo||p.url} (${p.url})\n${p.descricao||''}\n${String(p.texto).slice(0,5000)}`).join('\n\n').slice(0,18000);
+  const ents=[k,...(isP&&co?['empresa']:[])];
+  const prompt=`Você é analista de negócios. Avalie TODAS as fontes abaixo e defina o PERFIL BÁSICO COMPLETO de: ${ents.map(e=>e=='empresa'&&isP?`empresa "${co.name}"`:`${e} "${nameOf(r)}"`).join(' e ')}. Preencha OBRIGATORIAMENTE os 10 campos de cada um: resumo (4 a 6 frases unindo todas as fontes: o que é, o que oferece, para quem, onde, estágio e números-chave), escopo (o que entra e o que fica fora), objetivo (resultado concreto, com número e prazo quando possível), missão, visão, proposta de valor, público-alvo, modelo de negócio, diferenciais e estágio (Ideia, Protótipo/MVP, Piloto, Primeiras vendas, Tração ou Escala). Se um site ou documento tiver itens descritivos (produtos, serviços, módulos), trate-os como a descrição do item. Quando algo não estiver explícito, deduza de forma coerente com as fontes; nunca deixe campo vazio. Mantenha o sentido dos campos já definidos pelo usuário. Diga em "fontes_resumo" o que cada fonte informou. Escreva em ${LNAME[S.lang]}. Responda SOMENTE com JSON válido:
+{"perfis":{${ents.map(e=>`"${e}":{"resumo":"","escopo":"","objetivo":"","missao":"","visao":"","proposta_valor":"","publico":"","modelo_negocio":"","diferenciais":"","estagio":""}`).join(',')}},"fontes_resumo":[{"fonte":"","resumo":""}]}
+
+## DADOS DO ITEM
+${JSON.stringify(known)}${facts?`\n\n## DADOS JÁ EXTRAÍDOS\n${facts}`:''}${keep?`\n\n## CAMPOS DEFINIDOS PELO USUÁRIO (mantenha)\n${keep}`:''}${o.src&&o.src.txt?`\n\n## TEXTO ORIGINAL\n${String(o.src.txt).slice(0,3000)}`:''}${site?`\n\n## SITES\n${site}`:''}${web?`\n\n## PESQUISA NA WEB\n${web}`:''}${docs?`\n\n## DOCUMENTOS\n${docs}`:''}`;
+  const x=await askAI(prompt,{tier:'default'}),j=jsonLoose(x)||JSON.parse(String(x).match(/\{[\s\S]*\}/)[0]);
+  const P=(j&&j.perfis)||{};
+  setProfile(o,k,P[k],j.fontes_resumo,{auto:true});
+  if(co&&P.empresa)setProfile(co,'empresa',P.empresa,null,{auto:true});
+  if(extra.urls&&extra.urls.length||extra.docs&&extra.docs.length){const sr=o.src||{};o.src={...sr,urls:[...new Set([...(sr.urls||[]),...(extra.urls||[])])],docs:[...new Set([...(sr.docs||[]),...(extra.docs||[]).map(d=>d.name)])]}}
+  persist();if(!silent||extra.urls||extra.docs)toast(fill(q.done,{x:nameOf(r)}));translateAll();
+ }catch(e){if(!silent)toast(q.fail)}
+ finally{PFBUSY.delete(r);if(S.page=='win')renderWin();else if(S.page=='desk')placeQL()}
+}
+// ao abrir um item com fontes e perfil incompleto, completa sozinho (uma vez por sessão)
+const PFTRIED=new Set();
+function maybeAutoProfile(r){const o=RF(r);if(!o||r[0]=='g'||PFTRIED.has(r)||!hasSources(o)||!pfMissing(o).length||document.body.classList.contains('ro'))return;PFTRIED.add(r);setTimeout(()=>autoProfile(r,{},true),400)}
+function pfSrcDlg(r){
+ const q=pf2(),o=RF(r),box=document.createElement('div');box.className='dlg pvw pfsd';let docs=[];
+ const draw=()=>{box.innerHTML=`<div><h3>${esc(fill(q.srcT,{x:nameOf(r)}))}</h3><p class="note" style="text-align:start;margin:0">${esc(q.hint)}</p>
+  <label class="pfl">${esc(q.links)}<textarea id="pfLinks" rows="3" placeholder="https://">${esc(((o.src&&o.src.urls)||[]).join('\n'))}</textarea></label>
+  <div class="pfl">${esc(q.files)} <button type="button" data-af>${ic('import')}${esc(q.add)}</button><input type="file" id="pfFile" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.csv,.tsv,.txt,.md,.json,.html,.htm,.xml"><div class="spf" style="justify-content:flex-start">${docs.map((f,i)=>`<span class="fch ${f.err?'err':f.text==null?'ld':''}">${ic('import')}<b>${esc(f.name)}</b><small>${f.err?esc(smc().docFail):f.text==null?esc(smc().docReading):(f.text.length<1000?f.text.length+' c':fmt(f.text.length/1000,0)+'k')}</small><button type="button" data-rf="${i}">${ic('x')}</button></span>`).join('')}</div></div>
+  <div class="pvf"><button data-x>${esc(dk().cancel)}</button><button class="pri" data-run>${ic('spark')}${esc(q.run)}</button></div></div>`};
+ draw();document.body.append(box);
+ box.addEventListener('change',async e=>{if(e.target.id!='pfFile')return;const links=$('#pfLinks').value;for(const file of [...e.target.files].slice(0,6)){const f={name:file.name,text:null};docs.push(f);draw();$('#pfLinks').value=links;try{f.text=String(await docText(file)).replace(/[ \t]+/g,' ').trim().slice(0,60000)}catch(err){f.err=1;f.text=''}draw();$('#pfLinks').value=links}});
+ box.addEventListener('click',e=>{
+  if(e.target===box||e.target.closest('[data-x]')){box.remove();return}
+  if(e.target.closest('[data-af]')){box.querySelector('#pfFile').click();return}
+  const rf=e.target.closest('[data-rf]');if(rf){const links=$('#pfLinks').value;docs.splice(+rf.dataset.rf,1);draw();$('#pfLinks').value=links;return}
+  if(e.target.closest('[data-run]')){if(docs.some(d=>d.text==null)){toast(smc().docReading);return}
+   const urls=[...new Set(($('#pfLinks').value.match(/https?:\/\/[^\s]+|\bwww\.[^\s]+|\b[a-z0-9-]+\.(?:com|com\.br|io|ai|app|org|net|pro|co|br)(?:\/\S*)?/gi)||[]).map(u=>/^https?:/i.test(u)?u:'https://'+u))];
+   box.remove();toast(q.auto);autoProfile(r,{urls,docs:docs.filter(d=>d.text)},false)}
+ });
 }
 
 /* ---------- análise final do grupo por IA ---------- */
