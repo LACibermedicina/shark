@@ -197,7 +197,8 @@ const AUTH = criarAuth({ dataDir: CFG.dataDir, users: USERS, principal: () => CF
 const AUTHC = new Map();// cache curto das credenciais já conferidas (o navegador reenvia a cada pedido)
 function verificarSenha(u, pw) {
   if (CFG.pass && same(u, CFG.user) & same(pw, CFG.pass)) return { user: CFG.user, role: 'admin', main: true };
-  const x = USERS.verificar(u, pw); return x ? { user: x.user, name: x.name, role: x.role, email: x.email, main: false } : null;
+  const pe = String(u).includes('@') ? USERS.acharEmail(u) : null;// aceita o e-mail no lugar do usuário
+  const x = USERS.verificar(pe ? pe.user : u, pw); return x ? { user: x.user, name: x.name, role: x.role, email: x.email, main: false } : null;
 }
 function authorized(req) {
   if (!CFG.pass) return { user: CFG.user, role: 'admin', main: true, aberto: true };

@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { smtpConfigurado, enviarEmail } from './smtp.js';
 
 const E = process.env;
 const b64u = b => Buffer.from(b).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
@@ -25,8 +26,29 @@ export function criarAuth({ dataDir, users, principal }) {
   const google = () => E.GOOGLE_CLIENT_ID && E.GOOGLE_CLIENT_SECRET ? { id: E.GOOGLE_CLIENT_ID, secret: E.GOOGLE_CLIENT_SECRET } : null;
   const appleKey = () => { if (E.APPLE_PRIVATE_KEY) return E.APPLE_PRIVATE_KEY.replace(/\\n/g, '\n'); if (E.APPLE_PRIVATE_KEY_FILE && existsSync(E.APPLE_PRIVATE_KEY_FILE)) return readFileSync(E.APPLE_PRIVATE_KEY_FILE, 'utf8'); return ''; };
   const apple = () => E.APPLE_SERVICES_ID && E.APPLE_TEAM_ID && E.APPLE_KEY_ID && appleKey() ? { id: E.APPLE_SERVICES_ID, team: E.APPLE_TEAM_ID, kid: E.APPLE_KEY_ID, key: appleKey() } : null;
-  const opcoes = () => ({ google: !!google(), apple: !!apple(), senha: true });
-  const ativo = () => !!(google() || apple());
+  const microsoft = () => E.MICROSOFT_CLIENT_ID && E.MICROSOFT_CLIENT_SECRET ? { id: E.MICROSOFT_CLIENT_ID, secret: E.MICROSOFT_CLIENT_SECRET, tenant: E.MICROSOFT_TENANT || 'common' } : null;
+  const opcoes = () => ({ google: !!google(), microsoft: !!microsoft(), apple: !!apple(), senha: true, codigo: smtpConfigurado() });
+  const ativo = () => !!(google() || apple() || microsoft());
+  // códigos de 6 dígitos por e-mail: guardados só em memória, por 10 minutos, com limite de tentativas
+  const CODIGOS = new Map();
+  const hashCod = (email, c) => crypto.createHmac('sha256', SEG).update(email + ':' + c).digest('hex');
+  async function enviarCodigo(email, req) {
+    email = String(email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !smtpConfigurado()) return;
+    const atual = CODIGOS.get(email); if (atual && Date.now() - atual.criado < 60e3) return;// no máximo 1 por minuto
+    const id = identidade(email, '', 'email', true); if (id.erro) { console.log(`[login] código pedido para e-mail sem acesso: ${email}`); return; }
+    const c = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
+    CODIGOS.set(email, { h: hashCod(email, c), exp: Date.now() + 10 * 60e3, criado: Date.now(), tent: 0 });
+    if (CODIGOS.size > 1000) for (const [k, v] of CODIGOS) if (v.exp < Date.now()) CODIGOS.delete(k);
+    await enviarEmail({ to: email, subject: `Seu código de acesso ao SHARK: ${c}`, text: `Seu código de acesso ao SHARK é:\n\n    ${c}\n\nEle vale por 10 minutos. Se você não pediu, ignore este e-mail.\n\n${base(req)}` });
+    console.log(`[login] código enviado para ${email}`);
+  }
+  function conferirCodigo(email, c) {
+    email = String(email || '').trim().toLowerCase(); const x = CODIGOS.get(email);
+    if (!x || x.exp < Date.now()) return false;
+    if (++x.tent > 5) { CODIGOS.delete(email); return false; }
+    const ok = hashCod(email, String(c || '').replace(/\D/g, '')) === x.h; if (ok) CODIGOS.delete(email); return ok;
+  }
 
   // segredo do cliente da Apple: JWT ES256 assinado com a chave .p8
   function appleSecret(a) {
@@ -38,15 +60,16 @@ export function criarAuth({ dataDir, users, principal }) {
   const lista = v => String(v || '').split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
 
   // quem pode entrar com um e-mail confirmado pelo provedor
-  function identidade(email, nome, prov) {
+  function identidade(email, nome, prov, soConferir) {
     email = String(email || '').toLowerCase();
     if (!email) return { erro: 'o provedor não informou o e-mail' };
     const u = users.acharEmail(email);
-    if (u) { if (!u.active) return { erro: 'este acesso está desativado' }; users.tocar(u.user); return { user: u.user, name: u.name || nome || '', role: u.role, email, prov }; }
+    if (u) { if (!u.active) return { erro: 'este acesso está desativado' }; if (!soConferir) users.tocar(u.user); return { user: u.user, name: u.name || nome || '', role: u.role, email, prov }; }
     if (lista(E.SHARK_ADMIN_EMAILS).includes(email)) return { user: email, name: nome || '', role: 'admin', email, prov };
     const dom = email.split('@')[1];
     if (dom && lista(E.SHARK_ALLOWED_DOMAINS).includes(dom)) {
       const role = ['admin', 'editor', 'leitor'].includes(E.SHARK_DEFAULT_ROLE) ? E.SHARK_DEFAULT_ROLE : 'leitor';
+      if (soConferir) return { user: email, role, email, prov };
       const nu = users.criarExterno({ email, name: nome, role }); console.log(`[login] ${email} entrou pela 1ª vez (${prov}) como ${role}`);
       return { user: nu.user, name: nu.name, role: nu.role, email, prov };
     }
@@ -56,7 +79,7 @@ export function criarAuth({ dataDir, users, principal }) {
     const s = assinar({ u: id.user, n: id.name || '', r: id.role, e: id.email || '', p: id.prov || 'senha', exp: Date.now() + DIAS * 864e5 });
     res.writeHead(302, { location: volta || '/', 'set-cookie': [ck(req, 'shark_s', s, DIAS * 86400), ck(req, 'shark_o', '', 0, 'SameSite=None; Path=/auth')], 'cache-control': 'no-store' }); res.end();
   };
-  const erroPagina = (res, msg) => { res.writeHead(302, { location: '/login.html?erro=' + encodeURIComponent(msg), 'cache-control': 'no-store' }); res.end(); };
+  const erroPagina = (res, msg, email) => { res.writeHead(302, { location: '/login.html?erro=' + encodeURIComponent(msg) + (email ? '&email=' + encodeURIComponent(email) + '&passo=codigo' : ''), 'cache-control': 'no-store' }); res.end(); };
   const formBody = async req => { let s = ''; for await (const c of req) { s += c; if (s.length > 64 * 1024) break; } return Object.fromEntries(new URLSearchParams(s)); };
   const voltaOk = v => /^\/(?!\/)[\w\-./?=&%#]*$/.test(String(v || '')) ? v : '/';
 
@@ -72,8 +95,18 @@ export function criarAuth({ dataDir, users, principal }) {
       if (p === '/auth/sair') { res.writeHead(302, { location: '/login.html?saiu=1', 'set-cookie': ck(req, 'shark_s', '', 0) }); res.end(); return true; }
       if (p === '/auth/senha' && req.method === 'POST') {
         const b = await formBody(req), id = verificarSenha(String(b.user || ''), String(b.pass || ''));
-        if (!id) { await new Promise(ok => setTimeout(ok, 600)); return erroPagina(res, 'usuário ou senha incorretos'), true; }
+        if (!id) { await new Promise(ok => setTimeout(ok, 600)); res.writeHead(302, { location: '/login.html?erro=' + encodeURIComponent('usuário ou senha incorretos') + '&email=' + encodeURIComponent(String(b.user || '')) + '&passo=senha', 'cache-control': 'no-store' }); res.end(); return true; }
         entrar(req, res, { ...id, prov: id.main ? 'env' : 'senha' }, voltaOk(b.volta)); return true;
+      }
+      if (p === '/auth/codigo/enviar' && req.method === 'POST') {
+        const b = await formBody(req); try { await enviarCodigo(b.email, req); } catch (e) { console.error('[login código]', e.message); }
+        res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end('{"ok":true}'); return true;// mesma resposta sempre: não revela quem tem acesso
+      }
+      if (p === '/auth/codigo/entrar' && req.method === 'POST') {
+        const b = await formBody(req), email = String(b.email || '').trim().toLowerCase();
+        if (!conferirCodigo(email, b.code)) { await new Promise(ok => setTimeout(ok, 600)); return erroPagina(res, 'código inválido ou expirado', email), true; }
+        const id = identidade(email, '', 'email'); if (id.erro) return erroPagina(res, id.erro), true;
+        console.log(`[login] ${email} entrou com código por e-mail`); entrar(req, res, id, voltaOk(b.volta)); return true;
       }
       const iniciar = (prov, authUrl, params) => {
         const st = crypto.randomBytes(16).toString('hex'), nonce = crypto.randomBytes(16).toString('hex');
@@ -97,6 +130,20 @@ export function criarAuth({ dataDir, users, principal }) {
           const id = identidade(c.email, c.name, 'google'); if (id.erro) return erroPagina(res, id.erro), true;
           console.log(`[login] ${id.email} entrou com Google`); entrar(req, res, id, o.volta); return true;
         } catch (e) { console.error('[login google]', e.message); return erroPagina(res, 'não foi possível entrar com Google: ' + e.message), true; }
+      }
+      if (p === '/auth/microsoft') { const m = microsoft(); if (!m) return erroPagina(res, 'login com Microsoft não configurado'), true;
+        return iniciar('microsoft', E.MICROSOFT_AUTH_URL || `https://login.microsoftonline.com/${m.tenant}/oauth2/v2.0/authorize`, { client_id: m.id, redirect_uri: base(req) + '/auth/microsoft/callback', response_type: 'code', response_mode: 'query', scope: 'openid email profile', prompt: 'select_account' }); }
+      if (p === '/auth/microsoft/callback') {
+        const m = microsoft(), o = estado(req, url.searchParams.get('state'));
+        if (!m || !o) return erroPagina(res, 'sessão de login expirada; tente de novo'), true;
+        if (url.searchParams.get('error')) return erroPagina(res, 'login cancelado'), true;
+        try {
+          const r = await fetch(E.MICROSOFT_TOKEN_URL || `https://login.microsoftonline.com/${m.tenant}/oauth2/v2.0/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code: url.searchParams.get('code') || '', client_id: m.id, client_secret: m.secret, redirect_uri: base(req) + '/auth/microsoft/callback', grant_type: 'authorization_code', scope: 'openid email profile' }) });
+          const j = await r.json(); if (!r.ok || !j.id_token) throw new Error(j.error_description?.split('\r\n')[0] || j.error || 'troca do código falhou');
+          const c = claims(j.id_token); if (!c || c.aud !== m.id || !/^https:\/\/login\.microsoftonline\.com\/[\w-]+\/v2\.0$/.test(c.iss) || c.exp * 1000 < Date.now() || c.nonce !== o.nonce) throw new Error('resposta da Microsoft inválida');
+          const id = identidade(c.email || c.preferred_username, c.name, 'microsoft'); if (id.erro) return erroPagina(res, id.erro), true;
+          console.log(`[login] ${id.email} entrou com Microsoft`); entrar(req, res, id, o.volta); return true;
+        } catch (e) { console.error('[login microsoft]', e.message); return erroPagina(res, 'não foi possível entrar com Microsoft: ' + e.message), true; }
       }
       if (p === '/auth/apple') { const a = apple(); if (!a) return erroPagina(res, 'login com Apple não configurado'), true;
         return iniciar('apple', E.APPLE_AUTH_URL || 'https://appleid.apple.com/auth/authorize', { client_id: a.id, redirect_uri: base(req) + '/auth/apple/callback', response_type: 'code', response_mode: 'form_post', scope: 'name email' }); }

@@ -53,5 +53,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## SHARK (estúdio de mercado)
 
+### [0.10.1-alpha] — 2026-12-25
+#### Adicionado
+- Nova página de entrada: "Continuar com Google", "Continuar com Microsoft", "Continuar com Apple", divisória "OU" e "Continuar com e-mail".
+- Login com **Microsoft** (contas pessoais e corporativas, Entra ID).
+- **Código de acesso por e-mail** (6 dígitos, vale 10 minutos, até 5 tentativas, 1 envio por minuto), enviado por SMTP sem dependências; só chega a quem tem acesso.
+- O e-mail cadastrado também funciona no lugar do nome de usuário com senha.
+
 ### Base (antes do versionamento)
 - Estudo de mercado por link ou descrição, com dossiê, oito módulos, PDF, failsafe de IA (Gemini → Pollinations → Claude → OpenAI), chaves reserva do Gemini, implantação na VPS com proxy reverso e HTTPS.
