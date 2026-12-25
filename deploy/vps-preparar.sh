@@ -99,6 +99,8 @@ NG=$(for k in GEMINI_API_KEY $(grep -oE "^GEMINI_API_KEY_[0-9]+=" "$ENVC" | tr -
 NG=$(printf "%s\n" "$NG" | sed "/^\s*$/d" | sort -u | wc -l)
 [ "$NG" -gt 1 ] && ok "Gemini com $NG chaves (failsafe)" || av "Gemini com 1 chave só. Para cadastrar uma reserva: bash $APP_DIR/deploy/configurar-ia.sh"
 ok "Ordem da IA no SHARK: $(lerenv SHARK_AI_ORDER "$ENVC") (mude SHARK_AI_ORDER em $ENVC)"
+[ -n "$(lerenv SHARK_PUBLIC_URL "$ENVC")" ] || gravar SHARK_PUBLIC_URL "https://$DOMINIO"
+if [ -n "$(lerenv GOOGLE_CLIENT_ID "$ENVC")$(lerenv APPLE_SERVICES_ID "$ENVC")" ]; then ok "Login: $( [ -n "$(lerenv GOOGLE_CLIENT_ID "$ENVC")" ] && echo "Google " )$( [ -n "$(lerenv APPLE_SERVICES_ID "$ENVC")" ] && echo "Apple " )+ usuário/senha"; else av "Login com Google/Apple não configurado. Para ativar: bash $APP_DIR/deploy/configurar-login.sh"; fi
 tem_ia=0; for k in ANTHROPIC_API_KEY GEMINI_API_KEY OPENAI_API_KEY POLLINATIONS_API_KEY AI_API_KEY AI_PROVIDER; do [ -n "$(lerenv $k "$ENVC")" ] && tem_ia=1; done
 [ "$tem_ia" -eq 1 ] && ok "IA configurada" || av "Nenhuma chave de IA: edite $ENVC (ANTHROPIC_API_KEY, GEMINI_API_KEY ou OPENAI_API_KEY) e rode de novo"
 

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lerLinks } from './ler-links.js';
 import { criarStore, ROLES } from './usuarios.js';
+import { criarAuth } from './auth.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -192,9 +193,15 @@ const okId = id => /^[\w-]{1,80}$/.test(id);
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 // usuários: o do .env é o administrador principal; os demais ficam em data/users.json (senha em scrypt)
 const USERS = criarStore(path.join(path.dirname(CFG.dataDir), 'users.json'));
+const AUTH = criarAuth({ dataDir: CFG.dataDir, users: USERS, principal: () => CFG.user });
 const AUTHC = new Map();// cache curto das credenciais já conferidas (o navegador reenvia a cada pedido)
+function verificarSenha(u, pw) {
+  if (CFG.pass && same(u, CFG.user) & same(pw, CFG.pass)) return { user: CFG.user, role: 'admin', main: true };
+  const x = USERS.verificar(u, pw); return x ? { user: x.user, name: x.name, role: x.role, email: x.email, main: false } : null;
+}
 function authorized(req) {
   if (!CFG.pass) return { user: CFG.user, role: 'admin', main: true, aberto: true };
+  const s0 = AUTH.sessao(req); if (s0) return s0;
   const h = req.headers.authorization || '';
   if (!h.startsWith('Basic ')) return null;
   const key = crypto.createHash('sha256').update(h).digest('hex'), c = AUTHC.get(key);
@@ -222,14 +229,21 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('referrer-policy', 'same-origin');
   try {
     if (p === '/api/health') return json(res, 200, { ok: true, app: 'shark', ia: PROVS.map(x => x.keys?.length > 1 ? `${x.name}×${x.keys.length}` : x.name), pronto: !problem(), protegido: !!CFG.pass });
-    const me = authorized(req);
-    if (!me) { res.writeHead(401, { 'www-authenticate': 'Basic realm="Estudio de mercado", charset="UTF-8"', 'content-type': 'text/plain; charset=utf-8' }); return res.end('Acesso restrito.'); }
+    // login: rotas públicas e página de entrada
+    if (p.startsWith('/auth/') && await AUTH.rotas(req, res, p, url, verificarSenha)) return;
+    const livre = p === '/login.html' || p === '/favicon.ico' || p === '/logo.png';
+    const me = livre ? null : authorized(req);
+    if (!me && !livre) {
+      if (req.method === 'GET' && !p.startsWith('/api/') && /text\/html|\*\/\*/.test(req.headers.accept || '')) { res.writeHead(302, { location: '/login.html?volta=' + encodeURIComponent(p + url.search), 'cache-control': 'no-store' }); return res.end(); }
+      res.writeHead(401, { 'content-type': 'application/json; charset=utf-8' }); return res.end(JSON.stringify({ error: 'faça login', login: '/login.html' }));
+    }
+    if (me && !req.headers.authorization && !AUTH.origemOk(req)) return json(res, 403, { error: 'pedido de outra origem bloqueado' });
 
-    if (p.startsWith('/api/') && p !== '/api/me' && !pode(me, req, p)) return json(res, 403, { error: me.role === 'leitor' ? 'seu acesso é somente leitura' : 'só administradores podem fazer isso' });
-    if (p === '/api/me') return json(res, 200, { user: me.user, name: me.name || '', role: me.role, main: !!me.main, aberto: !!me.aberto, roles: ROLES });
+    if (me && p.startsWith('/api/') && p !== '/api/me' && !pode(me, req, p)) return json(res, 403, { error: me.role === 'leitor' ? 'seu acesso é somente leitura' : 'só administradores podem fazer isso' });
+    if (p === '/api/me') return json(res, 200, { user: me.user, name: me.name || '', email: me.email || '', prov: me.prov || (req.headers.authorization ? 'basic' : ''), role: me.role, main: !!me.main, aberto: !!me.aberto, roles: ROLES, login: AUTH.opcoes() });
     if (p === '/api/users') {
       if (req.method === 'GET') return json(res, 200, { principal: CFG.user, users: USERS.listar() });
-      if (req.method === 'POST') { const b = await body(req, 16 * 1024); const u = USERS.criar({ user: String(b.user || '').trim(), pass: b.pass, role: b.role, name: b.name }, CFG.user); console.log(`[usuarios] ${me.user} criou ${u.user} (${u.role})`); return json(res, 201, u); }
+      if (req.method === 'POST') { const b = await body(req, 16 * 1024); const u = USERS.criar({ user: String(b.user || '').trim(), pass: b.pass, role: b.role, name: b.name, email: b.email }, CFG.user); console.log(`[usuarios] ${me.user} criou ${u.user} (${u.role})`); return json(res, 201, u); }
     }
     const mu = p.match(/^\/api\/users\/([^/]+)$/);
     if (mu) {

@@ -48,6 +48,7 @@ O deploy segue o mesmo modelo do APPET:
 - **Proxy reverso:** nginx (ou Caddy, se for o que já roda na VPS) leva `shark.m3d.pro` para essa porta, com HTTPS do Let's Encrypt e streaming liberado.
 - **IA:** as credenciais são copiadas de `/opt/appet/server/.env` a cada deploy: `GEMINI_API_KEY`, `GEMINI_FALLBACK_MODELS`, `POLLINATIONS_*`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` e os modelos. A ordem do SHARK fica em `SHARK_AI_ORDER` (padrão: Gemini → Pollinations → Claude → OpenAI → Pollinations sem chave). Ao trocar uma chave no APPET, o próximo deploy do SHARK já usa a nova.
 - **Acesso:** protegido por usuário e senha. O usuário do `.env` (`SHARK_USER`/`SHARK_PASSWORD`, senha gerada na primeira instalação) é o administrador principal.
+- **Login:** página de entrada com **Google**, **Apple** e usuário/senha; a sessão dura 14 dias e o botão "Sair" fica no cabeçalho. Só entra com Google/Apple quem tem o e-mail cadastrado em Usuários, está em `SHARK_ADMIN_EMAILS` ou é de um domínio em `SHARK_ALLOWED_DOMAINS` (entra com o papel `SHARK_DEFAULT_ROLE`). Para ativar: `bash /opt/shark/deploy/configurar-login.sh` (mostra os endereços de retorno para cadastrar no Google Cloud e na Apple).
 - **Usuários:** administradores criam outros usuários no hub (ícone de escudo no dock) com três papéis: **Administrador** (tudo, inclusive usuários), **Editor** (cria, edita, exclui, usa a IA e exporta) e **Leitor** (só consulta e exporta). As senhas ficam em `data/users.json` com hash scrypt. Pela linha de comando na VPS:
   ```bash
   cd /opt/shark/server
@@ -55,6 +56,7 @@ O deploy segue o mesmo modelo do APPET:
   node usuarios.js criar maria editor        # sem senha: gera e mostra uma
   node usuarios.js senha maria               # nova senha
   node usuarios.js papel maria leitor
+  node usuarios.js email maria maria@m3d.pro  # para entrar com Google ou Apple
   node usuarios.js excluir maria
   ```
 - **Backup:** diário dos projetos, às 03:45, em `/opt/shark/backups` (14 cópias).
