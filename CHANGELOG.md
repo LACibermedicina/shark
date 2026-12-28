@@ -53,6 +53,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## SHARK (estúdio de mercado)
 
+### [0.10.2-alpha] — 2026-12-28
+#### Alterado
+- A página de entrada mostra sempre os botões com os ícones do Google, da Microsoft e da Apple. Enquanto um deles não estiver configurado, o botão fica mais claro e avisa que ainda não foi ativado.
+
 ### [0.10.1-alpha] — 2026-12-25
 #### Adicionado
 - Nova página de entrada: "Continuar com Google", "Continuar com Microsoft", "Continuar com Apple", divisória "OU" e "Continuar com e-mail".
