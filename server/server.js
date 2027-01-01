@@ -210,7 +210,7 @@ function authorized(req) {
   const [u, ...rest] = Buffer.from(h.slice(6), 'base64').toString('utf8').split(':'), pw = rest.join(':');
   let id = null;
   if (same(u, CFG.user) & same(pw, CFG.pass)) id = { user: CFG.user, role: 'admin', main: true };
-  else { const x = USERS.verificar(u, pw); if (x) id = { user: x.user, name: x.name, role: x.role, main: false }; }
+  else { const x = USERS.verificar(u, pw); if (x) id = { user: x.user, name: x.name, role: x.role, main: false, trocar: x.trocar }; }
   if (id) { AUTHC.set(key, { id, exp: Date.now() + 60e3 }); if (AUTHC.size > 500) AUTHC.clear(); }
   return id;
 }
@@ -233,6 +233,7 @@ const server = http.createServer(async (req, res) => {
     // login: rotas públicas e página de entrada
     if (p.startsWith('/auth/') && await AUTH.rotas(req, res, p, url, verificarSenha)) return;
     const livre = p === '/login.html' || p === '/favicon.ico' || p === '/logo.png';
+    const paraTroca = p === '/trocar-senha.html' || p === '/api/me' || p === '/api/me/senha';
     const me = livre ? null : authorized(req);
     if (!me && !livre) {
       if (req.method === 'GET' && !p.startsWith('/api/') && /text\/html|\*\/\*/.test(req.headers.accept || '')) { res.writeHead(302, { location: '/login.html?volta=' + encodeURIComponent(p + url.search), 'cache-control': 'no-store' }); return res.end(); }
@@ -240,17 +241,28 @@ const server = http.createServer(async (req, res) => {
     }
     if (me && !req.headers.authorization && !AUTH.origemOk(req)) return json(res, 403, { error: 'pedido de outra origem bloqueado' });
 
+    // senha provisória: só deixa trocar a senha até definir uma nova
+    if (me && me.trocar && !paraTroca) {
+      if (!p.startsWith('/api/') && req.method === 'GET') { res.writeHead(302, { location: '/trocar-senha.html?volta=' + encodeURIComponent(p + url.search), 'cache-control': 'no-store' }); return res.end(); }
+      return json(res, 403, { error: 'defina uma nova senha antes de continuar', trocar: true });
+    }
+    if (p === '/api/me/senha' && req.method === 'POST') {
+      if (me.main) return json(res, 400, { error: 'a senha do administrador principal fica no .env do servidor' });
+      if (!USERS.achar(me.user)) return json(res, 400, { error: 'este acesso não tem senha local' });
+      const b = await body(req, 8 * 1024); const u = USERS.trocarPropria(me.user, b.atual, b.nova); AUTHC.clear();
+      console.log(`[usuarios] ${me.user} trocou a própria senha`); return json(res, 200, { ok: true, user: u.user });
+    }
     if (me && p.startsWith('/api/') && p !== '/api/me' && !pode(me, req, p)) return json(res, 403, { error: me.role === 'leitor' ? 'seu acesso é somente leitura' : 'só administradores podem fazer isso' });
-    if (p === '/api/me') return json(res, 200, { user: me.user, name: me.name || '', email: me.email || '', prov: me.prov || (req.headers.authorization ? 'basic' : ''), role: me.role, main: !!me.main, aberto: !!me.aberto, roles: ROLES, login: AUTH.opcoes() });
+    if (p === '/api/me') return json(res, 200, { user: me.user, name: me.name || '', email: me.email || '', prov: me.prov || (req.headers.authorization ? 'basic' : ''), role: me.role, main: !!me.main, aberto: !!me.aberto, trocar: !!me.trocar, senhaLocal: !me.main && !me.aberto && !!USERS.achar(me.user) && !USERS.achar(me.user).externo, roles: ROLES, login: AUTH.opcoes() });
     if (p === '/api/users') {
       if (req.method === 'GET') return json(res, 200, { principal: CFG.user, users: USERS.listar() });
-      if (req.method === 'POST') { const b = await body(req, 16 * 1024); const u = USERS.criar({ user: String(b.user || '').trim(), pass: b.pass, role: b.role, name: b.name, email: b.email }, CFG.user); console.log(`[usuarios] ${me.user} criou ${u.user} (${u.role})`); return json(res, 201, u); }
+      if (req.method === 'POST') { const b = await body(req, 16 * 1024); const u = USERS.criar({ user: String(b.user || '').trim(), pass: b.pass, role: b.role, name: b.name, email: b.email, trocar: b.trocar !== false }, CFG.user); console.log(`[usuarios] ${me.user} criou ${u.user} (${u.role})`); return json(res, 201, u); }
     }
     const mu = p.match(/^\/api\/users\/([^/]+)$/);
     if (mu) {
       const alvo = decodeURIComponent(mu[1]);
       if (alvo.toLowerCase() === CFG.user.toLowerCase()) return json(res, 400, { error: 'o administrador principal é definido no .env do servidor' });
-      if (req.method === 'PATCH') { const b = await body(req, 16 * 1024); if (alvo.toLowerCase() === me.user.toLowerCase() && (b.role && b.role !== 'admin' || b.active === false)) return json(res, 400, { error: 'você não pode tirar o próprio acesso de administrador' }); const u = USERS.alterar(alvo, b); AUTHC.clear(); console.log(`[usuarios] ${me.user} alterou ${alvo}`); return json(res, 200, u); }
+      if (req.method === 'PATCH') { const b = await body(req, 16 * 1024); if (b.pass && b.trocar == null && alvo.toLowerCase() !== me.user.toLowerCase()) b.trocar = true; /* senha definida pelo administrador é provisória */ if (alvo.toLowerCase() === me.user.toLowerCase() && (b.role && b.role !== 'admin' || b.active === false)) return json(res, 400, { error: 'você não pode tirar o próprio acesso de administrador' }); const u = USERS.alterar(alvo, b); AUTHC.clear(); console.log(`[usuarios] ${me.user} alterou ${alvo}`); return json(res, 200, u); }
       if (req.method === 'DELETE') { if (alvo.toLowerCase() === me.user.toLowerCase()) return json(res, 400, { error: 'você não pode excluir o próprio usuário' }); USERS.excluir(alvo); AUTHC.clear(); console.log(`[usuarios] ${me.user} excluiu ${alvo}`); return json(res, 200, { ok: true }); }
     }
     if (p === '/api/config') {

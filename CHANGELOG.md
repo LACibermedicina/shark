@@ -53,6 +53,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 
 ## SHARK (estúdio de mercado)
 
+### [0.11.0-alpha] — 2027-01-01
+#### Adicionado
+- **Senha provisória com troca obrigatória:** quem entra com uma senha provisória vai para a página "Defina sua senha" e só acessa o hub depois de escolher uma senha nova (mínimo de 8 caracteres, diferente da atual, sem senhas óbvias).
+- Link **Senha** no cabeçalho do hub para trocar a própria senha quando quiser (página `/trocar-senha.html`; rota `POST /api/me/senha`).
+- Linha de comando: `criar` aceita o e-mail no lugar do usuário e a opção `--trocar`; novo comando `exigir <usuario>`.
+- Usuários criados pelo hub, ou com senha redefinida por um administrador, recebem uma senha provisória.
+
+#### Corrigido
+- Mudanças feitas pela linha de comando passam a valer no serviço em execução sem reiniciar.
+
 ### [0.10.2-alpha] — 2026-12-28
 #### Alterado
 - A página de entrada mostra sempre os botões com os ícones do Google, da Microsoft e da Apple. Enquanto um deles não estiver configurado, o botão fica mais claro e avisa que ainda não foi ativado.

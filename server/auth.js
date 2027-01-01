@@ -86,7 +86,7 @@ export function criarAuth({ dataDir, users, principal }) {
   return {
     ativo, opcoes,
     // sessão do cookie (usado antes do Basic)
-    sessao(req) { const o = conferir(cookies(req).shark_s); if (!o) return null; if (o.u !== principal() && o.p !== 'env') { const u = users.achar(o.u) || users.acharEmail(o.e); if (u && !u.active) return null; if (u) return { user: u.user, name: u.name || o.n, role: u.role, email: o.e, prov: o.p, main: false }; if (!lista(E.SHARK_ADMIN_EMAILS).includes(o.e) && !lista(E.SHARK_ALLOWED_DOMAINS).includes((o.e || '').split('@')[1])) return null; } return { user: o.u, name: o.n, role: o.r, email: o.e, prov: o.p, main: o.u === principal() }; },
+    sessao(req) { const o = conferir(cookies(req).shark_s); if (!o) return null; if (o.u !== principal() && o.p !== 'env') { const u = users.achar(o.u) || users.acharEmail(o.e); if (u && !u.active) return null; if (u) return { user: u.user, name: u.name || o.n, role: u.role, email: o.e, prov: o.p, main: false, trocar: !!u.trocar }; if (!lista(E.SHARK_ADMIN_EMAILS).includes(o.e) && !lista(E.SHARK_ALLOWED_DOMAINS).includes((o.e || '').split('@')[1])) return null; } return { user: o.u, name: o.n, role: o.r, email: o.e, prov: o.p, main: o.u === principal() }; },
     // proteção contra pedidos de outros sites usando o cookie
     origemOk(req) { if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return true; const o = req.headers.origin || req.headers.referer; if (!o) return true; try { const h = new URL(o).host; return h === (req.headers['x-forwarded-host'] || req.headers.host); } catch { return false; } },
     // rotas públicas de login; devolve true se tratou o pedido

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova senha · SHARK</title>
+<link rel="icon" href="/logo.png">
+<style>
+:root{--ink:#1f2a27;--mute:#6b7a74;--line:#2a3330;--soft:#dfe5e2;--fill:#f3f5f4;--b3:#1e8478;--b4:#0c6c66}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Roboto,Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff;padding:24px}
+main{width:min(380px,100%);display:grid;gap:14px}
+.logo{display:flex;justify-content:center;align-items:center;gap:10px}.logo img{width:44px}.logo b{font-size:15px;letter-spacing:.12em;color:var(--b4)}
+h1{margin:0;text-align:center;font-size:28px;font-weight:500}
+.sub{margin:0 0 6px;text-align:center;color:var(--mute);font-size:14.5px;line-height:1.45}
+form{display:grid;gap:12px;margin:0}
+label{font-size:13px;color:var(--mute);display:grid;gap:6px}
+.in{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:10px;background:var(--fill);padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
+.in:focus{outline:none;border-color:var(--b3);box-shadow:0 0 0 3px rgba(30,132,120,.15);background:#fff}
+.pri{width:100%;min-height:50px;border:0;border-radius:10px;background:var(--b3);color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.pri:hover{background:var(--b4)}.pri:disabled{opacity:.55;cursor:default}
+.meter{height:5px;border-radius:5px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.tip{font-size:12.5px;color:var(--mute);margin:-4px 0 0}
+.msg{font-size:14px;border-radius:10px;padding:10px 12px}.err{background:#fef2f2;color:#991b1b}.ok{background:#ecfdf5;color:#065f46}
+.foot{font-size:13px;text-align:center}.foot a{color:var(--b3);font-weight:600;text-decoration:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <div class="logo"><img src="/logo.png" alt=""><b>SHARK</b></div>
+ <h1 id="t">Defina sua senha</h1>
+ <p class="sub" id="sub">Você entrou com uma senha provisória. Escolha uma senha só sua para continuar.</p>
+ <div class="msg err" id="err" hidden></div>
+ <div class="msg ok" id="ok" hidden></div>
+ <form id="f" novalidate>
+  <input type="text" id="u" autocomplete="username" hidden>
+  <label><span id="la">Senha atual</span><input class="in" id="atual" type="password" autocomplete="current-password" required></label>
+  <label><span id="ln">Nova senha</span><input class="in" id="nova" type="password" autocomplete="new-password" minlength="8" required></label>
+  <div class="meter"><i id="bar"></i></div>
+  <p class="tip" id="tip">Pelo menos 8 caracteres. Misture letras, números e símbolos.</p>
+  <label><span id="lc">Repita a nova senha</span><input class="in" id="conf" type="password" autocomplete="new-password" required></label>
+  <button class="pri" id="b">Salvar e continuar</button>
+ </form>
+ <p class="foot"><a href="/" id="back" hidden>Voltar</a> <span id="sep" hidden>·</span> <a href="/auth/sair" id="out">Sair</a></p>
+</main>
+<script>
+const L={pt:{t:'Defina sua senha',t2:'Trocar senha',sub:'Você entrou com uma senha provisória. Escolha uma senha só sua para continuar.',sub2:'Escolha uma nova senha para sua conta.',la:'Senha atual',ln:'Nova senha',lc:'Repita a nova senha',tip:'Pelo menos 8 caracteres. Misture letras, números e símbolos.',b:'Salvar e continuar',back:'Voltar',out:'Sair',curta:'A nova senha precisa ter pelo menos 8 caracteres.',igual:'As duas novas senhas não são iguais.',mesma:'A nova senha precisa ser diferente da atual.',fraca:'Essa senha é fácil demais de adivinhar. Escolha outra.',feito:'Senha trocada. Entrando…',semLocal:'Este acesso entra pelo Google, Microsoft, Apple ou código e não tem senha local.',principal:'A senha do administrador principal fica no arquivo .env do servidor.'},
+en:{t:'Set your password',t2:'Change password',sub:'You signed in with a temporary password. Choose your own password to continue.',sub2:'Choose a new password for your account.',la:'Current password',ln:'New password',lc:'Repeat the new password',tip:'At least 8 characters. Mix letters, numbers and symbols.',b:'Save and continue',back:'Back',out:'Sign out',curta:'The new password needs at least 8 characters.',igual:'The two new passwords do not match.',mesma:'The new password must be different from the current one.',fraca:'That password is too easy to guess. Pick another.',feito:'Password changed. Signing in…',semLocal:'This account signs in with Google, Microsoft, Apple or a code and has no local password.',principal:'The main administrator password is set in the server .env file.'},
+es:{t:'Define tu contraseña',t2:'Cambiar contraseña',sub:'Entraste con una contraseña provisional. Elige una propia para continuar.',sub2:'Elige una nueva contraseña para tu cuenta.',la:'Contraseña actual',ln:'Nueva contraseña',lc:'Repite la nueva contraseña',tip:'Al menos 8 caracteres. Mezcla letras, números y símbolos.',b:'Guardar y continuar',back:'Volver',out:'Salir',curta:'La nueva contraseña necesita al menos 8 caracteres.',igual:'Las dos contraseñas nuevas no coinciden.',mesma:'La nueva contraseña debe ser distinta de la actual.',fraca:'Esa contraseña es demasiado fácil. Elige otra.',feito:'Contraseña cambiada. Entrando…',semLocal:'Esta cuenta entra con Google, Microsoft, Apple o código y no tiene contraseña local.',principal:'La contraseña del administrador principal está en el .env del servidor.'},
+it:{t:'Imposta la password',t2:'Cambia password',sub:'Hai fatto l\'accesso con una password provvisoria. Scegline una tua per continuare.',sub2:'Scegli una nuova password per il tuo account.',la:'Password attuale',ln:'Nuova password',lc:'Ripeti la nuova password',tip:'Almeno 8 caratteri. Mescola lettere, numeri e simboli.',b:'Salva e continua',back:'Indietro',out:'Esci',curta:'La nuova password deve avere almeno 8 caratteri.',igual:'Le due nuove password non coincidono.',mesma:'La nuova password deve essere diversa da quella attuale.',fraca:'Questa password è troppo facile. Scegline un\'altra.',feito:'Password cambiata. Accesso in corso…',semLocal:'Questo account accede con Google, Microsoft, Apple o codice e non ha una password locale.',principal:'La password dell\'amministratore principale è nel file .env del server.'}};
+let lg='pt';try{const s=JSON.parse(localStorage.getItem('aura.board.ui')||'{}').lang,n=(navigator.language||'pt').slice(0,2);lg=L[s]?s:L[n]?n:'pt'}catch(e){}
+const T=L[lg],$=id=>document.getElementById(id);document.documentElement.lang=lg;
+for(const k of ['t','sub','la','ln','lc','tip','b','back','out'])$(k).textContent=T[k];
+const q=new URLSearchParams(location.search),volta=/^\/(?!\/)/.test(q.get('volta')||'')&&!/^\/trocar-senha/.test(q.get('volta'))?q.get('volta'):'/';
+const msg=(id,t)=>{$('err').hidden=$('ok').hidden=true;if(t){$(id).textContent=t;$(id).hidden=false}};
+const FRACAS=/^(12345678|123456789|1234567890|87654321|password|senha123|senha1234|qwerty12|abcd1234|11111111|00000000)$/i;
+const forca=v=>{let n=0;if(v.length>=8)n++;if(v.length>=12)n++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))n++;if(/\d/.test(v))n++;if(/[^A-Za-z0-9]/.test(v))n++;if(FRACAS.test(v)||/^(.)\1+$/.test(v))n=0;return n};
+$('nova').addEventListener('input',e=>{const n=forca(e.target.value);$('bar').style.width=(n*20)+'%';$('bar').style.background=n<2?'#dc2626':n<4?'#d97706':'#16a34a'});
+fetch('/api/me',{cache:'no-store'}).then(r=>r.json()).then(me=>{
+ $('u').value=me.email||me.user||'';
+ if(!me.trocar){$('t').textContent=T.t2;$('sub').textContent=T.sub2;$('back').hidden=$('sep').hidden=false;$('back').href=volta}
+ if(me.main||!me.senhaLocal){msg('err',me.main?T.principal:T.semLocal);$('f').hidden=true}
+ setTimeout(()=>$('atual').focus(),50);
+}).catch(()=>{});
+$('f').addEventListener('submit',async e=>{e.preventDefault();const a=$('atual').value,n=$('nova').value,c=$('conf').value;
+ if(n.length<8)return msg('err',T.curta);if(n!==c)return msg('err',T.igual);if(n===a)return msg('err',T.mesma);if(FRACAS.test(n)||/^(.)\1+$/.test(n))return msg('err',T.fraca);
+ $('b').disabled=true;msg();
+ try{const r=await fetch('/api/me/senha',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({atual:a,nova:n})});const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||r.status);msg('ok',T.feito);setTimeout(()=>location.replace(volta),700)}
+ catch(err){msg('err',err.message);$('b').disabled=false}});
+</script>
+</body>
+</html>

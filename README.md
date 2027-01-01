@@ -54,6 +54,8 @@ O deploy segue o mesmo modelo do APPET:
   cd /opt/shark/server
   node usuarios.js listar
   node usuarios.js criar maria editor        # sem senha: gera e mostra uma
+  node usuarios.js criar maria@m3d.pro editor 12345678 --trocar   # pelo e-mail, com senha provisória
+  node usuarios.js exigir maria              # pede nova senha no próximo login
   node usuarios.js senha maria               # nova senha
   node usuarios.js papel maria leitor
   node usuarios.js email maria maria@m3d.pro  # para entrar com Google ou Apple
